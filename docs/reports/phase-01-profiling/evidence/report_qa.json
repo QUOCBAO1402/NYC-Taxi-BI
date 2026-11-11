@@ -1,0 +1,11 @@
+{
+  "report_pages": 25,
+  "toc_entries_verified": 29,
+  "all_pages_visually_reviewed": true,
+  "black_text_white_table_fills": true,
+  "source_cover_preserved": true,
+  "group_assignment_left_blank": true,
+  "report_sha256": "bca83154bfecc655b26296d8caa45ae72396936269af5185e1bcf1138eb813b9",
+  "source_integrity_checks_passed": 44,
+  "qa_pdf": "tmp/phase1/render-v2/BaoCao_GiaiDoan1_Nhom08.pdf"
+}

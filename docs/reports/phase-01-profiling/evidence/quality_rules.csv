@@ -1,0 +1,673 @@
+﻿file_month,rule,count,rows,pct,expression
+2024-01,pickup_outside_file_month,18,2964624,0.0006071596263134886,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-02-01'
+2024-01,pickup_outside_selected_years,15,2964624,0.0005059663552612405,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-01,dropoff_before_pickup,56,2964624,0.0018889410596419646,duration_minutes < 0
+2024-01,zero_duration,814,2964624,0.027457107545509986,duration_minutes = 0
+2024-01,duration_over_180min_review,1983,2964624,0.066888752165536,duration_minutes > 180
+2024-01,negative_distance,0,2964624,0.0,trip_distance < 0
+2024-01,zero_distance,60371,2964624,2.0363796555650904,trip_distance = 0
+2024-01,distance_over_100mi_review,59,2964624,0.0019901343306942126,trip_distance > 100 AND isfinite(trip_distance)
+2024-01,speed_over_80mph_review,1107,2964624,0.03734031701827955,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-01,negative_fare,37448,2964624,1.2631618714548625,fare_amount < 0
+2024-01,negative_total,35504,2964624,1.1975886318130056,total_amount < 0
+2024-01,zero_total,416,2964624,0.014032133585911738,total_amount = 0
+2024-01,total_over_500usd_review,62,2964624,0.002091327601746461,total_amount > 500 AND isfinite(total_amount)
+2024-01,negative_tip,102,2964624,0.0034405712157764357,tip_amount < 0
+2024-01,passenger_zero,31465,2964624,1.061348757886329,passenger_count = 0
+2024-01,passenger_outside_0_to_6_review,60,2964624,0.002023865421044962,passenger_count < 0 OR passenger_count > 6
+2024-01,vendor_not_in_current_dictionary,0,2964624,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-01,ratecode_not_in_current_dictionary,0,2964624,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-01,ratecode_unknown_99,28663,2964624,0.9668342427235291,RatecodeID = 99
+2024-01,payment_not_in_current_dictionary,0,2964624,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-01,flag_not_YN,0,2964624,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-01,pickup_not_in_lookup,0,2964624,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-01,dropoff_not_in_lookup,0,2964624,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-01,pickup_special_264_265,12018,2964624,0.4053802438353059,"PULocationID IN (264,265)"
+2024-01,dropoff_special_264_265,28083,2964624,0.9472702103200945,"DOLocationID IN (264,265)"
+2024-01,amount_residual_over_001,635915,2964624,21.450106320396785,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-01,amount_residual_over_001_complete,2824462,2964624,95.27218291425827,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-01,critical_review_union,38448,2964624,1.2968929618056118,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-02,pickup_outside_file_month,15,3007526,0.0004987488054966108,tpep_pickup_datetime < TIMESTAMP '2024-02-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-03-01'
+2024-02,pickup_outside_selected_years,2,3007526,6.649984073288144e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-02,dropoff_before_pickup,7,3007526,0.00023274944256508506,duration_minutes < 0
+2024-02,zero_duration,796,3007526,0.026466936611686816,duration_minutes = 0
+2024-02,duration_over_180min_review,1948,3007526,0.06477084487382653,duration_minutes > 180
+2024-02,negative_distance,0,3007526,0.0,trip_distance < 0
+2024-02,zero_distance,68225,3007526,2.2684758170004184,trip_distance = 0
+2024-02,distance_over_100mi_review,71,3007526,0.0023607443460172913,trip_distance > 100 AND isfinite(trip_distance)
+2024-02,speed_over_80mph_review,953,3007526,0.03168717410921801,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-02,negative_fare,40655,3007526,1.3517755124976476,fare_amount < 0
+2024-02,negative_total,36080,3007526,1.1996571268211813,total_amount < 0
+2024-02,zero_total,438,3007526,0.014563465120501036,total_amount = 0
+2024-02,total_over_500usd_review,55,3007526,0.0018287456201542397,total_amount > 500 AND isfinite(total_amount)
+2024-02,negative_tip,109,3007526,0.003624241319942039,tip_amount < 0
+2024-02,passenger_zero,34094,3007526,1.13362278497343,passenger_count = 0
+2024-02,passenger_outside_0_to_6_review,20,3007526,0.0006649984073288144,passenger_count < 0 OR passenger_count > 6
+2024-02,vendor_not_in_current_dictionary,0,3007526,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-02,ratecode_not_in_current_dictionary,0,3007526,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-02,ratecode_unknown_99,30106,3007526,1.0010221025520645,RatecodeID = 99
+2024-02,payment_not_in_current_dictionary,0,3007526,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-02,flag_not_YN,0,3007526,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-02,pickup_not_in_lookup,0,3007526,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-02,dropoff_not_in_lookup,0,3007526,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-02,pickup_special_264_265,11094,3007526,0.36887461654529335,"PULocationID IN (264,265)"
+2024-02,dropoff_special_264_265,25911,3007526,0.8615386866148456,"DOLocationID IN (264,265)"
+2024-02,amount_residual_over_001,631433,3007526,20.995096966742764,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-02,amount_residual_over_001_complete,2821916,3007526,93.82848228078494,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-02,critical_review_union,41538,3007526,1.3811351921812147,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-03,pickup_outside_file_month,23,3582628,0.0006419868320127012,tpep_pickup_datetime < TIMESTAMP '2024-03-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-04-01'
+2024-03,pickup_outside_selected_years,2,3582628,5.5824941914147935e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-03,dropoff_before_pickup,117,3582628,0.003265759101977654,duration_minutes < 0
+2024-03,zero_duration,1011,3582628,0.02821950813760178,duration_minutes = 0
+2024-03,duration_over_180min_review,2172,3582628,0.06062588691876466,duration_minutes > 180
+2024-03,negative_distance,0,3582628,0.0,trip_distance < 0
+2024-03,zero_distance,87168,3582628,2.433074268386224,trip_distance = 0
+2024-03,distance_over_100mi_review,122,3582628,0.0034053214567630243,trip_distance > 100 AND isfinite(trip_distance)
+2024-03,speed_over_80mph_review,1241,3582628,0.0346393764577288,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-03,negative_fare,58464,3582628,1.6318747020343725,fare_amount < 0
+2024-03,negative_total,44311,3582628,1.2368295005789047,total_amount < 0
+2024-03,zero_total,438,3582628,0.012225662279198399,total_amount = 0
+2024-03,total_over_500usd_review,44,3582628,0.0012281487221112546,total_amount > 500 AND isfinite(total_amount)
+2024-03,negative_tip,119,3582628,0.0033215840438918023,tip_amount < 0
+2024-03,passenger_zero,40372,3582628,1.1268822774789904,passenger_count = 0
+2024-03,passenger_outside_0_to_6_review,19,3582628,0.0005303369481844054,passenger_count < 0 OR passenger_count > 6
+2024-03,vendor_not_in_current_dictionary,0,3582628,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-03,ratecode_not_in_current_dictionary,0,3582628,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-03,ratecode_unknown_99,37930,3582628,1.0587200234018157,RatecodeID = 99
+2024-03,payment_not_in_current_dictionary,0,3582628,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-03,flag_not_YN,0,3582628,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-03,pickup_not_in_lookup,0,3582628,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-03,dropoff_not_in_lookup,0,3582628,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-03,pickup_special_264_265,13648,3582628,0.3809494036221455,"PULocationID IN (264,265)"
+2024-03,dropoff_special_264_265,30885,3582628,0.8620766655092296,"DOLocationID IN (264,265)"
+2024-03,amount_residual_over_001,708358,3582628,19.772022102211004,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-03,amount_residual_over_001_complete,3156438,3582628,88.10398400280465,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-03,critical_review_union,59730,3582628,1.6672118902660282,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-04,pickup_outside_file_month,9,3514289,0.00025609732153502457,tpep_pickup_datetime < TIMESTAMP '2024-04-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-05-01'
+2024-04,pickup_outside_selected_years,4,3514289,0.00011382103179334426,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-04,dropoff_before_pickup,70,3514289,0.0019918680563835245,duration_minutes < 0
+2024-04,zero_duration,1019,3514289,0.02899590784935445,duration_minutes = 0
+2024-04,duration_over_180min_review,2263,3514289,0.06439424873708452,duration_minutes > 180
+2024-04,negative_distance,0,3514289,0.0,trip_distance < 0
+2024-04,zero_distance,45813,3514289,1.30362073238712,trip_distance = 0
+2024-04,distance_over_100mi_review,150,3514289,0.00426828869225041,trip_distance > 100 AND isfinite(trip_distance)
+2024-04,speed_over_80mph_review,1141,3514289,0.03246744931905145,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-04,negative_fare,57568,3514289,1.6381122895698106,fare_amount < 0
+2024-04,negative_total,43749,3514289,1.2448890799817545,total_amount < 0
+2024-04,zero_total,417,3514289,0.01186584256445614,total_amount = 0
+2024-04,total_over_500usd_review,51,3514289,0.0014512181553651394,total_amount > 500 AND isfinite(total_amount)
+2024-04,negative_tip,153,3514289,0.004353654466095418,tip_amount < 0
+2024-04,passenger_zero,39591,3514289,1.1265721174325731,passenger_count = 0
+2024-04,passenger_outside_0_to_6_review,22,3514289,0.0006260156748633934,passenger_count < 0 OR passenger_count > 6
+2024-04,vendor_not_in_current_dictionary,0,3514289,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-04,ratecode_not_in_current_dictionary,0,3514289,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-04,ratecode_unknown_99,40271,3514289,1.1459216928374416,RatecodeID = 99
+2024-04,payment_not_in_current_dictionary,0,3514289,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-04,flag_not_YN,0,3514289,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-04,pickup_not_in_lookup,0,3514289,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-04,dropoff_not_in_lookup,0,3514289,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-04,pickup_special_264_265,12848,3514289,0.36559315412022175,"PULocationID IN (264,265)"
+2024-04,dropoff_special_264_265,30774,3514289,0.875682108102094,"DOLocationID IN (264,265)"
+2024-04,amount_residual_over_001,701265,3514289,19.95467646513989,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-04,amount_residual_over_001_complete,3105713,3514289,88.37386452850065,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-04,critical_review_union,58821,3514289,1.6737667277790758,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-05,pickup_outside_file_month,33,3723833,0.0008861836715019175,tpep_pickup_datetime < TIMESTAMP '2024-05-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-06-01'
+2024-05,pickup_outside_selected_years,7,3723833,0.00018797835456101281,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-05,dropoff_before_pickup,42,3723833,0.0011278701273660769,duration_minutes < 0
+2024-05,zero_duration,1105,3723833,0.02967372596998845,duration_minutes = 0
+2024-05,duration_over_180min_review,2303,3723833,0.06184487865057321,duration_minutes > 180
+2024-05,negative_distance,0,3723833,0.0,trip_distance < 0
+2024-05,zero_distance,49791,3723833,1.337090035992484,trip_distance = 0
+2024-05,distance_over_100mi_review,154,3723833,0.0041355238003422815,trip_distance > 100 AND isfinite(trip_distance)
+2024-05,speed_over_80mph_review,1158,3723833,0.031096990654521834,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-05,negative_fare,59947,3723833,1.6098197744098621,fare_amount < 0
+2024-05,negative_total,48992,3723833,1.315633649521877,total_amount < 0
+2024-05,zero_total,379,3723833,0.010177685196946265,total_amount = 0
+2024-05,total_over_500usd_review,59,3723833,0.0015843889884428223,total_amount > 500 AND isfinite(total_amount)
+2024-05,negative_tip,114,3723833,0.0030613617742793514,tip_amount < 0
+2024-05,passenger_zero,39748,3723833,1.0673948052987339,passenger_count = 0
+2024-05,passenger_outside_0_to_6_review,25,3723833,0.0006713512662893314,passenger_count < 0 OR passenger_count > 6
+2024-05,vendor_not_in_current_dictionary,0,3723833,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-05,ratecode_not_in_current_dictionary,0,3723833,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-05,ratecode_unknown_99,40934,3723833,1.0992437093714997,RatecodeID = 99
+2024-05,payment_not_in_current_dictionary,0,3723833,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-05,flag_not_YN,0,3723833,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-05,pickup_not_in_lookup,0,3723833,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-05,dropoff_not_in_lookup,0,3723833,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-05,pickup_special_264_265,13863,3723833,0.37227770418276007,"PULocationID IN (264,265)"
+2024-05,dropoff_special_264_265,33261,3723833,0.8931925787219781,"DOLocationID IN (264,265)"
+2024-05,amount_residual_over_001,751882,3723833,20.191077312006204,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-05,amount_residual_over_001_complete,3319167,3723833,89.13307873903045,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-05,critical_review_union,61290,3723833,1.645884764434925,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-06,pickup_outside_file_month,51,3539193,0.0014410064667284323,tpep_pickup_datetime < TIMESTAMP '2024-06-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-07-01'
+2024-06,pickup_outside_selected_years,6,3539193,0.00016953017255628614,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-06,dropoff_before_pickup,8,3539193,0.00022604023007504818,duration_minutes < 0
+2024-06,zero_duration,1132,3539193,0.031984692555619317,duration_minutes = 0
+2024-06,duration_over_180min_review,2228,3539193,0.06295220407590092,duration_minutes > 180
+2024-06,negative_distance,0,3539193,0.0,trip_distance < 0
+2024-06,zero_distance,52954,3539193,1.4962167929242627,trip_distance = 0
+2024-06,distance_over_100mi_review,169,3539193,0.004775099860335393,trip_distance > 100 AND isfinite(trip_distance)
+2024-06,speed_over_80mph_review,1115,3539193,0.03150435706670984,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-06,negative_fare,61665,3539193,1.7423463484472308,fare_amount < 0
+2024-06,negative_total,48795,3539193,1.378704128313997,total_amount < 0
+2024-06,zero_total,316,3539193,0.008928589087964404,total_amount = 0
+2024-06,total_over_500usd_review,71,3539193,0.0020061070419160527,total_amount > 500 AND isfinite(total_amount)
+2024-06,negative_tip,108,3539193,0.0030515431060131504,tip_amount < 0
+2024-06,passenger_zero,35839,3539193,1.0126319757074564,passenger_count = 0
+2024-06,passenger_outside_0_to_6_review,18,3539193,0.0005085905176688584,passenger_count < 0 OR passenger_count > 6
+2024-06,vendor_not_in_current_dictionary,0,3539193,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-06,ratecode_not_in_current_dictionary,0,3539193,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-06,ratecode_unknown_99,36869,3539193,1.041734655329619,RatecodeID = 99
+2024-06,payment_not_in_current_dictionary,0,3539193,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-06,flag_not_YN,0,3539193,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-06,pickup_not_in_lookup,0,3539193,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-06,dropoff_not_in_lookup,0,3539193,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-06,pickup_special_264_265,13514,3539193,0.3818384586542751,"PULocationID IN (264,265)"
+2024-06,dropoff_special_264_265,33249,3539193,0.9394514512206597,"DOLocationID IN (264,265)"
+2024-06,amount_residual_over_001,703445,3539193,19.875858705642784,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-06,amount_residual_over_001_complete,3128412,3539193,88.3933710311927,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-06,critical_review_union,63057,3539193,1.7816773484802892,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-07,pickup_outside_file_month,47,3076903,0.0015275099670025347,tpep_pickup_datetime < TIMESTAMP '2024-07-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-08-01'
+2024-07,pickup_outside_selected_years,3,3076903,9.750063619165116e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-07,dropoff_before_pickup,5,3076903,0.00016250106031941858,duration_minutes < 0
+2024-07,zero_duration,1063,3076903,0.03454772542390839,duration_minutes = 0
+2024-07,duration_over_180min_review,2051,3076903,0.0666579349430255,duration_minutes > 180
+2024-07,negative_distance,0,3076903,0.0,trip_distance < 0
+2024-07,zero_distance,48045,3076903,1.5614726886092931,trip_distance = 0
+2024-07,distance_over_100mi_review,159,3076903,0.005167533718157511,trip_distance > 100 AND isfinite(trip_distance)
+2024-07,speed_over_80mph_review,1091,3076903,0.03545773136169714,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-07,negative_fare,58650,3076903,1.90613743754678,fare_amount < 0
+2024-07,negative_total,50379,3076903,1.6373281835663978,total_amount < 0
+2024-07,zero_total,306,3076903,0.009945064891548417,total_amount = 0
+2024-07,total_over_500usd_review,104,3076903,0.0033800220546439065,total_amount > 500 AND isfinite(total_amount)
+2024-07,negative_tip,103,3076903,0.0033475218425800227,tip_amount < 0
+2024-07,passenger_zero,29095,3076903,0.9455936699986968,passenger_count = 0
+2024-07,passenger_outside_0_to_6_review,15,3076903,0.00048750318095825573,passenger_count < 0 OR passenger_count > 6
+2024-07,vendor_not_in_current_dictionary,0,3076903,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-07,ratecode_not_in_current_dictionary,0,3076903,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-07,ratecode_unknown_99,42341,3076903,1.3760914789969005,RatecodeID = 99
+2024-07,payment_not_in_current_dictionary,0,3076903,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-07,flag_not_YN,0,3076903,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-07,pickup_not_in_lookup,0,3076903,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-07,dropoff_not_in_lookup,0,3076903,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-07,pickup_special_264_265,11729,3076903,0.3811949872972921,"PULocationID IN (264,265)"
+2024-07,dropoff_special_264_265,31346,3076903,1.018751647354499,"DOLocationID IN (264,265)"
+2024-07,amount_residual_over_001,602399,3076903,19.578095247071488,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-07,amount_residual_over_001_complete,2797914,3076903,90.93279833650915,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-07,critical_review_union,59910,3076903,1.9470877047472734,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-08,pickup_outside_file_month,51,2979183,0.001711878726483066,tpep_pickup_datetime < TIMESTAMP '2024-08-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-09-01'
+2024-08,pickup_outside_selected_years,2,2979183,6.713249907776729e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-08,dropoff_before_pickup,9,2979183,0.0003020962458499528,duration_minutes < 0
+2024-08,zero_duration,1009,2979183,0.0338683457847336,duration_minutes = 0
+2024-08,duration_over_180min_review,2092,2979183,0.07022059403534459,duration_minutes > 180
+2024-08,negative_distance,0,2979183,0.0,trip_distance < 0
+2024-08,zero_distance,57413,2979183,1.9271390847759269,trip_distance = 0
+2024-08,distance_over_100mi_review,156,2979183,0.005236334928065849,trip_distance > 100 AND isfinite(trip_distance)
+2024-08,speed_over_80mph_review,1047,2979183,0.03514386326721118,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-08,negative_fare,58252,2979183,1.9553011681390502,fare_amount < 0
+2024-08,negative_total,52940,2979183,1.7769972505885003,total_amount < 0
+2024-08,zero_total,397,2979183,0.013325801066936808,total_amount = 0
+2024-08,total_over_500usd_review,115,2979183,0.0038601186969716194,total_amount > 500 AND isfinite(total_amount)
+2024-08,negative_tip,69,2979183,0.0023160712181829715,tip_amount < 0
+2024-08,passenger_zero,26267,2979183,0.8816846766378568,passenger_count = 0
+2024-08,passenger_outside_0_to_6_review,18,2979183,0.0006041924916999056,passenger_count < 0 OR passenger_count > 6
+2024-08,vendor_not_in_current_dictionary,0,2979183,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-08,ratecode_not_in_current_dictionary,0,2979183,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-08,ratecode_unknown_99,44077,2979183,1.4794995809253746,RatecodeID = 99
+2024-08,payment_not_in_current_dictionary,0,2979183,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-08,flag_not_YN,0,2979183,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-08,pickup_not_in_lookup,0,2979183,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-08,dropoff_not_in_lookup,0,2979183,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-08,pickup_special_264_265,10398,2979183,0.34902186270531216,"PULocationID IN (264,265)"
+2024-08,dropoff_special_264_265,30034,2979183,1.0081287386508315,"DOLocationID IN (264,265)"
+2024-08,amount_residual_over_001,569879,2979183,19.128700720969473,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-08,amount_residual_over_001_complete,2720516,2979183,91.31751893052558,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-08,critical_review_union,59467,2979183,1.9960841613287938,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-09,pickup_outside_file_month,49,3633030,0.0013487364541443368,tpep_pickup_datetime < TIMESTAMP '2024-09-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-10-01'
+2024-09,pickup_outside_selected_years,3,3633030,8.257570127414307e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-09,dropoff_before_pickup,45,3633030,0.0012386355191121461,duration_minutes < 0
+2024-09,zero_duration,1116,3633030,0.030718160873981222,duration_minutes = 0
+2024-09,duration_over_180min_review,1966,3633030,0.05411460956832176,duration_minutes > 180
+2024-09,negative_distance,0,3633030,0.0,trip_distance < 0
+2024-09,zero_distance,81121,3633030,2.2328744876865865,trip_distance = 0
+2024-09,distance_over_100mi_review,167,3633030,0.004596714037593964,trip_distance > 100 AND isfinite(trip_distance)
+2024-09,speed_over_80mph_review,1199,3633030,0.03300275527589918,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-09,negative_fare,73084,3633030,2.011654183973157,fare_amount < 0
+2024-09,negative_total,56109,3633030,1.5444133409302978,total_amount < 0
+2024-09,zero_total,431,3633030,0.011863375749718555,total_amount = 0
+2024-09,total_over_500usd_review,80,3633030,0.002202018700643815,total_amount > 500 AND isfinite(total_amount)
+2024-09,negative_tip,102,3633030,0.0028075738433208644,tip_amount < 0
+2024-09,passenger_zero,30346,3633030,0.8352807436217152,passenger_count = 0
+2024-09,passenger_outside_0_to_6_review,26,3633030,0.0007156560777092399,passenger_count < 0 OR passenger_count > 6
+2024-09,vendor_not_in_current_dictionary,0,3633030,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-09,ratecode_not_in_current_dictionary,0,3633030,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-09,ratecode_unknown_99,37560,3633030,1.0338477799522712,RatecodeID = 99
+2024-09,payment_not_in_current_dictionary,0,3633030,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-09,flag_not_YN,0,3633030,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-09,pickup_not_in_lookup,0,3633030,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-09,dropoff_not_in_lookup,0,3633030,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-09,pickup_special_264_265,11728,3633030,0.3228159415143833,"PULocationID IN (264,265)"
+2024-09,dropoff_special_264_265,30562,3633030,0.8412261941134536,"DOLocationID IN (264,265)"
+2024-09,amount_residual_over_001,687073,3633030,18.9118449338431,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-09,amount_residual_over_001_complete,3149299,3633030,86.68519114898584,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-09,critical_review_union,74585,3633030,2.0529695598439868,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-10,pickup_outside_file_month,40,3833771,0.0010433591364742442,tpep_pickup_datetime < TIMESTAMP '2024-10-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-11-01'
+2024-10,pickup_outside_selected_years,1,3833771,2.6083978411856106e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-10,dropoff_before_pickup,39,3833771,0.0010172751580623883,duration_minutes < 0
+2024-10,zero_duration,963,3833771,0.02511887121061743,duration_minutes = 0
+2024-10,duration_over_180min_review,2045,3833771,0.05334173585224574,duration_minutes > 180
+2024-10,negative_distance,0,3833771,0.0,trip_distance < 0
+2024-10,zero_distance,81639,3833771,2.129469913565521,trip_distance = 0
+2024-10,distance_over_100mi_review,129,3833771,0.003364833215129438,trip_distance > 100 AND isfinite(trip_distance)
+2024-10,speed_over_80mph_review,1107,3833771,0.02887496410192471,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-10,negative_fare,75377,3833771,1.9661320407504779,fare_amount < 0
+2024-10,negative_total,61426,3833771,1.6022344579266732,total_amount < 0
+2024-10,zero_total,432,3833771,0.011268278673921838,total_amount = 0
+2024-10,total_over_500usd_review,53,3833771,0.0013824508558283736,total_amount > 500 AND isfinite(total_amount)
+2024-10,negative_tip,95,3833771,0.00247797794912633,tip_amount < 0
+2024-10,passenger_zero,35770,3833771,0.933023907792093,passenger_count = 0
+2024-10,passenger_outside_0_to_6_review,22,3833771,0.0005738475250608344,passenger_count < 0 OR passenger_count > 6
+2024-10,vendor_not_in_current_dictionary,0,3833771,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-10,ratecode_not_in_current_dictionary,0,3833771,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-10,ratecode_unknown_99,43681,3833771,1.1393742610082866,RatecodeID = 99
+2024-10,payment_not_in_current_dictionary,0,3833771,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-10,flag_not_YN,0,3833771,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-10,pickup_not_in_lookup,0,3833771,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-10,dropoff_not_in_lookup,0,3833771,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-10,pickup_special_264_265,12453,3833771,0.3248237831628441,"PULocationID IN (264,265)"
+2024-10,dropoff_special_264_265,37280,3833771,0.9724107151939957,"DOLocationID IN (264,265)"
+2024-10,amount_residual_over_001,759248,3833771,19.804208441244924,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-10,amount_residual_over_001_complete,3439876,3833771,89.72565132346193,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-10,critical_review_union,76686,3833771,2.0002759684915974,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-11,pickup_outside_file_month,50,3646369,0.0013712271029070289,tpep_pickup_datetime < TIMESTAMP '2024-11-01' OR tpep_pickup_datetime >= TIMESTAMP '2024-12-01'
+2024-11,pickup_outside_selected_years,3,3646369,8.227362617442174e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-11,dropoff_before_pickup,1078,3646369,0.029563656338675543,duration_minutes < 0
+2024-11,zero_duration,783,3646369,0.021473416431524072,duration_minutes = 0
+2024-11,duration_over_180min_review,2130,3646369,0.05841427458383943,duration_minutes > 180
+2024-11,negative_distance,0,3646369,0.0,trip_distance < 0
+2024-11,zero_distance,68315,3646369,1.8735075907018737,trip_distance = 0
+2024-11,distance_over_100mi_review,148,3646369,0.004058832224604805,trip_distance > 100 AND isfinite(trip_distance)
+2024-11,speed_over_80mph_review,1023,3646369,0.028055306525477813,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-11,negative_fare,71470,3646369,1.960032020895307,fare_amount < 0
+2024-11,negative_total,60563,3646369,1.6609125406671679,total_amount < 0
+2024-11,zero_total,486,3646369,0.01332832744025632,total_amount = 0
+2024-11,total_over_500usd_review,59,3646369,0.001618047981430294,total_amount > 500 AND isfinite(total_amount)
+2024-11,negative_tip,117,3646369,0.0032086714208024478,tip_amount < 0
+2024-11,passenger_zero,28370,3646369,0.7780342581894482,passenger_count = 0
+2024-11,passenger_outside_0_to_6_review,21,3646369,0.0005759153832209521,passenger_count < 0 OR passenger_count > 6
+2024-11,vendor_not_in_current_dictionary,0,3646369,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-11,ratecode_not_in_current_dictionary,0,3646369,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-11,ratecode_unknown_99,42426,3646369,1.163513621358672,RatecodeID = 99
+2024-11,payment_not_in_current_dictionary,0,3646369,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-11,flag_not_YN,0,3646369,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-11,pickup_not_in_lookup,0,3646369,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-11,dropoff_not_in_lookup,0,3646369,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-11,pickup_special_264_265,11175,3646369,0.306469257499721,"PULocationID IN (264,265)"
+2024-11,dropoff_special_264_265,28318,3646369,0.7766081820024249,"DOLocationID IN (264,265)"
+2024-11,amount_residual_over_001,714718,3646369,19.600813850710118,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-11,amount_residual_over_001_complete,3272695,3646369,89.75216167096637,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-11,critical_review_union,73617,3646369,2.018912512694135,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2024-12,pickup_outside_file_month,34,3668371,0.0009268419142992898,tpep_pickup_datetime < TIMESTAMP '2024-12-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-01-01'
+2024-12,pickup_outside_selected_years,3,3668371,8.178016890876086e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2024-12,dropoff_before_pickup,99,3668371,0.0026987455739891086,duration_minutes < 0
+2024-12,zero_duration,1124,3668371,0.030640303284482404,duration_minutes = 0
+2024-12,duration_over_180min_review,2168,3668371,0.059099802064731186,duration_minutes > 180
+2024-12,negative_distance,0,3668371,0.0,trip_distance < 0
+2024-12,zero_distance,75450,3668371,2.0567712480553357,trip_distance = 0
+2024-12,distance_over_100mi_review,129,3668371,0.003516547263076717,trip_distance > 100 AND isfinite(trip_distance)
+2024-12,speed_over_80mph_review,1063,3668371,0.028977439850004266,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2024-12,negative_fare,78444,3668371,2.138387856626279,fare_amount < 0
+2024-12,negative_total,70496,3668371,1.9217249291306686,total_amount < 0
+2024-12,zero_total,606,3668371,0.016519594119569693,total_amount = 0
+2024-12,total_over_500usd_review,78,3668371,0.0021262843916277823,total_amount > 500 AND isfinite(total_amount)
+2024-12,negative_tip,140,3668371,0.0038164078824088404,tip_amount < 0
+2024-12,passenger_zero,30397,3668371,0.828623931439868,passenger_count = 0
+2024-12,passenger_outside_0_to_6_review,18,3668371,0.0004906810134525652,passenger_count < 0 OR passenger_count > 6
+2024-12,vendor_not_in_current_dictionary,0,3668371,0.0,"VendorID NOT IN (1,2,6,7)"
+2024-12,ratecode_not_in_current_dictionary,0,3668371,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2024-12,ratecode_unknown_99,42116,3668371,1.1480845312537908,RatecodeID = 99
+2024-12,payment_not_in_current_dictionary,0,3668371,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2024-12,flag_not_YN,0,3668371,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2024-12,pickup_not_in_lookup,0,3668371,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2024-12,dropoff_not_in_lookup,0,3668371,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2024-12,pickup_special_264_265,11733,3668371,0.31984224060216376,"PULocationID IN (264,265)"
+2024-12,dropoff_special_264_265,30555,3668371,0.8329310203357294,"DOLocationID IN (264,265)"
+2024-12,amount_residual_over_001,700080,3668371,19.084220216548434,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"")) > 0.010001"
+2024-12,amount_residual_over_001_complete,3342080,3668371,91.10528896886383,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2024-12,critical_review_union,80240,3668371,2.187346917746324,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-01,pickup_outside_file_month,22,3475226,0.0006330523540051784,tpep_pickup_datetime < TIMESTAMP '2025-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-02-01'
+2025-01,pickup_outside_selected_years,0,3475226,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-01,dropoff_before_pickup,124,3475226,0.0035681132680291873,duration_minutes < 0
+2025-01,zero_duration,1927,3475226,0.05544963118945358,duration_minutes = 0
+2025-01,duration_over_180min_review,1377,3475226,0.03962332233932412,duration_minutes > 180
+2025-01,negative_distance,0,3475226,0.0,trip_distance < 0
+2025-01,zero_distance,90893,3475226,2.6154558005723945,trip_distance = 0
+2025-01,distance_over_100mi_review,162,3475226,0.0046615673340381315,trip_distance > 100 AND isfinite(trip_distance)
+2025-01,speed_over_80mph_review,982,3475226,0.028257155074231145,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-01,negative_fare,144118,3475226,4.147010870659923,fare_amount < 0
+2025-01,negative_total,63037,3475226,1.8138964199738377,total_amount < 0
+2025-01,zero_total,559,3475226,0.016085284813131578,total_amount = 0
+2025-01,total_over_500usd_review,79,3475226,0.0022732334530185952,total_amount > 500 AND isfinite(total_amount)
+2025-01,negative_tip,124,3475226,0.0035681132680291873,tip_amount < 0
+2025-01,passenger_zero,24656,3475226,0.7094790381978036,passenger_count = 0
+2025-01,passenger_outside_0_to_6_review,18,3475226,0.0005179519260042368,passenger_count < 0 OR passenger_count > 6
+2025-01,vendor_not_in_current_dictionary,0,3475226,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-01,ratecode_not_in_current_dictionary,0,3475226,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-01,ratecode_unknown_99,41963,3475226,1.2074898150508773,RatecodeID = 99
+2025-01,payment_not_in_current_dictionary,0,3475226,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-01,flag_not_YN,0,3475226,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-01,pickup_not_in_lookup,0,3475226,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-01,dropoff_not_in_lookup,0,3475226,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-01,pickup_special_264_265,9521,3475226,0.2739677937492411,"PULocationID IN (264,265)"
+2025-01,dropoff_special_264_265,24062,3475226,0.6923866246396637,"DOLocationID IN (264,265)"
+2025-01,amount_residual_over_001,637043,3475226,18.330980488750946,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-01,amount_residual_over_001_complete,2935077,3475226,84.45715472892986,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-01,critical_review_union,146479,3475226,4.214948898287478,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-02,pickup_outside_file_month,31,3577543,0.0008665164891099842,tpep_pickup_datetime < TIMESTAMP '2025-02-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-03-01'
+2025-02,pickup_outside_selected_years,0,3577543,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-02,dropoff_before_pickup,93,3577543,0.0025995494673299526,duration_minutes < 0
+2025-02,zero_duration,5071,3577543,0.1417453263315074,duration_minutes = 0
+2025-02,duration_over_180min_review,1301,3577543,0.036365740397809335,duration_minutes > 180
+2025-02,negative_distance,0,3577543,0.0,trip_distance < 0
+2025-02,zero_distance,99771,3577543,2.7888134398384588,trip_distance = 0
+2025-02,distance_over_100mi_review,172,3577543,0.004807768907319912,trip_distance > 100 AND isfinite(trip_distance)
+2025-02,speed_over_80mph_review,841,3577543,0.02350775378520957,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-02,negative_fare,182655,3577543,5.105599010270456,fare_amount < 0
+2025-02,negative_total,55179,3577543,1.5423713984709617,total_amount < 0
+2025-02,zero_total,442,3577543,0.012354848006019773,total_amount = 0
+2025-02,total_over_500usd_review,67,3577543,0.0018727937022699657,total_amount > 500 AND isfinite(total_amount)
+2025-02,negative_tip,105,3577543,0.0029349752050499465,tip_amount < 0
+2025-02,passenger_zero,21751,3577543,0.6079871017622989,passenger_count = 0
+2025-02,passenger_outside_0_to_6_review,16,3577543,0.0004472343169599918,passenger_count < 0 OR passenger_count > 6
+2025-02,vendor_not_in_current_dictionary,0,3577543,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-02,ratecode_not_in_current_dictionary,0,3577543,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-02,ratecode_unknown_99,39132,3577543,1.0938233307049,RatecodeID = 99
+2025-02,payment_not_in_current_dictionary,0,3577543,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-02,flag_not_YN,0,3577543,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-02,pickup_not_in_lookup,0,3577543,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-02,dropoff_not_in_lookup,0,3577543,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-02,pickup_special_264_265,8635,3577543,0.2413667704343456,"PULocationID IN (264,265)"
+2025-02,dropoff_special_264_265,21285,3577543,0.5949614022808392,"DOLocationID IN (264,265)"
+2025-02,amount_residual_over_001,593734,3577543,16.596138746620237,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-02,amount_residual_over_001_complete,2770606,3577543,77.44438012345344,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-02,critical_review_union,188197,3577543,5.260509796807474,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-03,pickup_outside_file_month,33,4145257,0.000796090568087817,tpep_pickup_datetime < TIMESTAMP '2025-03-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-04-01'
+2025-03,pickup_outside_selected_years,2,4145257,4.824791321744345e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-03,dropoff_before_pickup,81,4145257,0.0019540404853064597,duration_minutes < 0
+2025-03,zero_duration,22199,4145257,0.5355277127570136,duration_minutes = 0
+2025-03,duration_over_180min_review,1574,4145257,0.037971107702128,duration_minutes > 180
+2025-03,negative_distance,0,4145257,0.0,trip_distance < 0
+2025-03,zero_distance,103722,4145257,2.502185027369835,trip_distance = 0
+2025-03,distance_over_100mi_review,214,4145257,0.0051625267142664496,trip_distance > 100 AND isfinite(trip_distance)
+2025-03,speed_over_80mph_review,1050,4145257,0.025330154439157815,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-03,negative_fare,208724,4145257,5.035248719198834,fare_amount < 0
+2025-03,negative_total,68686,4145257,1.6569780836266605,total_amount < 0
+2025-03,zero_total,601,4145257,0.014498497921841758,total_amount = 0
+2025-03,total_over_500usd_review,73,4145257,0.001761048832436686,total_amount > 500 AND isfinite(total_amount)
+2025-03,negative_tip,131,4145257,0.0031602383157425464,tip_amount < 0
+2025-03,passenger_zero,22715,4145257,0.547975674367114,passenger_count = 0
+2025-03,passenger_outside_0_to_6_review,13,4145257,0.0003136114359133825,passenger_count < 0 OR passenger_count > 6
+2025-03,vendor_not_in_current_dictionary,0,4145257,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-03,ratecode_not_in_current_dictionary,0,4145257,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-03,ratecode_unknown_99,43988,4145257,1.0611646033044513,RatecodeID = 99
+2025-03,payment_not_in_current_dictionary,0,4145257,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-03,flag_not_YN,0,4145257,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-03,pickup_not_in_lookup,0,4145257,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-03,dropoff_not_in_lookup,0,4145257,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-03,pickup_special_264_265,9235,4145257,0.22278473928154516,"PULocationID IN (264,265)"
+2025-03,dropoff_special_264_265,24190,4145257,0.5835585103649785,"DOLocationID IN (264,265)"
+2025-03,amount_residual_over_001,654139,4145257,15.780420852072622,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-03,amount_residual_over_001_complete,3228594,4145257,77.88646156317931,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-03,critical_review_union,231406,4145257,5.58242830299786,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-04,pickup_outside_file_month,7,3970553,0.00017629786077657194,tpep_pickup_datetime < TIMESTAMP '2025-04-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-05-01'
+2025-04,pickup_outside_selected_years,0,3970553,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-04,dropoff_before_pickup,163,3970553,0.004105221615225889,duration_minutes < 0
+2025-04,zero_duration,34606,3970553,0.8715662528620068,duration_minutes = 0
+2025-04,duration_over_180min_review,1593,3970553,0.0401203560310113,duration_minutes > 180
+2025-04,negative_distance,0,3970553,0.0,trip_distance < 0
+2025-04,zero_distance,91439,3970553,2.3029285845069944,trip_distance = 0
+2025-04,distance_over_100mi_review,306,3970553,0.00770673505680443,trip_distance > 100 AND isfinite(trip_distance)
+2025-04,speed_over_80mph_review,1095,3970553,0.027578022507192324,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-04,negative_fare,186720,3970553,4.702619509171645,fare_amount < 0
+2025-04,negative_total,72608,3970553,1.8286621536093335,total_amount < 0
+2025-04,zero_total,614,3970553,0.015463840930973595,total_amount = 0
+2025-04,total_over_500usd_review,90,3970553,0.0022666867814130675,total_amount > 500 AND isfinite(total_amount)
+2025-04,negative_tip,149,3970553,0.0037526258936727455,tip_amount < 0
+2025-04,passenger_zero,23101,3970553,0.5818081259713698,passenger_count = 0
+2025-04,passenger_outside_0_to_6_review,14,3970553,0.0003525957215531439,passenger_count < 0 OR passenger_count > 6
+2025-04,vendor_not_in_current_dictionary,0,3970553,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-04,ratecode_not_in_current_dictionary,0,3970553,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-04,ratecode_unknown_99,45293,3970553,1.1407227154504676,RatecodeID = 99
+2025-04,payment_not_in_current_dictionary,0,3970553,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-04,flag_not_YN,0,3970553,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-04,pickup_not_in_lookup,0,3970553,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-04,dropoff_not_in_lookup,0,3970553,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-04,pickup_special_264_265,8991,3970553,0.22644200946316545,"PULocationID IN (264,265)"
+2025-04,dropoff_special_264_265,24892,3970553,0.6269151929214898,"DOLocationID IN (264,265)"
+2025-04,amount_residual_over_001,640385,3970553,16.12835793905786,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-04,amount_residual_over_001_complete,3224823,3970553,81.21848518329814,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-04,critical_review_union,221776,3970553,5.585519195940717,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-05,pickup_outside_file_month,24,4591845,0.0005226657258683601,tpep_pickup_datetime < TIMESTAMP '2025-05-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-06-01'
+2025-05,pickup_outside_selected_years,1,4591845,2.1777738577848337e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-05,dropoff_before_pickup,101,4591845,0.002199551596362682,duration_minutes < 0
+2025-05,zero_duration,64171,4591845,1.3974992622791056,duration_minutes = 0
+2025-05,duration_over_180min_review,1530,4591845,0.03331994002410796,duration_minutes > 180
+2025-05,negative_distance,0,4591845,0.0,trip_distance < 0
+2025-05,zero_distance,141121,4591845,3.0732962458445354,trip_distance = 0
+2025-05,distance_over_100mi_review,370,4591845,0.008057763273803885,trip_distance > 100 AND isfinite(trip_distance)
+2025-05,speed_over_80mph_review,1268,4591845,0.027614172516711694,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-05,negative_fare,325266,4591845,7.083557916262418,fare_amount < 0
+2025-05,negative_total,112544,4591845,2.4509538105053634,total_amount < 0
+2025-05,zero_total,520,4591845,0.011324424060481135,total_amount = 0
+2025-05,total_over_500usd_review,131,4591845,0.002852883753698132,total_amount > 500 AND isfinite(total_amount)
+2025-05,negative_tip,195,4591845,0.004246659022680426,tip_amount < 0
+2025-05,passenger_zero,23967,4591845,0.5219470604952912,passenger_count = 0
+2025-05,passenger_outside_0_to_6_review,12,4591845,0.00026133286293418003,passenger_count < 0 OR passenger_count > 6
+2025-05,vendor_not_in_current_dictionary,0,4591845,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-05,ratecode_not_in_current_dictionary,0,4591845,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-05,ratecode_unknown_99,46056,4591845,1.0029955279413831,RatecodeID = 99
+2025-05,payment_not_in_current_dictionary,0,4591845,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-05,flag_not_YN,0,4591845,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-05,pickup_not_in_lookup,0,4591845,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-05,dropoff_not_in_lookup,0,4591845,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-05,pickup_special_264_265,9687,4591845,0.21096095360361686,"PULocationID IN (264,265)"
+2025-05,dropoff_special_264_265,30290,4591845,0.6596477015230261,"DOLocationID IN (264,265)"
+2025-05,amount_residual_over_001,696275,4591845,15.163294928291352,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-05,amount_residual_over_001_complete,3395669,4591845,73.94999177890368,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-05,critical_review_union,390061,4591845,8.4946464874141,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-06,pickup_outside_file_month,20,4322960,0.000462645964801895,tpep_pickup_datetime < TIMESTAMP '2025-06-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-07-01'
+2025-06,pickup_outside_selected_years,0,4322960,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-06,dropoff_before_pickup,231,4322960,0.005343560893461888,duration_minutes < 0
+2025-06,zero_duration,68352,4322960,1.5811388493069563,duration_minutes = 0
+2025-06,duration_over_180min_review,1380,4322960,0.03192257157133076,duration_minutes > 180
+2025-06,negative_distance,0,4322960,0.0,trip_distance < 0
+2025-06,zero_distance,134896,4322960,3.1204545033958215,trip_distance = 0
+2025-06,distance_over_100mi_review,264,4322960,0.006106926735385014,trip_distance > 100 AND isfinite(trip_distance)
+2025-06,speed_over_80mph_review,1522,4322960,0.03520735792142421,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-06,negative_fare,275565,4322960,6.37445176453171,fare_amount < 0
+2025-06,negative_total,74257,4322960,1.7177350704147158,total_amount < 0
+2025-06,zero_total,631,4322960,0.014596480189499788,total_amount = 0
+2025-06,total_over_500usd_review,114,4322960,0.0026370819993708013,total_amount > 500 AND isfinite(total_amount)
+2025-06,negative_tip,367,4322960,0.008489553454114774,tip_amount < 0
+2025-06,passenger_zero,22791,4322960,0.5272082091899994,passenger_count = 0
+2025-06,passenger_outside_0_to_6_review,11,4322960,0.00025445528064104225,passenger_count < 0 OR passenger_count > 6
+2025-06,vendor_not_in_current_dictionary,0,4322960,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-06,ratecode_not_in_current_dictionary,0,4322960,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-06,ratecode_unknown_99,47381,4322960,1.0960314229139294,RatecodeID = 99
+2025-06,payment_not_in_current_dictionary,0,4322960,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-06,flag_not_YN,0,4322960,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-06,pickup_not_in_lookup,0,4322960,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-06,dropoff_not_in_lookup,0,4322960,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-06,pickup_special_264_265,8595,4322960,0.19882210337361436,"PULocationID IN (264,265)"
+2025-06,dropoff_special_264_265,29232,4322960,0.6762033421544498,"DOLocationID IN (264,265)"
+2025-06,amount_residual_over_001,634453,4322960,14.676356015322835,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-06,amount_residual_over_001_complete,3110014,4322960,71.94177137887003,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-06,critical_review_union,344626,4322960,7.971991413290893,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-07,pickup_outside_file_month,7,3898963,0.00017953491736135994,tpep_pickup_datetime < TIMESTAMP '2025-07-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-08-01'
+2025-07,pickup_outside_selected_years,1,3898963,2.5647845337337134e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-07,dropoff_before_pickup,1,3898963,2.5647845337337134e-05,duration_minutes < 0
+2025-07,zero_duration,56063,3898963,1.4378951531471318,duration_minutes = 0
+2025-07,duration_over_180min_review,1218,3898963,0.03123907562087663,duration_minutes > 180
+2025-07,negative_distance,0,3898963,0.0,trip_distance < 0
+2025-07,zero_distance,123774,3898963,3.1745364087835664,trip_distance = 0
+2025-07,distance_over_100mi_review,274,3898963,0.007027509622430374,trip_distance > 100 AND isfinite(trip_distance)
+2025-07,speed_over_80mph_review,1043,3898963,0.02675070268684263,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-07,negative_fare,247088,3898963,6.337274808711958,fare_amount < 0
+2025-07,negative_total,76455,3898963,1.9609060152661104,total_amount < 0
+2025-07,zero_total,583,3898963,0.014952693831667549,total_amount = 0
+2025-07,total_over_500usd_review,124,3898963,0.0031803328218298044,total_amount > 500 AND isfinite(total_amount)
+2025-07,negative_tip,122,3898963,0.00312903713115513,tip_amount < 0
+2025-07,passenger_zero,20544,3898963,0.526909334610254,passenger_count = 0
+2025-07,passenger_outside_0_to_6_review,21,3898963,0.0005386047520840798,passenger_count < 0 OR passenger_count > 6
+2025-07,vendor_not_in_current_dictionary,0,3898963,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-07,ratecode_not_in_current_dictionary,0,3898963,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-07,ratecode_unknown_99,55307,3898963,1.4185053820721047,RatecodeID = 99
+2025-07,payment_not_in_current_dictionary,0,3898963,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-07,flag_not_YN,0,3898963,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-07,pickup_not_in_lookup,0,3898963,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-07,dropoff_not_in_lookup,0,3898963,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-07,pickup_special_264_265,8366,3898963,0.21456987409216247,"PULocationID IN (264,265)"
+2025-07,dropoff_special_264_265,28294,3898963,0.7256801359746169,"DOLocationID IN (264,265)"
+2025-07,amount_residual_over_001,542001,3898963,13.901157820682064,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-07,amount_residual_over_001_complete,2860208,3898963,73.35817241661437,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-07,critical_review_union,303430,3898963,7.782325710708206,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-08,pickup_outside_file_month,17,3574091,0.0004756454158553881,tpep_pickup_datetime < TIMESTAMP '2025-08-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-09-01'
+2025-08,pickup_outside_selected_years,1,3574091,2.797914210914048e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-08,dropoff_before_pickup,2,3574091,5.595828421828096e-05,duration_minutes < 0
+2025-08,zero_duration,47831,3574091,1.3382703462222982,duration_minutes = 0
+2025-08,duration_over_180min_review,1282,3574091,0.035869260183918096,duration_minutes > 180
+2025-08,negative_distance,0,3574091,0.0,trip_distance < 0
+2025-08,zero_distance,105184,3574091,2.942958083607832,trip_distance = 0
+2025-08,distance_over_100mi_review,245,3574091,0.006854889816739417,trip_distance > 100 AND isfinite(trip_distance)
+2025-08,speed_over_80mph_review,1070,3574091,0.02993768205678031,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-08,negative_fare,261191,3574091,7.3079001066285105,fare_amount < 0
+2025-08,negative_total,87940,3574091,2.4604857570778136,total_amount < 0
+2025-08,zero_total,518,3574091,0.014493195612534768,total_amount = 0
+2025-08,total_over_500usd_review,148,3574091,0.00414091303215279,total_amount > 500 AND isfinite(total_amount)
+2025-08,negative_tip,126,3574091,0.0035253719057517004,tip_amount < 0
+2025-08,passenger_zero,17272,3574091,0.4832557425090743,passenger_count = 0
+2025-08,passenger_outside_0_to_6_review,9,3574091,0.0002518122789822643,passenger_count < 0 OR passenger_count > 6
+2025-08,vendor_not_in_current_dictionary,0,3574091,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-08,ratecode_not_in_current_dictionary,0,3574091,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-08,ratecode_unknown_99,70383,3574091,1.9692559590676342,RatecodeID = 99
+2025-08,payment_not_in_current_dictionary,0,3574091,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-08,flag_not_YN,0,3574091,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-08,pickup_not_in_lookup,0,3574091,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-08,dropoff_not_in_lookup,0,3574091,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-08,pickup_special_264_265,7607,3574091,0.2128373340242316,"PULocationID IN (264,265)"
+2025-08,dropoff_special_264_265,28644,3574091,0.8014345465742199,"DOLocationID IN (264,265)"
+2025-08,amount_residual_over_001,499452,3574091,13.97423848469443,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-08,amount_residual_over_001_complete,2687857,3574091,75.203932972048,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-08,critical_review_union,309261,3574091,8.652857467814894,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-09,pickup_outside_file_month,7,4251015,0.00016466655610483614,tpep_pickup_datetime < TIMESTAMP '2025-09-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-10-01'
+2025-09,pickup_outside_selected_years,0,4251015,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-09,dropoff_before_pickup,0,4251015,0.0,duration_minutes < 0
+2025-09,zero_duration,57179,4251015,1.3450670016454893,duration_minutes = 0
+2025-09,duration_over_180min_review,1565,4251015,0.03681473718629551,duration_minutes > 180
+2025-09,negative_distance,0,4251015,0.0,trip_distance < 0
+2025-09,zero_distance,124483,4251015,2.9283124147997595,trip_distance = 0
+2025-09,distance_over_100mi_review,214,4251015,0.005034091858062134,trip_distance > 100 AND isfinite(trip_distance)
+2025-09,speed_over_80mph_review,1216,4251015,0.028604933174782965,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-09,negative_fare,252718,4251015,5.9448861036717116,fare_amount < 0
+2025-09,negative_total,78492,4251015,1.846429617397257,total_amount < 0
+2025-09,zero_total,617,4251015,0.014514180730954843,total_amount = 0
+2025-09,total_over_500usd_review,105,4251015,0.002469998341572542,total_amount > 500 AND isfinite(total_amount)
+2025-09,negative_tip,133,4251015,0.003128664565991887,tip_amount < 0
+2025-09,passenger_zero,22186,4251015,0.5218988876774135,passenger_count = 0
+2025-09,passenger_outside_0_to_6_review,3,4251015,7.057138118778691e-05,passenger_count < 0 OR passenger_count > 6
+2025-09,vendor_not_in_current_dictionary,0,4251015,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-09,ratecode_not_in_current_dictionary,0,4251015,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-09,ratecode_unknown_99,85745,4251015,2.0170476933155963,RatecodeID = 99
+2025-09,payment_not_in_current_dictionary,0,4251015,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-09,flag_not_YN,0,4251015,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-09,pickup_not_in_lookup,0,4251015,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-09,dropoff_not_in_lookup,0,4251015,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-09,pickup_special_264_265,8215,4251015,0.19324796548588985,"PULocationID IN (264,265)"
+2025-09,dropoff_special_264_265,28247,4251015,0.6644766014704724,"DOLocationID IN (264,265)"
+2025-09,amount_residual_over_001,611730,4251015,14.39021033800163,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-09,amount_residual_over_001_complete,3183820,4251015,74.89552495109992,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-09,critical_review_union,310268,4251015,7.298680432790757,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-10,pickup_outside_file_month,13,4428699,0.0002935399312529481,tpep_pickup_datetime < TIMESTAMP '2025-10-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-11-01'
+2025-10,pickup_outside_selected_years,0,4428699,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-10,dropoff_before_pickup,2,4428699,4.515998942353048e-05,duration_minutes < 0
+2025-10,zero_duration,67966,4428699,1.5346719205798363,duration_minutes = 0
+2025-10,duration_over_180min_review,1686,4428699,0.03806987108403619,duration_minutes > 180
+2025-10,negative_distance,0,4428699,0.0,trip_distance < 0
+2025-10,zero_distance,125599,4428699,2.836024755803002,trip_distance = 0
+2025-10,distance_over_100mi_review,229,4428699,0.0051708187889942395,trip_distance > 100 AND isfinite(trip_distance)
+2025-10,speed_over_80mph_review,1292,4428699,0.02917335316760069,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-10,negative_fare,321307,4428699,7.255110360853154,fare_amount < 0
+2025-10,negative_total,108735,4428699,2.455235724983793,total_amount < 0
+2025-10,zero_total,577,4428699,0.013028656948688542,total_amount = 0
+2025-10,total_over_500usd_review,85,4428699,0.0019192995505000453,total_amount > 500 AND isfinite(total_amount)
+2025-10,negative_tip,91,4428699,0.0020547795187706368,tip_amount < 0
+2025-10,passenger_zero,22310,4428699,0.5037596820194825,passenger_count = 0
+2025-10,passenger_outside_0_to_6_review,13,4428699,0.0002935399312529481,passenger_count < 0 OR passenger_count > 6
+2025-10,vendor_not_in_current_dictionary,0,4428699,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-10,ratecode_not_in_current_dictionary,0,4428699,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-10,ratecode_unknown_99,103459,4428699,2.3361036728845197,RatecodeID = 99
+2025-10,payment_not_in_current_dictionary,0,4428699,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-10,flag_not_YN,0,4428699,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-10,pickup_not_in_lookup,0,4428699,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-10,dropoff_not_in_lookup,0,4428699,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-10,pickup_special_264_265,8542,4428699,0.19287831482789866,"PULocationID IN (264,265)"
+2025-10,dropoff_special_264_265,29228,4428699,0.6599680854354744,"DOLocationID IN (264,265)"
+2025-10,amount_residual_over_001,655206,4428699,14.794548015116854,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-10,amount_residual_over_001_complete,3437812,4428699,77.62577678004308,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-10,critical_review_union,389672,4428699,8.798791699322985,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-11,pickup_outside_file_month,24,4181444,0.0005739644008146468,tpep_pickup_datetime < TIMESTAMP '2025-11-01' OR tpep_pickup_datetime >= TIMESTAMP '2025-12-01'
+2025-11,pickup_outside_selected_years,3,4181444,7.174555010183085e-05,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-11,dropoff_before_pickup,1435,4181444,0.03431828813204242,duration_minutes < 0
+2025-11,zero_duration,60685,4181444,1.4512929026432018,duration_minutes = 0
+2025-11,duration_over_180min_review,1735,4181444,0.04149284314222551,duration_minutes > 180
+2025-11,negative_distance,0,4181444,0.0,trip_distance < 0
+2025-11,zero_distance,109420,4181444,2.616799364047444,trip_distance = 0
+2025-11,distance_over_100mi_review,223,4181444,0.00533308589090276,trip_distance > 100 AND isfinite(trip_distance)
+2025-11,speed_over_80mph_review,1171,4181444,0.028004679723081308,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-11,negative_fare,395093,4181444,9.448721542127553,fare_amount < 0
+2025-11,negative_total,126919,4181444,3.0352911577914234,total_amount < 0
+2025-11,zero_total,518,4181444,0.01238806498424946,total_amount = 0
+2025-11,total_over_500usd_review,106,4181444,0.002535009436931357,total_amount > 500 AND isfinite(total_amount)
+2025-11,negative_tip,72,4181444,0.0017218932024439405,tip_amount < 0
+2025-11,passenger_zero,19942,4181444,0.47691658671023696,passenger_count = 0
+2025-11,passenger_outside_0_to_6_review,9,4181444,0.00021523665030549256,passenger_count < 0 OR passenger_count > 6
+2025-11,vendor_not_in_current_dictionary,0,4181444,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-11,ratecode_not_in_current_dictionary,0,4181444,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-11,ratecode_unknown_99,108669,4181444,2.598839061338619,RatecodeID = 99
+2025-11,payment_not_in_current_dictionary,0,4181444,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-11,flag_not_YN,0,4181444,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-11,pickup_not_in_lookup,0,4181444,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-11,dropoff_not_in_lookup,0,4181444,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-11,pickup_special_264_265,8035,4181444,0.1921584983560703,"PULocationID IN (264,265)"
+2025-11,dropoff_special_264_265,27223,4181444,0.6510430368073804,"DOLocationID IN (264,265)"
+2025-11,amount_residual_over_001,590215,4181444,14.115099951117365,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-11,amount_residual_over_001_complete,3166704,4181444,75.73230682988938,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-11,critical_review_union,457603,4181444,10.943659654416034,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')
+2025-12,pickup_outside_file_month,9,4305006,0.0002090589420781295,tpep_pickup_datetime < TIMESTAMP '2025-12-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-12,pickup_outside_selected_years,0,4305006,0.0,tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
+2025-12,dropoff_before_pickup,2,4305006,4.645754268402878e-05,duration_minutes < 0
+2025-12,zero_duration,58019,4305006,1.3477100844923329,duration_minutes = 0
+2025-12,duration_over_180min_review,2160,4305006,0.05017414609875108,duration_minutes > 180
+2025-12,negative_distance,0,4305006,0.0,trip_distance < 0
+2025-12,zero_distance,152656,4305006,3.5460113179865487,trip_distance = 0
+2025-12,distance_over_100mi_review,197,4305006,0.004576067954376835,trip_distance > 100 AND isfinite(trip_distance)
+2025-12,speed_over_80mph_review,1150,4305006,0.026713087043316548,duration_minutes > 0 AND trip_distance > 0 AND trip_distance / (duration_minutes/60.0) > 80
+2025-12,negative_fare,48175,4305006,1.1190460594015432,fare_amount < 0
+2025-12,negative_total,48869,4305006,1.1351668267129011,total_amount < 0
+2025-12,zero_total,621,4305006,0.014425067003390937,total_amount = 0
+2025-12,total_over_500usd_review,88,4305006,0.002044131878097266,total_amount > 500 AND isfinite(total_amount)
+2025-12,negative_tip,78,4305006,0.0018118441646771224,tip_amount < 0
+2025-12,passenger_zero,18827,4305006,0.4373280780561049,passenger_count = 0
+2025-12,passenger_outside_0_to_6_review,7,4305006,0.00016260139939410073,passenger_count < 0 OR passenger_count > 6
+2025-12,vendor_not_in_current_dictionary,0,4305006,0.0,"VendorID NOT IN (1,2,6,7)"
+2025-12,ratecode_not_in_current_dictionary,0,4305006,0.0,"RatecodeID NOT IN (1,2,3,4,5,6,99)"
+2025-12,ratecode_unknown_99,117021,4305006,2.718254051213866,RatecodeID = 99
+2025-12,payment_not_in_current_dictionary,0,4305006,0.0,"payment_type NOT IN (0,1,2,3,4,5,6)"
+2025-12,flag_not_YN,0,4305006,0.0,"store_and_fwd_flag NOT IN ('Y','N')"
+2025-12,pickup_not_in_lookup,0,4305006,0.0,PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)
+2025-12,dropoff_not_in_lookup,0,4305006,0.0,DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)
+2025-12,pickup_special_264_265,7614,4305006,0.17686386499809756,"PULocationID IN (264,265)"
+2025-12,dropoff_special_264_265,28679,4305006,0.6661779333176306,"DOLocationID IN (264,265)"
+2025-12,amount_residual_over_001,577578,4305006,13.416427294177987,"abs(total_amount - (""fare_amount"" + ""extra"" + ""mta_tax"" + ""tip_amount"" + ""tolls_amount"" + ""improvement_surcharge"" + ""congestion_surcharge"" + ""Airport_fee"" + ""cbd_congestion_fee"")) > 0.010001"
+2025-12,amount_residual_over_001_complete,3109524,4305006,72.23042197850596,"(""fare_amount"" IS NOT NULL AND ""extra"" IS NOT NULL AND ""mta_tax"" IS NOT NULL AND ""tip_amount"" IS NOT NULL AND ""tolls_amount"" IS NOT NULL AND ""improvement_surcharge"" IS NOT NULL AND ""congestion_surcharge"" IS NOT NULL AND ""Airport_fee"" IS NOT NULL AND ""cbd_congestion_fee"" IS NOT NULL AND ""total_amount"" IS NOT NULL)"
+2025-12,critical_review_union,106908,4305006,2.4833414866320744,(tpep_pickup_datetime IS NULL) OR (tpep_dropoff_datetime IS NULL) OR (duration_minutes <= 0) OR (trip_distance < 0) OR (fare_amount < 0) OR (total_amount < 0) OR (total_amount IS NULL) OR (PULocationID IS NOT NULL AND PULocationID NOT IN (SELECT LocationID FROM zones)) OR (DOLocationID IS NOT NULL AND DOLocationID NOT IN (SELECT LocationID FROM zones)) OR (tpep_pickup_datetime < TIMESTAMP '2024-01-01' OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01')

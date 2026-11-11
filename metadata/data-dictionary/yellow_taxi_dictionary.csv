@@ -1,0 +1,21 @@
+﻿column,type_2024,type_2025,meaning_vi,profiling_note_vi
+VendorID,INTEGER,INTEGER,Mã nhà cung cấp TPEP,"Mã định danh; đối chiếu danh mục TLC, không phải mã xe hoặc tài xế."
+tpep_pickup_datetime,TIMESTAMP,TIMESTAMP,Thời điểm bắt đầu tính cước,TIMESTAMP không kèm múi giờ; kiểm tra phạm vi tháng/năm.
+tpep_dropoff_datetime,TIMESTAMP,TIMESTAMP,Thời điểm kết thúc tính cước,Kiểm tra thứ tự so với thời điểm đón.
+passenger_count,BIGINT,BIGINT,Số hành khách được ghi nhận,NULL khác 0; không tự điền 1.
+trip_distance,DOUBLE,DOUBLE,Quãng đường chuyến xe,Đơn vị mile; kiểm tra 0 và giá trị lớn.
+RatecodeID,BIGINT,BIGINT,Mã loại giá cước,Giữ mã 99 là chưa rõ; NULL là giá trị thiếu.
+store_and_fwd_flag,VARCHAR,VARCHAR,Cờ lưu rồi truyền dữ liệu,Y hoặc N khi có giá trị.
+PULocationID,INTEGER,INTEGER,Mã vùng đón khách,Ghép với LocationID của lookup.
+DOLocationID,INTEGER,INTEGER,Mã vùng trả khách,Ghép lookup độc lập với vùng đón.
+payment_type,BIGINT,BIGINT,Mã hình thức thanh toán,Mã 0 có trong danh mục TLC hiện hành.
+fare_amount,DOUBLE,DOUBLE,Tiền cước đồng hồ,USD; khoản âm cần xem xét theo ngữ cảnh.
+extra,DOUBLE,DOUBLE,Khoản phụ thu,USD; cần kiểm tra ý nghĩa cộng dồn theo vendor.
+mta_tax,DOUBLE,DOUBLE,Thuế MTA,USD; không nhầm với phụ phí ùn tắc.
+tip_amount,DOUBLE,DOUBLE,Tiền tip được ghi nhận,USD; không đại diện đầy đủ tip tiền mặt.
+tolls_amount,DOUBLE,DOUBLE,Phí cầu đường,USD.
+improvement_surcharge,DOUBLE,DOUBLE,Phụ phí cải thiện dịch vụ,USD.
+total_amount,DOUBLE,DOUBLE,Tổng tiền được ghi nhận,USD; chưa đồng nhất với doanh thu ròng.
+congestion_surcharge,DOUBLE,DOUBLE,Phụ phí ùn tắc NYS,USD; có NULL ở nhóm payment_type 0.
+Airport_fee,DOUBLE,DOUBLE,Phụ phí sân bay,USD; giữ đúng tên cột vật lý trong file.
+cbd_congestion_fee,Không tồn tại,DOUBLE,Phí vùng CBD,USD; chỉ tồn tại trong file 2025 của dự án.

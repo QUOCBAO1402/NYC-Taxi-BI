@@ -1,0 +1,25 @@
+﻿file_month,path,bytes,columns,num_rows,num_row_groups,created_by
+2024-01,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-01.parquet,49961641,19,2964624,3,parquet-cpp-arrow version 14.0.2
+2024-02,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-02.parquet,50349284,19,3007526,3,parquet-cpp-arrow version 14.0.2
+2024-03,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-03.parquet,60078280,19,3582628,4,parquet-cpp-arrow version 14.0.2
+2024-04,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-04.parquet,59133625,19,3514289,4,parquet-cpp-arrow version 14.0.2
+2024-05,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-05.parquet,62553128,19,3723833,4,parquet-cpp-arrow version 14.0.2
+2024-06,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-06.parquet,59859922,19,3539193,4,parquet-cpp-arrow version 14.0.2
+2024-07,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-07.parquet,52299432,19,3076903,3,parquet-cpp-arrow version 14.0.2
+2024-08,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-08.parquet,51067350,19,2979183,3,parquet-cpp-arrow version 16.1.0
+2024-09,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-09.parquet,61170186,19,3633030,4,parquet-cpp-arrow version 16.1.0
+2024-10,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-10.parquet,64346071,19,3833771,4,parquet-cpp-arrow version 16.1.0
+2024-11,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-11.parquet,60658709,19,3646369,4,parquet-cpp-arrow version 14.0.2
+2024-12,data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-12.parquet,61524085,19,3668371,4,parquet-cpp-arrow version 14.0.2
+2025-01,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-01.parquet,59158238,20,3475226,4,parquet-cpp-arrow version 16.1.0
+2025-02,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-02.parquet,60343086,20,3577543,4,parquet-cpp-arrow version 16.1.0
+2025-03,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-03.parquet,69964745,20,4145257,4,parquet-cpp-arrow version 16.1.0
+2025-04,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-04.parquet,67352824,20,3970553,4,parquet-cpp-arrow version 16.1.0
+2025-05,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-05.parquet,77837865,20,4591845,5,parquet-cpp-arrow version 16.1.0
+2025-06,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-06.parquet,73542954,20,4322960,5,parquet-cpp-arrow version 16.1.0
+2025-07,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-07.parquet,66943728,20,3898963,4,parquet-cpp-arrow version 16.1.0
+2025-08,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-08.parquet,62293743,20,3574091,4,parquet-cpp-arrow version 16.1.0
+2025-09,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-09.parquet,72432945,20,4251015,5,parquet-cpp-arrow version 16.1.0
+2025-10,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-10.parquet,75267589,20,4428699,5,parquet-cpp-arrow version 16.1.0
+2025-11,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-11.parquet,71134255,20,4181444,4,parquet-cpp-arrow version 16.1.0
+2025-12,data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-12.parquet,73701327,20,4305006,5,parquet-cpp-arrow version 16.1.0

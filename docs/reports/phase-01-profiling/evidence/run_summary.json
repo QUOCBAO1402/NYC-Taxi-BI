@@ -1,0 +1,130 @@
+{
+  "run_utc": "2026-11-11T14:52:13.844522+00:00",
+  "duration_seconds": 396.2029999999795,
+  "duckdb_version": "2.0.0",
+  "rows": 89892322,
+  "source_bytes": 1524636308,
+  "parquet_bytes": 1522975012,
+  "files": 24,
+  "source_files": 30,
+  "global_duplicates": {
+    "groups": 5,
+    "excess_rows": 5,
+    "participating_rows": 10,
+    "cross_file_groups": 0,
+    "cross_file_group_excess": 0
+  },
+  "candidate_key_duplicates": {
+    "groups": 1272429,
+    "excess_rows": 1272454,
+    "participating_rows": 2544883
+  },
+  "lookup": {
+    "rows": 265,
+    "unique_ids": 265,
+    "null_by_column": {
+      "LocationID": 0,
+      "Borough": 0,
+      "Zone": 0,
+      "service_zone": 0
+    },
+    "blank_by_column": {
+      "LocationID": 0,
+      "Borough": 0,
+      "Zone": 0,
+      "service_zone": 0
+    },
+    "special_rows": [
+      {
+        "LocationID": 264,
+        "Borough": "Unknown",
+        "Zone": "N/A",
+        "service_zone": "N/A"
+      },
+      {
+        "LocationID": 265,
+        "Borough": "N/A",
+        "Zone": "Outside of NYC",
+        "service_zone": "N/A"
+      }
+    ]
+  },
+  "boundary": {
+    "rows": 263,
+    "fields": [
+      "OBJECTID",
+      "Shape_Leng",
+      "Shape_Area",
+      "zone",
+      "LocationID",
+      "borough"
+    ],
+    "dbf_fields": [
+      [
+        "OBJECTID",
+        "N",
+        9,
+        0
+      ],
+      [
+        "Shape_Leng",
+        "N",
+        24,
+        15
+      ],
+      [
+        "Shape_Area",
+        "N",
+        24,
+        15
+      ],
+      [
+        "zone",
+        "C",
+        80,
+        0
+      ],
+      [
+        "LocationID",
+        "N",
+        9,
+        0
+      ],
+      [
+        "borough",
+        "C",
+        80,
+        0
+      ]
+    ],
+    "shape_type": "POLYGON",
+    "bbox": [
+      913175.109008804,
+      120121.88125434518,
+      1067382.508405164,
+      272844.2940054685
+    ],
+    "crs_name": "NAD83 / New York Long Island (ftUS)",
+    "epsg": 2263,
+    "units": "US survey foot",
+    "unique_location_ids": 263,
+    "invalid_geometries": 0,
+    "empty_geometries": 0,
+    "lookup_without_geometry": [
+      264,
+      265
+    ],
+    "geometry_without_lookup": [],
+    "null_by_field": {
+      "OBJECTID": 0,
+      "Shape_Leng": 0,
+      "Shape_Area": 0,
+      "zone": 0,
+      "LocationID": 0,
+      "borough": 0
+    },
+    "attribute_mismatches": []
+  },
+  "all_sources_unchanged": true,
+  "sampling": "none; all rows scanned; exact quantile_cont and exact GROUP BY duplicate comparisons; anomaly examples limited to 3 per rule and file"
+}

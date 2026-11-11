@@ -1,0 +1,7 @@
+﻿column,dbf_type,width,decimals,meaning_vi
+OBJECTID,N,9,0,Mã đối tượng bản đồ
+Shape_Leng,N,24,15,Độ dài hình học trong thuộc tính nguồn
+Shape_Area,N,24,15,Diện tích hình học trong thuộc tính nguồn
+zone,C,80,0,Tên vùng
+LocationID,N,9,0,Khóa nối vùng taxi
+borough,C,80,0,Khu vực hành chính

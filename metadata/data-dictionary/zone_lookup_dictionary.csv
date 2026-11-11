@@ -1,0 +1,5 @@
+﻿column,meaning_vi,observed_note_vi
+LocationID,Mã vùng taxi,265 giá trị duy nhất; khóa nối vùng đón/trả
+Borough,Khu vực hành chính,Gồm cả EWR và giá trị đặc biệt Unknown/N/A
+Zone,Tên vùng,Dùng để hiển thị; không dùng làm khóa nối
+service_zone,Nhóm dịch vụ,"Nhãn phân loại nguồn; N/A là chuỗi ký tự, không phải NULL"

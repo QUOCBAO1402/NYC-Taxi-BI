@@ -1,0 +1,178 @@
+[
+  {
+    "check": "24 complete monthly files",
+    "passed": true
+  },
+  {
+    "check": "Read counts match Parquet footer counts",
+    "passed": true
+  },
+  {
+    "check": "Total population reconciles",
+    "passed": true
+  },
+  {
+    "check": "Every categorical distribution reconciles to monthly population",
+    "passed": true
+  },
+  {
+    "check": "NULL rates have valid numerator and denominator",
+    "passed": true
+  },
+  {
+    "check": "Schema absent CBD in 2024 not counted as missing",
+    "passed": true
+  },
+  {
+    "check": "No nonfinite numeric values",
+    "passed": true
+  },
+  {
+    "check": "Calendar days cover the selected years",
+    "passed": true
+  },
+  {
+    "check": "Calendar population reconciles to file population",
+    "passed": true
+  },
+  {
+    "check": "Exact duplicates reconciled across files",
+    "passed": true
+  },
+  {
+    "check": "Candidate key is not assumed unique",
+    "passed": true
+  },
+  {
+    "check": "Zone lookup keys unique",
+    "passed": true
+  },
+  {
+    "check": "Boundary geometry checked and keys unique",
+    "passed": true
+  },
+  {
+    "check": "Missing map coverage explicitly identified",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Boundary/taxi_zones/taxi_zones.cpg",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Boundary/taxi_zones/taxi_zones.dbf",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Boundary/taxi_zones/taxi_zones.prj",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Boundary/taxi_zones/taxi_zones.shp",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Boundary/taxi_zones/taxi_zones.shx",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Taxi Zones Lookup/taxi+_zone_lookup.csv",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-01.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-02.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-03.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-04.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-05.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-06.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-07.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-08.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-09.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-10.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-11.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-12.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-01.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-02.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-03.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-04.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-05.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-06.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-07.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-08.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-09.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-10.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-11.parquet",
+    "passed": true
+  },
+  {
+    "check": "Source unchanged data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-12.parquet",
+    "passed": true
+  }
+]
