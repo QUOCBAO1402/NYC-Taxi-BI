@@ -272,11 +272,11 @@ table(['Chỉ tiêu','2024','2025'],[
 para('Chỉ có 5 bản ghi dư do trùng hoàn toàn trên toàn bộ tập dữ liệu. Tuy nhiên, bộ thuộc tính vendor, thời điểm đón/trả và vùng đón/trả vẫn lặp trong nhiều bản ghi khác nhau; bộ này không đủ để khẳng định một mã định danh chuyến duy nhất. Hai mã vùng 264 và 265 là giá trị đặc biệt trong lookup và không có hình học, cần thể hiện riêng khi lập bản đồ.')
 para('Báo cáo tập trung mô tả nguồn, cấu trúc, phân bố, thiếu dữ liệu, trùng lặp và bất thường. Kết quả là cơ sở cho thiết kế DDS và quy tắc ETL ở giai đoạn sau; chưa làm sạch, loại dòng hay nạp dữ liệu vào kho.')
 
-h('Chương 1. Giới thiệu')
+h('1. Giới thiệu')
 h('1.1. Mục tiêu và phạm vi',2)
 para('Theo thông báo Moodle, giai đoạn 1 yêu cầu mô tả dữ liệu và khảo sát chất lượng dữ liệu trên hai năm bất kỳ. Nhóm chọn trọn năm 2024 và 2025, mỗi năm đủ 12 tệp tháng. Đề bài môn học yêu cầu khảo sát nguồn và phân tích bất thường dữ liệu [1]. Việc chọn hai năm liên tiếp hỗ trợ phát hiện thay đổi cấu trúc và so sánh mức độ đầy đủ giữa các giai đoạn.')
 para('Đơn vị thống kê là bản ghi chuyến xe trong tệp nguồn. “Tháng của tệp dữ liệu” là tháng ghi trong tên tệp Parquet; “tháng đón khách” được rút từ tpep_pickup_datetime của từng chuyến. Các bảng và hình theo tháng trong báo cáo sử dụng tháng của tệp dữ liệu, trừ khi ghi rõ theo thời điểm đón khách. Một số chuyến có thời điểm đón nằm ngoài tháng của tệp; các dòng này vẫn được giữ để đánh giá chất lượng.')
-h('Chương 2. Mô tả nguồn dữ liệu')
+h('2. Mô tả nguồn dữ liệu')
 h('2.1. Dữ liệu chuyến xe Yellow Taxi',2)
 para('Dữ liệu chuyến xe được TLC công bố từ báo cáo của nhà cung cấp công nghệ. Một dòng mô tả một chuyến với thời điểm, vùng đón/trả, quãng đường và các khoản tiền [2]. Dữ liệu không có mã chuyến duy nhất, mã xe hoặc mã tài xế trong schema đang khảo sát, nên không thể xác minh mọi dòng bằng một định danh thực thể độc lập.')
 table(['Đặc điểm','Giá trị'],[
@@ -312,7 +312,7 @@ para('Danh mục TLC ngày 18/03/2025 mô tả VendorID 1, 2, 6, 7; mã 2 đư�
 table(['Nguồn','Các trường'],[['Lookup','LocationID, Borough, Zone, service_zone'],['Boundary','OBJECTID, Shape_Leng, Shape_Area, zone, LocationID, borough']], [3.2,12.72], 'Thuộc tính nguồn vùng')
 para('LocationID là khóa ghép; tên vùng không thay thế khóa vì có thể thay đổi hoặc không phù hợp làm định danh. Shape_Leng và Shape_Area là thuộc tính hình học nguồn, cần lưu cùng mô tả hệ tọa độ khi sử dụng. Từ điển riêng cho lookup và boundary được lưu cùng metadata của dự án.')
 
-h('Chương 3. Phương pháp khảo sát')
+h('3. Phương pháp khảo sát')
 h('3.1. Quy trình khảo sát',2)
 for x in ['Lập danh mục nguồn và SHA-256 trước khi đọc; xác nhận 24 file tháng và đủ thành phần Shapefile.','Kiểm tra schema từng file, đếm dòng thực đọc và đối chiếu số dòng trong metadata Parquet.','Đếm NULL, phân bố mã phân loại, thống kê số, phân vị chính xác và quy tắc chất lượng trên toàn bộ bản ghi.','So sánh trùng toàn dòng trong từng file và toàn bộ 24 file; khảo sát riêng bộ thuộc tính khóa ứng viên.','Kiểm tra khóa lookup, hình học và hệ tọa độ; đối chiếu mã, tên vùng và borough giữa ba nguồn.','Lưu bằng chứng tổng hợp và kiểm tra lại SHA-256 nguồn sau khi chạy.']:bullet(x)
 para('DuckDB được dùng như bộ máy truy vấn trong tiến trình để đọc Parquet, không tạo database ứng dụng. Truy vấn phân tích chỉ đọc nguồn; vùng tạm hỗ trợ phép nhóm lớn. Python xử lý metadata và dựng báo cáo; pyshp, Shapely và pyproj kiểm tra Shapefile. Phiên bản thư viện và mã nguồn được lưu để có thể chạy lại.')
@@ -322,7 +322,7 @@ para('Thời lượng phút = (thời điểm trả − thời điểm đón) t�
 para('Q1, trung vị, Q3, P01 và P99 được tính bằng quantile_cont trên toàn bộ tập tương ứng. Cờ IQR ngoài [Q1 − 1,5 × IQR; Q3 + 1,5 × IQR] được tính riêng từng tháng và từng biến. Ngoại lệ thống kê chỉ là dấu hiệu cần xem xét; nó không chứng minh một chuyến là sai. Các ví dụ bất thường chỉ gồm tối đa 3 dòng mỗi quy tắc mỗi file và không dùng để suy rộng tỷ lệ.')
 para('Bản ghi trùng hoàn toàn là bản ghi bằng nhau trên tất cả các cột nguồn sau khi ghép schema theo tên; NULL được nhóm cùng NULL. So sánh toàn tập không dùng riêng một giá trị hash làm bằng chứng bằng nhau. Các quy tắc chất lượng có thể giao nhau, vì vậy không cộng các số đếm riêng để suy ra tổng số dòng lỗi.')
 
-h('Chương 4. Kết quả khảo sát dữ liệu chuyến xe')
+h('4. Kết quả khảo sát dữ liệu chuyến xe')
 h('4.1. Quy mô và độ phủ thời gian',2)
 table(['Tháng','Số dòng 2024','Số dòng 2025'],[[str(m),integer(next(x['rows'] for x in monthly if x['file_month']==f'2024-{m:02}')),integer(next(x['rows'] for x in monthly if x['file_month']==f'2025-{m:02}'))] for m in range(1,13)],[2.3,6.81,6.81], 'Số bản ghi theo tháng của tệp dữ liệu; nguồn: monthly_summary.csv')
 figure('01_monthly_volume.png','Hình 1. Số bản ghi theo tháng của tệp dữ liệu')
@@ -373,7 +373,7 @@ table(['Năm','Dòng đủ thành phần','Phần dư vượt ngưỡng','Tỷ l
 para('Phần dư không đủ để khẳng định total_amount sai. Chẩn đoán theo vendor cho thấy vendor 1 có phần dư thường gặp −2,50 USD trong 2024 (7.546.625 dòng), và −3,25 USD trong 2025 (5.143.455 dòng). Đây là dấu hiệu quy ước biểu diễn/phụ thu cần xác minh theo vendor; chưa thể giả định các cột luôn độc lập và cộng không chồng lặp. Không ghi đè total_amount bằng tổng thành phần.')
 para('Theo TLC, tiền tip tiền mặt không được phản ánh đầy đủ trong tip_amount và tổng tiền không bao gồm tip tiền mặt [3]. Vì vậy, tip bằng 0 ở chuyến tiền mặt không chứng minh hành khách không tip. Phân tích tỷ lệ tip giai đoạn sau cần công bố nhóm thanh toán, mẫu số và điều kiện loại khoản tiền không dương.')
 
-h('Chương 5. Đánh giá chất lượng và hướng xử lý')
+h('5. Đánh giá chất lượng và hướng xử lý')
 h('5.1. Đánh giá theo khía cạnh chất lượng',2)
 table(['Khía cạnh','Kết luận từ bằng chứng'],[
 ['Độ phủ file','Đủ 24 tháng lựa chọn; đủ 731 ngày có đón khách trong phạm vi.'],['Tính đầy đủ','Năm trường thiếu theo cùng nhóm; tỷ lệ thiếu lớn hơn ở 2025.'],['Tính duy nhất','Lookup/hình học có khóa duy nhất; chuyến có 5 dòng dư trùng hoàn toàn, khóa ứng viên chưa duy nhất.'],['Tính hợp lệ','Có thời gian đảo ngược, thời lượng 0 và cực trị khoảng cách/tiền cần rà soát.'],['Nhất quán tham chiếu','Mọi khóa vùng chuyến khớp lookup; mã 264–265 không có hình học.'],['Nhất quán schema','2025 có thêm phí CBD; cần phân biệt không có cột với NULL.'],['Tính chính xác thực tế','Chưa xác minh bằng biên lai, thiết bị hoặc nguồn đối chứng; profiling không chứng minh mọi chuyến là chính xác.']],[4.3,11.62],'Đánh giá chất lượng theo từng khía cạnh')
@@ -386,7 +386,7 @@ h('5.3. Kiểm chứng tính nhất quán của kết quả',2)
 para('Mã profiling lưu trong etl/python/profile_sources.py và profile_supplement.py; phép chẩn đoán phần dư tiền nằm trong scripts/profile_amount_diagnostics.py. Bằng chứng CSV/JSON được lưu riêng dưới evidence/; hình minh họa nằm trong figures/. Metadata nguồn và SHA-256 ở metadata/data-dictionary/source_manifest.csv.')
 para('Đối chiếu SHA-256 trước/sau xác nhận cả 30 file dữ liệu nguồn không đổi. Tổng dòng thực đọc khớp metadata từng file; tổng phân bố phân loại mỗi trường mỗi tháng khớp tổng dòng; kết quả trùng toàn tập khớp tổng trùng trong file vì không có nhóm trùng xuyên file. Các kiểm tra nhất quán đầu ra được lưu thành kết quả xác nhận riêng.')
 
-h('Chương 6. Giới hạn nghiên cứu và khả năng tái lập')
+h('6. Giới hạn nghiên cứu và khả năng tái lập')
 para('Phạm vi khảo sát chỉ gồm 24 tệp Parquet của 2024–2025 cùng hai nguồn vùng hiện có. Kết quả không đại diện cho toàn bộ giai đoạn 2009–2026 trong đề bài. Dữ liệu chỉ phản ánh các bản ghi nguồn; chưa đối chiếu biên lai, thiết bị đo hoặc dữ liệu vận hành độc lập để xác nhận tính chính xác thực tế của từng chuyến.')
 para('Có thể chạy lại các bước theo REPRODUCING.md từ gốc dự án. Mã truy vấn và quy tắc kiểm tra nằm trong etl/python/ và scripts/; kết quả CSV/JSON được lưu tại evidence/, hình tại figures/, từ điển và SHA-256 nguồn tại metadata/data-dictionary/. Khi chạy lại cần đối chiếu tổng số dòng, kết quả xác nhận và mã băm nguồn với lần khảo sát đã công bố.')
 para('Các ngưỡng rà soát ngoại lệ là quy tắc khảo sát ban đầu, không phải tiêu chuẩn loại bỏ do TLC ban hành. Kết quả profiling cho thấy nhóm bản ghi cần tìm hiểu thêm, nhưng chưa xác định nguyên nhân của mọi giá trị bất thường và chưa ước lượng tác động sau làm sạch.')
@@ -420,11 +420,15 @@ first_heading=next(p for p in doc.paragraphs if p.style.name=='Heading 1' and p.
 def list_entry(label,bookmark):
     p=first_heading.insert_paragraph_before()
     p.paragraph_format.left_indent=Cm(.5);p.paragraph_format.space_after=Pt(3)
-    font(p.add_run(label+'  '),12)
+    tabs=OxmlElement('w:tabs');tab=OxmlElement('w:tab')
+    tab.set(qn('w:val'),'right');tab.set(qn('w:leader'),'dot');tab.set(qn('w:pos'),'9000')
+    tabs.append(tab);p._p.get_or_add_pPr().append(tabs)
+    font(p.add_run(label),12);font(p.add_run('\t'),12)
     field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),f'PAGEREF {bookmark} \\h')
     run=OxmlElement('w:r');txt=OxmlElement('w:t');txt.text='';run.append(txt);field.append(run);p._p.append(field)
 for list_title, prefix in [('DANH MỤC BẢNG','Bảng '),('DANH MỤC HÌNH','Hình ')]:
     p=first_heading.insert_paragraph_before(list_title,style='Title');p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    if prefix=='Bảng ':p.paragraph_format.page_break_before=True
     for run in p.runs:font(run,15,True)
     items=[p.text for p in doc.paragraphs if re.match(r'^'+prefix+r'\d+\. ',p.text)]
     for item in items:
