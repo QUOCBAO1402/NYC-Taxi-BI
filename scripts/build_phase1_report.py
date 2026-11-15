@@ -200,7 +200,7 @@ def para(text,bold=False):
     p.paragraph_format.widow_control=True
     return p
 def bullet(text):
-    p=doc.add_paragraph('• '+text);p.paragraph_format.left_indent=Cm(.4);p.paragraph_format.first_line_indent=Cm(-.3)
+    p=doc.add_paragraph('- '+text);p.paragraph_format.left_indent=Cm(.4);p.paragraph_format.first_line_indent=Cm(-.3)
     for r in p.runs:font(r)
     return p
 TABLE=0
@@ -270,7 +270,7 @@ table(['Chỉ tiêu','2024','2025'],[
 ['Vùng đón/trả không khớp lookup','0 / 0','0 / 0'],
 ['Bản ghi dư do trùng hoàn toàn','4','1']], [7.3,4.31,4.31], 'Các kết quả chính trên dữ liệu thô')
 para('Chỉ có 5 bản ghi dư do trùng hoàn toàn trên toàn bộ tập dữ liệu. Tuy nhiên, bộ thuộc tính vendor, thời điểm đón/trả và vùng đón/trả vẫn lặp trong nhiều bản ghi khác nhau; bộ này không đủ để khẳng định một mã định danh chuyến duy nhất. Hai mã vùng 264 và 265 là giá trị đặc biệt trong lookup và không có hình học, cần thể hiện riêng khi lập bản đồ.')
-para('Báo cáo tập trung mô tả nguồn, cấu trúc, phân bố, thiếu dữ liệu, trùng lặp và bất thường. Kết quả là cơ sở cho thiết kế DDS và quy tắc ETL ở giai đoạn sau; chưa làm sạch, loại dòng hay nạp dữ liệu vào kho.')
+para('Báo cáo mô tả phạm vi dữ liệu, cấu trúc, mức độ đầy đủ, phân bố và những dấu hiệu cần rà soát. Các kết quả là cơ sở để xác định quy tắc xử lý ở giai đoạn tiếp theo; dữ liệu nguồn chưa được làm sạch hoặc loại bỏ bản ghi trong giai đoạn khảo sát.')
 
 h('1. Giới thiệu')
 h('1.1. Mục tiêu và phạm vi',2)
@@ -280,14 +280,14 @@ h('2. Mô tả nguồn dữ liệu')
 h('2.1. Dữ liệu chuyến xe Yellow Taxi',2)
 para('Dữ liệu chuyến xe được TLC công bố từ báo cáo của nhà cung cấp công nghệ. Một dòng mô tả một chuyến với thời điểm, vùng đón/trả, quãng đường và các khoản tiền [2]. Dữ liệu không có mã chuyến duy nhất, mã xe hoặc mã tài xế trong schema đang khảo sát, nên không thể xác minh mọi dòng bằng một định danh thực thể độc lập.')
 table(['Đặc điểm','Giá trị'],[
-['Vị trí nguồn','data/Yellow Taxi Trip Record Data/2024/ và 2025/'],['Định dạng','Parquet, 24 file tháng'],['Tổng dòng',integer(S['rows'])],['Dung lượng Parquet',dec(S['parquet_bytes']/1e9,3)+' GB thập phân'],['2024',integer(N['2024'])+' dòng; 19 cột/file'],['2025',integer(N['2025'])+' dòng; 20 cột/file']], [4.4,11.52], 'Phạm vi dữ liệu chuyến xe cục bộ')
+['Nguồn công bố','NYC Taxi and Limousine Commission (TLC)'],['Định dạng','Parquet, 24 tệp tháng'],['Tổng dòng',integer(S['rows'])],['Dung lượng Parquet',dec(S['parquet_bytes']/1e9,3)+' GB thập phân'],['2024',integer(N['2024'])+' dòng; 19 cột/tệp'],['2025',integer(N['2025'])+' dòng; 20 cột/tệp']], [4.4,11.52], 'Phạm vi dữ liệu chuyến xe được khảo sát')
 para('Tài liệu TLC cho biết schema từ 2025 bổ sung cbd_congestion_fee [2]. Kiểm tra trực tiếp xác nhận cột này có trong cả 12 file 2025 và không có trong 12 file 2024. Ngữ nghĩa phân tích tiền phải phân biệt cước, tip, thuế/phụ phí và tổng tiền, tránh coi tổng thanh toán thô là doanh thu ròng.')
 h('2.2. Bảng tra cứu vùng taxi',2)
-para('File data/Taxi Zones Lookup/taxi+_zone_lookup.csv gồm 265 dòng và 4 cột. LocationID có 265 giá trị duy nhất, không NULL và không trùng; các cột còn lại không có NULL hoặc chuỗi trống. Tên cột và mã vùng được giữ nguyên khi đọc.')
+para('Bảng tra cứu vùng taxi do TLC công bố gồm 265 dòng và 4 cột. LocationID có 265 giá trị duy nhất, không thiếu và không trùng; các cột còn lại không có giá trị thiếu hoặc chuỗi trống. Bảng này cung cấp tên vùng, borough và nhóm dịch vụ tương ứng với mã vùng trong dữ liệu chuyến xe.')
 table(['Borough trong nguồn','Số dòng'],[[x['Borough'],integer(x['rows'])] for x in read('lookup_profile')],[10,5.92], 'Phân bố vùng trong bảng tra cứu')
 para('LocationID 264 có Borough = Unknown, Zone = N/A. LocationID 265 có Borough = N/A, Zone = Outside of NYC. Đây là hai nhãn đặc biệt hợp lệ trong bảng tra cứu; không được tự gán vào một trong năm borough NYC. EWR cũng là nhóm riêng trong nguồn.')
 h('2.3. Ranh giới vùng taxi',2)
-para('Bộ Shapefile giữ nguyên 5 thành phần .shp, .shx, .dbf, .prj và .cpg. Kiểm tra đọc được 263 đối tượng polygon, 263 LocationID duy nhất, không hình học rỗng và không hình học không hợp lệ theo phép kiểm tra Shapely. Tên vùng và borough khớp hoàn toàn với lookup cho các mã có hình học.')
+para('Dữ liệu ranh giới vùng taxi ở định dạng Shapefile gồm năm thành phần .shp, .shx, .dbf, .prj và .cpg. Nguồn này có 263 vùng với 263 LocationID duy nhất. Không phát hiện hình học rỗng hoặc không hợp lệ; tên vùng và borough khớp với bảng tra cứu đối với các mã có ranh giới.')
 para('Tệp .prj xác định hệ tọa độ NAD83 / New York Long Island (ftUS), EPSG 2263, đơn vị US survey foot. Đây không phải kinh độ/vĩ độ WGS84. Nếu công cụ hiển thị yêu cầu EPSG 4326, bước chuyển hệ tọa độ phải được thực hiện có chủ đích ở giai đoạn triển khai; không diễn giải tọa độ hiện tại như độ địa lý.')
 table(['Thành phần','Vai trò'],[['.shp','Hình học vùng'],['.shx','Chỉ mục hình học'],['.dbf','Thuộc tính của từng vùng'],['.prj','Định nghĩa hệ tọa độ'],['.cpg','Thông tin bảng mã ký tự']], [3,12.92], 'Thành phần bộ Shapefile hiện có')
 h('2.4. Quan hệ giữa các nguồn',2)
@@ -303,30 +303,30 @@ schema_types=[]
 for name in ['VendorID','passenger_count','RatecodeID','payment_type','PULocationID','tpep_pickup_datetime','trip_distance','cbd_congestion_fee']:
     d=next(x for x in dictionary if x[0]==name);schema_types.append(d[:3])
 table(['Trường','Kiểu 2024','Kiểu 2025'],schema_types,[6.3,4.81,4.81], 'Kiểu suy ra từ metadata Parquet theo năm')
-para('Kiểu dữ liệu trong bảng là kiểu được bộ đọc DuckDB ánh xạ từ metadata Parquet, không phải kiểu SQL Server đã thiết kế. Bằng chứng schema_by_file.csv lưu tên, thứ tự và kiểu của từng cột trong từng file; khi chuyển sang kho dữ liệu cần xác định kiểu đích, độ chính xác tiền tệ và chính sách NULL riêng.')
+para('Bảng trên thể hiện kiểu dữ liệu được đọc từ Parquet, chưa phải kiểu dữ liệu của kho phân tích. Điểm khác biệt chính giữa hai năm là cột cbd_congestion_fee chỉ có trong năm 2025. Khi kết hợp dữ liệu hai năm, cần phân biệt một cột không tồn tại trong nguồn với một cột có giá trị thiếu.')
 h('2.5.2. Từ điển trường dữ liệu chuyến xe',2)
-para('Bảng sau tóm lược ý nghĩa trường và lưu ý được rút ra khi khảo sát. Ngữ nghĩa gốc tham chiếu TLC [3]; kiểu và mức độ đầy đủ dựa trên file cục bộ. Bản CSV đi kèm lưu đầy đủ kiểu theo hai năm và ghi chú chi tiết.')
+para('Bảng sau giải thích các trường của bản ghi chuyến xe và những lưu ý cần thiết khi phân tích. Ý nghĩa nghiệp vụ được đối chiếu với từ điển dữ liệu TLC [3]; các nhận xét về kiểu và mức độ đầy đủ dựa trên dữ liệu 2024–2025 được khảo sát.')
 table(['Trường nguồn','Ý nghĩa','Lưu ý khảo sát'],[[d[0],d[3],d[4]] for d in dictionary],[5.1,4.2,6.62], 'Từ điển dữ liệu Yellow Taxi')
 h('2.5.3. Danh mục mã và thuộc tính vùng',2)
 para('Danh mục TLC ngày 18/03/2025 mô tả VendorID 1, 2, 6, 7; mã 2 được ghi là Curb Mobility. Trong phạm vi 2024–2025, không nên gán cứng chỉ hai vendor CMT và VTS theo ví dụ của đề mà bỏ qua mã nguồn quan sát được. Mã thanh toán 0 là Flex Fare, 1 là thẻ, 2 là tiền mặt, 3 là không thu tiền, 4 là tranh chấp, 5 là chưa rõ, 6 là hủy. RatecodeID nhận các mã 1–6 và 99; 99 biểu thị chưa rõ [3].')
 table(['Nguồn','Các trường'],[['Lookup','LocationID, Borough, Zone, service_zone'],['Boundary','OBJECTID, Shape_Leng, Shape_Area, zone, LocationID, borough']], [3.2,12.72], 'Thuộc tính nguồn vùng')
-para('LocationID là khóa ghép; tên vùng không thay thế khóa vì có thể thay đổi hoặc không phù hợp làm định danh. Shape_Leng và Shape_Area là thuộc tính hình học nguồn, cần lưu cùng mô tả hệ tọa độ khi sử dụng. Từ điển riêng cho lookup và boundary được lưu cùng metadata của dự án.')
+para('LocationID là mã dùng để ghép các nguồn; tên vùng không phù hợp làm khóa vì có thể trùng hoặc thay đổi. Shape_Leng và Shape_Area là thuộc tính hình học của nguồn ranh giới, chỉ nên diễn giải cùng với hệ tọa độ và đơn vị đo tương ứng.')
 
 h('3. Phương pháp khảo sát')
 h('3.1. Quy trình khảo sát',2)
-for x in ['Lập danh mục nguồn và SHA-256 trước khi đọc; xác nhận 24 file tháng và đủ thành phần Shapefile.','Kiểm tra schema từng file, đếm dòng thực đọc và đối chiếu số dòng trong metadata Parquet.','Đếm NULL, phân bố mã phân loại, thống kê số, phân vị chính xác và quy tắc chất lượng trên toàn bộ bản ghi.','So sánh trùng toàn dòng trong từng file và toàn bộ 24 file; khảo sát riêng bộ thuộc tính khóa ứng viên.','Kiểm tra khóa lookup, hình học và hệ tọa độ; đối chiếu mã, tên vùng và borough giữa ba nguồn.','Lưu bằng chứng tổng hợp và kiểm tra lại SHA-256 nguồn sau khi chạy.']:bullet(x)
-para('DuckDB được dùng như bộ máy truy vấn trong tiến trình để đọc Parquet, không tạo database ứng dụng. Truy vấn phân tích chỉ đọc nguồn; vùng tạm hỗ trợ phép nhóm lớn. Python xử lý metadata và dựng báo cáo; pyshp, Shapely và pyproj kiểm tra Shapefile. Phiên bản thư viện và mã nguồn được lưu để có thể chạy lại.')
+for x in ['Xác định phạm vi 24 tệp tháng và đối chiếu cấu trúc của ba nguồn dữ liệu.','Đếm bản ghi, giá trị thiếu và phân bố theo từng tháng, từng năm trên toàn bộ dữ liệu chuyến xe.','Tính các thống kê mô tả và xác định những bản ghi vượt ngưỡng rà soát.','Kiểm tra trùng hoàn toàn, khả năng dùng bộ thuộc tính làm khóa và sự khớp mã vùng giữa các nguồn.','Tổng hợp kết quả theo cùng định nghĩa phép đo, đối chiếu số đếm và mẫu số trước khi đưa vào báo cáo.']:bullet(x)
+para('Các phép đếm và tỷ lệ trong báo cáo được tính trên toàn bộ bản ghi thuộc phạm vi khảo sát, không lấy mẫu. Các trường hợp bất thường dùng để minh họa không được dùng để suy rộng tỷ lệ. Dữ liệu nguồn được giữ nguyên trong quá trình khảo sát.')
 h('3.2. Định nghĩa phép đo',2)
 para('Tỷ lệ thiếu của một trường bằng số NULL chia tổng dòng trong các file thực sự có trường đó. Cột cbd_congestion_fee không có ở 2024 được ghi là không tồn tại trong schema, không được tính thành 41 triệu giá trị thiếu. Chuỗi N/A trong lookup được giữ như một nhãn nguồn, không tự chuyển thành NULL.')
 para('Thời lượng phút = (thời điểm trả − thời điểm đón) tính theo giây rồi chia 60. Tốc độ mph = khoảng cách mile / (thời lượng phút / 60), chỉ xét khi khoảng cách và thời lượng đều dương. Timestamp nguồn không có thông tin múi giờ; báo cáo không tự gán UTC hay chuyển múi giờ. Chưa hiệu chỉnh ảnh hưởng của giờ mùa hè.')
-para('Q1, trung vị, Q3, P01 và P99 được tính bằng quantile_cont trên toàn bộ tập tương ứng. Cờ IQR ngoài [Q1 − 1,5 × IQR; Q3 + 1,5 × IQR] được tính riêng từng tháng và từng biến. Ngoại lệ thống kê chỉ là dấu hiệu cần xem xét; nó không chứng minh một chuyến là sai. Các ví dụ bất thường chỉ gồm tối đa 3 dòng mỗi quy tắc mỗi file và không dùng để suy rộng tỷ lệ.')
+para('Q1, trung vị, Q3, P01 và P99 là các phân vị tính trên toàn bộ tập tương ứng. Khoảng tứ phân vị IQR = Q3 − Q1; một giá trị nằm ngoài [Q1 − 1,5 × IQR; Q3 + 1,5 × IQR] được gắn dấu hiệu rà soát riêng cho từng tháng và từng biến. Vượt ngưỡng thống kê không chứng minh một chuyến xe là sai.')
 para('Bản ghi trùng hoàn toàn là bản ghi bằng nhau trên tất cả các cột nguồn sau khi ghép schema theo tên; NULL được nhóm cùng NULL. So sánh toàn tập không dùng riêng một giá trị hash làm bằng chứng bằng nhau. Các quy tắc chất lượng có thể giao nhau, vì vậy không cộng các số đếm riêng để suy ra tổng số dòng lỗi.')
 
 h('4. Kết quả khảo sát dữ liệu chuyến xe')
 h('4.1. Quy mô và độ phủ thời gian',2)
-table(['Tháng','Số dòng 2024','Số dòng 2025'],[[str(m),integer(next(x['rows'] for x in monthly if x['file_month']==f'2024-{m:02}')),integer(next(x['rows'] for x in monthly if x['file_month']==f'2025-{m:02}'))] for m in range(1,13)],[2.3,6.81,6.81], 'Số bản ghi theo tháng của tệp dữ liệu; nguồn: monthly_summary.csv')
+table(['Tháng','Số dòng 2024','Số dòng 2025'],[[str(m),integer(next(x['rows'] for x in monthly if x['file_month']==f'2024-{m:02}')),integer(next(x['rows'] for x in monthly if x['file_month']==f'2025-{m:02}'))] for m in range(1,13)],[2.3,6.81,6.81], 'Số bản ghi theo tháng của tệp dữ liệu')
 figure('01_monthly_volume.png','Hình 1. Số bản ghi theo tháng của tệp dữ liệu')
-para('Nguồn: file_inventory.csv và monthly_summary.csv. Tháng được xác định theo tên tệp Parquet; mỗi điểm biểu thị số bản ghi thực đọc trong một tệp tháng.')
+para('Nguồn: dữ liệu NYC Yellow Taxi 2024–2025 do TLC công bố, nhóm tổng hợp. Tháng được xác định theo tên tệp Parquet; mỗi điểm biểu thị số bản ghi trong một tệp tháng.')
 growth=100*(N['2025']/N['2024']-1)
 para(f'Tổng số dòng trong các tệp năm 2025 cao hơn năm 2024 khoảng {dec(growth)}%. Đây là so sánh quy mô dữ liệu thô theo năm của tệp nguồn, chưa phải kết luận về tăng trưởng nhu cầu vận tải sau khi làm sạch. Tệp tháng 5/2025 có {integer(next(x["rows"] for x in monthly if x["file_month"]=="2025-05"))} dòng, lớn nhất trong 24 tệp khảo sát.')
 para('Kiểm tra lịch đón khách có đủ 731 ngày trong khoảng 01/01/2024–31/12/2025, gồm 366 ngày năm nhuận 2024 và 365 ngày 2025. Ngoài ra vẫn có dòng mang thời điểm ngoài phạm vi; tên file không bảo đảm mọi giá trị thời gian trong file hợp lệ.')
@@ -340,7 +340,7 @@ for name in ['passenger_count','RatecodeID','store_and_fwd_flag','congestion_sur
 table(['Trường có NULL','2024','2025'],missingrows,[6.0,4.96,4.96], 'Giá trị thiếu trên các trường tồn tại trong cả hai năm')
 para('Các trường còn lại có trong schema của từng năm không ghi nhận NULL; cbd_congestion_fee có đủ giá trị trên các file 2025. Năm trường ở bảng trên có cùng số NULL. Phân tích giao nhau xác nhận ba trường passenger_count, RatecodeID và store_and_fwd_flag cùng thiếu đúng trên nhóm payment_type = 0; tất cả các nhóm thanh toán khác có đủ ba trường này trong bộ dữ liệu khảo sát.')
 figure('02_missing_passengers.png','Hình 2. Tỷ lệ thiếu số hành khách theo tháng của tệp dữ liệu')
-para('Nguồn: null_profile.csv. Mỗi tỷ lệ bằng số bản ghi có passenger_count là NULL chia cho tổng bản ghi trong cùng tệp tháng. Tháng trên trục ngang lấy từ tên tệp; một số chuyến có thời điểm đón nằm ngoài tháng này.')
+para('Nguồn: dữ liệu NYC Yellow Taxi 2024–2025 do TLC công bố, nhóm tổng hợp. Mỗi tỷ lệ bằng số bản ghi thiếu passenger_count chia cho tổng bản ghi trong cùng tệp tháng. Tháng trên trục ngang lấy từ tên tệp.')
 para(f'Tỷ lệ thiếu số hành khách tăng từ {pct(NULL["passenger_count"]["2024"],N["2024"])} lên {pct(NULL["passenger_count"]["2025"],N["2025"])}. Mối liên hệ với payment_type = 0 cho thấy dữ liệu thiếu có cấu trúc theo nhóm bản ghi, chưa đủ căn cứ xem là thiếu ngẫu nhiên. Đây là quan sát đồng biến, không chứng minh nguyên nhân phát sinh ở hệ thống nguồn.')
 para('Không điền passenger_count bằng 0 hoặc 1 cho các dòng thiếu: 0 là một giá trị thực đã tồn tại và 1 là một giả định chưa được xác minh. Khi báo cáo hành khách cần công bố độ phủ, tổng quan sát được và số chuyến chưa rõ hành khách. RatecodeID thiếu và mã 99 cũng cần giữ thành hai trạng thái phân biệt.')
 h('4.3. Phân bố các trường phân loại',2)
@@ -348,7 +348,7 @@ for col,vals,cap in [('VendorID',['1','2','6','7'],'Phân bố vendor thực t�
     table([col,'2024','2025'],[[v,*[integer(C[(col,v)][y])+' ('+pct(C[(col,v)][y],N[y])+')' for y in YEARS]] for v in vals],[4.6,5.66,5.66],cap)
 figure('03_payment_mix.png','Hình 3. Cơ cấu mã thanh toán trên dữ liệu thô')
 para('VendorID 2 chiếm tỷ trọng lớn nhất ở cả hai năm; mã 6 và 7 tuy nhỏ vẫn thực sự tồn tại. Các mã vendor, payment_type và RatecodeID không thiếu đều thuộc danh mục đang đối chiếu. Không có mã 6 ở payment_type trong dữ liệu này; số 0 trong bảng thể hiện không quan sát được, không phải dữ liệu bị thiếu.')
-para('Số hành khách bằng 0 hoặc lớn hơn 6 là nhóm cần kiểm tra nghiệp vụ, không tự động xóa. Bản ghi hoàn/hủy, thông tin nhập từ nguồn và cấu trúc dịch vụ có thể ảnh hưởng việc diễn giải. Bằng chứng category_profile.csv lưu đủ các mã RatecodeID, cờ lưu rồi truyền và cả 265 mã vùng theo từng tháng.')
+para('Số hành khách bằng 0 hoặc lớn hơn 6 là nhóm cần kiểm tra nghiệp vụ, không tự động xóa. Bản ghi hoàn/hủy, thông tin nhập từ nguồn và cấu trúc dịch vụ có thể ảnh hưởng việc diễn giải. Các phân bố trong bảng được tính trên toàn bộ bản ghi của từng năm, bao gồm cả mã 0 và giá trị thiếu khi có.')
 h('4.4. Phân bố biến số và ngoại lệ thống kê',2)
 statsrows=[]
 for field,label in [('trip_distance','Khoảng cách mile'),('minutes','Thời lượng phút'),('total_amount','Tổng tiền USD')]:
@@ -358,7 +358,7 @@ figure('04_robust_distribution.png','Hình 4. Phân bố bền vững của kho�
 para('Trung vị khoảng cách chỉ khoảng 1,76–1,85 mile, trong khi cực đại gần 400 nghìn mile. Các cực trị không đại diện cho chuyến thông thường và có thể làm lệch giá trị trung bình. Báo cáo vì vậy dùng trung vị và phân vị kèm cực trị, giữ dữ liệu thô để truy vết thay vì cắt ngọn ngay trong giai đoạn khảo sát.')
 para('Không ghi nhận khoảng cách âm, nhưng có khoảng cách bằng 0, chuyến rất dài và tốc độ suy ra cao. Tốc độ chỉ tính trên dòng khoảng cách/thời lượng dương; kiểm tra này vẫn chịu ảnh hưởng của sai timestamp hoặc sai khoảng cách. Các ngưỡng 100 mile, 180 phút, 80 mph và 500 USD được chọn làm ngưỡng rà soát ban đầu của nhóm, không phải ngưỡng bắt buộc do giảng viên hay TLC quy định.')
 table(['Dấu hiệu rà soát','2024','2025'],[['Khoảng cách bằng 0',*rowrule('zero_distance')],['Khoảng cách trên 100 mile',*rowrule('distance_over_100mi_review')],['Tốc độ trên 80 mph',*rowrule('speed_over_80mph_review')],['Tổng tiền trên 500 USD',*rowrule('total_over_500usd_review')],['Hành khách ngoài khoảng 0–6',*rowrule('passenger_outside_0_to_6_review')]],[7.3,4.31,4.31],'Các ngưỡng rà soát ngoại lệ do nhóm đề xuất')
-para('numeric_profile.csv lưu min, max, mean, độ lệch chuẩn, P01, Q1, trung vị, Q3, P99 và số dòng bị cờ IQR theo tháng cho các trường số. Không cộng các số cờ IQR giữa các biến vì một dòng có thể bị cờ ở nhiều biến. Kiểm tra số không hữu hạn trên các biến số được khảo sát không phát hiện trường hợp nào.')
+para('Ngoài các chỉ tiêu trong bảng, nhóm xem xét giá trị nhỏ nhất, trung bình, độ lệch chuẩn và các phân vị theo tháng để nhận diện phân bố lệch và cực trị. Không cộng số bản ghi bị gắn dấu hiệu ở các biến khác nhau vì một chuyến có thể xuất hiện ở nhiều nhóm. Không phát hiện giá trị số không hữu hạn ở các biến được khảo sát.')
 h('4.5. Trùng lặp và khóa ứng viên',2)
 dups=[x for x in read('duplicates_by_file') if int(x['excess_rows'])]
 table(['File tháng','Nhóm trùng','Dòng tham gia','Dòng dư'],[[x['file_month'],integer(x['groups']),integer(x['participating_rows']),integer(x['excess_rows'])] for x in dups],[4.1,3.5,4.2,4.12],'Trùng hoàn toàn trên tất cả cột nguồn')
@@ -376,39 +376,43 @@ para('Theo TLC, tiền tip tiền mặt không được phản ánh đầy đủ
 h('5. Đánh giá chất lượng và hướng xử lý')
 h('5.1. Đánh giá theo khía cạnh chất lượng',2)
 table(['Khía cạnh','Kết luận từ bằng chứng'],[
-['Độ phủ file','Đủ 24 tháng lựa chọn; đủ 731 ngày có đón khách trong phạm vi.'],['Tính đầy đủ','Năm trường thiếu theo cùng nhóm; tỷ lệ thiếu lớn hơn ở 2025.'],['Tính duy nhất','Lookup/hình học có khóa duy nhất; chuyến có 5 dòng dư trùng hoàn toàn, khóa ứng viên chưa duy nhất.'],['Tính hợp lệ','Có thời gian đảo ngược, thời lượng 0 và cực trị khoảng cách/tiền cần rà soát.'],['Nhất quán tham chiếu','Mọi khóa vùng chuyến khớp lookup; mã 264–265 không có hình học.'],['Nhất quán schema','2025 có thêm phí CBD; cần phân biệt không có cột với NULL.'],['Tính chính xác thực tế','Chưa xác minh bằng biên lai, thiết bị hoặc nguồn đối chứng; profiling không chứng minh mọi chuyến là chính xác.']],[4.3,11.62],'Đánh giá chất lượng theo từng khía cạnh')
-para('Không gộp các khía cạnh thành một điểm chất lượng duy nhất vì chưa có trọng số và tiêu chí nghiệp vụ được thống nhất. Nhóm critical_review_union trong evidence là phép OR không đếm lặp của một tập điều kiện rà soát ban đầu; nó không bao gồm toàn bộ vấn đề và không được diễn giải như tỷ lệ dữ liệu phải xóa.')
+['Độ phủ tệp','Đủ 24 tháng lựa chọn; đủ 731 ngày có đón khách trong phạm vi.'],['Tính đầy đủ','Năm trường thiếu theo cùng nhóm; tỷ lệ thiếu lớn hơn ở 2025.'],['Tính duy nhất','Bảng vùng có khóa duy nhất; chuyến có 5 dòng dư trùng hoàn toàn, bộ thuộc tính khóa dự kiến chưa duy nhất.'],['Tính hợp lệ','Có thời gian đảo ngược, thời lượng 0 và cực trị khoảng cách/tiền cần rà soát.'],['Nhất quán tham chiếu','Mọi khóa vùng chuyến khớp bảng tra cứu; mã 264–265 không có hình học.'],['Nhất quán cấu trúc','2025 có thêm phí CBD; cần phân biệt không có cột với giá trị thiếu.'],['Tính chính xác thực tế','Chưa xác minh bằng biên lai, thiết bị hoặc nguồn đối chứng; thống kê không chứng minh mọi chuyến là chính xác.']],[4.3,11.62],'Đánh giá chất lượng theo từng khía cạnh')
+para('Không gộp các khía cạnh thành một điểm chất lượng duy nhất vì chưa có trọng số và tiêu chí nghiệp vụ được thống nhất. Các dấu hiệu rà soát có thể cùng xuất hiện trên một bản ghi; tổng các số đếm riêng không phải số chuyến cần loại bỏ.')
 h('5.2. Chính sách đề xuất cho giai đoạn tiếp theo',2)
 table(['Nhóm vấn đề','Đề xuất xử lý'],[
 ['Thiếu theo nhóm thanh toán','Giữ trạng thái chưa rõ; báo cáo độ phủ; chưa điền số hành khách hoặc rate code.'],['Ngoài năm và đảo thời gian','Giữ bản gốc, gắn cờ và tách vùng xem xét trước khi tính chỉ tiêu thời gian.'],['Thời lượng hoặc khoảng cách 0','Loại khỏi công thức tốc độ khi mẫu số không dương; vẫn giữ để phân loại và đối soát.'],['Khoản tiền âm và phần dư','Kiểm tra theo vendor/payment; không tự loại khoản âm hoặc tính lại tổng tiền.'],['Trùng hoàn toàn','Đưa danh sách/đếm vào kiểm tra; chính sách giữ/loại phải được thống nhất và có đối soát.'],['Mã vùng đặc biệt','Giữ nhóm Unknown/Outside of NYC; không ép vào borough có polygon.'],['Schema khác năm','Mapping theo tên và phiên bản; tiền tệ dùng kiểu đích có độ chính xác phù hợp sau khi thiết kế.']],[4.9,11.02],'Đề xuất chưa áp dụng lên dữ liệu nguồn')
 para('Các đề xuất trên chưa được thực thi trong giai đoạn 1. Nguồn được giữ nguyên để có thể tái kiểm tra kết quả và so sánh trước/sau khi giai đoạn ETL bắt đầu.')
-h('5.3. Kiểm chứng tính nhất quán của kết quả',2)
-para('Mã profiling lưu trong etl/python/profile_sources.py và profile_supplement.py; phép chẩn đoán phần dư tiền nằm trong scripts/profile_amount_diagnostics.py. Bằng chứng CSV/JSON được lưu riêng dưới evidence/; hình minh họa nằm trong figures/. Metadata nguồn và SHA-256 ở metadata/data-dictionary/source_manifest.csv.')
-para('Đối chiếu SHA-256 trước/sau xác nhận cả 30 file dữ liệu nguồn không đổi. Tổng dòng thực đọc khớp metadata từng file; tổng phân bố phân loại mỗi trường mỗi tháng khớp tổng dòng; kết quả trùng toàn tập khớp tổng trùng trong file vì không có nhóm trùng xuyên file. Các kiểm tra nhất quán đầu ra được lưu thành kết quả xác nhận riêng.')
+h('5.3. Đối chiếu các kết quả tổng hợp',2)
+para('Tổng số bản ghi đọc được khớp số dòng của 24 tệp trong phạm vi. Với mỗi trường phân loại, tổng số bản ghi theo các nhóm giá trị, kể cả giá trị thiếu, khớp tổng bản ghi của tháng tương ứng. Số dòng trùng hoàn toàn trên toàn bộ dữ liệu cũng khớp tổng số trùng trong từng tệp vì không phát hiện nhóm trùng trải qua nhiều tệp.')
+para('Các phép đối chiếu giúp phát hiện sai lệch khi tổng hợp số liệu, nhưng không thay thế việc xác minh từng chuyến bằng nguồn vận hành độc lập. Vì vậy báo cáo phân biệt rõ kết quả đo được, dấu hiệu cần rà soát và đề xuất xử lý cho giai đoạn sau.')
 
-h('6. Giới hạn nghiên cứu và khả năng tái lập')
+h('6. Phạm vi và giới hạn nghiên cứu')
 para('Phạm vi khảo sát chỉ gồm 24 tệp Parquet của 2024–2025 cùng hai nguồn vùng hiện có. Kết quả không đại diện cho toàn bộ giai đoạn 2009–2026 trong đề bài. Dữ liệu chỉ phản ánh các bản ghi nguồn; chưa đối chiếu biên lai, thiết bị đo hoặc dữ liệu vận hành độc lập để xác nhận tính chính xác thực tế của từng chuyến.')
-para('Có thể chạy lại các bước theo REPRODUCING.md từ gốc dự án. Mã truy vấn và quy tắc kiểm tra nằm trong etl/python/ và scripts/; kết quả CSV/JSON được lưu tại evidence/, hình tại figures/, từ điển và SHA-256 nguồn tại metadata/data-dictionary/. Khi chạy lại cần đối chiếu tổng số dòng, kết quả xác nhận và mã băm nguồn với lần khảo sát đã công bố.')
-para('Các ngưỡng rà soát ngoại lệ là quy tắc khảo sát ban đầu, không phải tiêu chuẩn loại bỏ do TLC ban hành. Kết quả profiling cho thấy nhóm bản ghi cần tìm hiểu thêm, nhưng chưa xác định nguyên nhân của mọi giá trị bất thường và chưa ước lượng tác động sau làm sạch.')
+para('Các ngưỡng rà soát ngoại lệ do nhóm đề xuất để phục vụ khảo sát, không phải tiêu chuẩn loại bỏ dữ liệu của TLC. Các bản ghi vượt ngưỡng cần được kiểm tra thêm trước khi quyết định cách xử lý. Báo cáo mô tả dữ liệu thô và không trình bày kết quả phân tích sau làm sạch.')
 
 h('Kết luận')
 para(f'Giai đoạn 1 đã mô tả và khảo sát đầy đủ ba nguồn dữ liệu cho 2024–2025 với {integer(S["rows"])} bản ghi chuyến. Dữ liệu có độ phủ tháng đầy đủ và liên kết vùng nhất quán; đồng thời tồn tại thiếu dữ liệu có cấu trúc, khác biệt schema theo năm và các bất thường đáng kể về thời gian, khoảng cách và tiền tệ.')
 para('Kết quả quan trọng là cần kiểm soát độ phủ số hành khách, giữ trạng thái mã vùng đặc biệt và thận trọng với các khoản tiền âm/phần dư. Chỉ 5 dòng dư trùng hoàn toàn không có nghĩa là dữ liệu đã sạch; các khía cạnh chất lượng khác ảnh hưởng trực tiếp khả năng tính chỉ tiêu đáng tin cậy.')
-para('Bước tiếp theo là chuyển từng yêu cầu phân tích trong đề thành định nghĩa đo lường, thống nhất grain và quy tắc chất lượng trước khi thiết kế DDS. Việc làm sạch, triển khai kho, ETL và dashboard sẽ được thực hiện ở giai đoạn sau, dựa trên bằng chứng đã lưu.')
+para('Ở giai đoạn tiếp theo, nhóm cần thống nhất định nghĩa các chỉ tiêu, quy tắc xử lý dữ liệu thiếu và ngoại lệ trước khi xây dựng kho dữ liệu và trực quan hóa. Các quyết định làm sạch cần được đánh giá bằng cách so sánh kết quả trước và sau xử lý.')
 
 h('Tài liệu tham khảo')
 for text in [
-'[1] Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. CSC12107 Practical Project, Assignment Code 2026_DATH. Tệp đề bài trong docs/requirements/.',
+'[1] Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. CSC12107 Practical Project, Assignment Code 2026_DATH. Đề bài môn học.',
 '[2] NYC Taxi and Limousine Commission. TLC Trip Record Data. https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page. Truy cập ngày 11/11/2026.',
 '[3] NYC Taxi and Limousine Commission. Data Dictionary – Yellow Taxi Trip Records, ngày 18/03/2025. https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf. Truy cập ngày 11/11/2026.',
-'[4] Bộ dữ liệu cục bộ của dự án. Yellow Taxi Trip Records 2024–2025, Taxi Zones Lookup và Taxi Zones Boundary. Danh mục file, dung lượng và SHA-256 trong metadata/data-dictionary/source_manifest.csv. Các thống kê trong báo cáo được tính trực tiếp từ bộ dữ liệu này.']:
+'[4] NYC Taxi and Limousine Commission. Yellow Taxi Trip Records 2024–2025, Taxi Zone Lookup và Taxi Zone Boundaries. Các thống kê trong báo cáo do nhóm tổng hợp từ ba nguồn dữ liệu này.']:
     para(text)
 
-h('Phụ lục A Bằng chứng và hướng dẫn đọc kết quả')
-table(['Tệp bằng chứng','Nội dung'],[
-['file_inventory.csv','Dung lượng, số dòng, cột và row groups của 24 file.'],['schema_by_file.csv','Tên cột, vị trí và kiểu theo từng tháng.'],['null_profile.csv','Đếm và tỷ lệ NULL trên từng trường thực có.'],['category_profile.csv','Phân bố đầy đủ các mã phân loại theo tháng.'],['numeric_profile.csv','Phân vị và cờ IQR theo tháng.'],['year_numeric_*.csv','Phân vị chính xác theo năm cho các biến chính.'],['quality_rules.csv','Biểu thức, số đếm, mẫu số và tỷ lệ từng quy tắc.'],['duplicates_by_file.csv / duplicates_global.csv','Nhóm trùng, dòng tham gia và dòng dư.'],['candidate_key_duplicates.csv','Khảo sát bộ thuộc tính khóa ứng viên.'],['missingness_by_payment.csv','Mức độ thiếu theo nhóm thanh toán.'],['boundary_profile.csv / zone_mapping_coverage.csv','Hình học và độ phủ bản đồ.'],['source_integrity_check.csv','SHA-256 trước/sau của dữ liệu nguồn.'],['run_summary.json','Phạm vi, phiên bản bộ máy đọc và tổng hợp kiểm tra.']],[6.2,9.72],'Danh mục bằng chứng chính trong evidence')
-para('CSV được mã hóa UTF-8 có BOM để thuận tiện mở trong Excel; dấu thập phân trong bằng chứng là dấu chấm, trong báo cáo dùng dấu phẩy. Cột rows là mẫu số được chỉ rõ tại từng bảng. Các con số đếm trong báo cáo lấy từ bằng chứng, tỷ lệ được làm tròn khi trình bày.')
-para('anomaly_examples.csv và duration_examples.csv chỉ chứa một số ví dụ để kiểm tra cách phát hiện, không phải toàn bộ danh sách các dòng bị cờ. Không dùng tần suất trong các ví dụ để ước lượng tỷ lệ lỗi. Tất cả các tỷ lệ đã công bố được tính từ phép đếm toàn bộ.')
+h('Phụ lục A Cách đọc các kết quả khảo sát')
+table(['Nhóm kết quả','Cách hiểu trong báo cáo'],[
+['Số bản ghi theo tháng','Tháng được lấy từ tên tệp dữ liệu. Tổng 12 tháng bằng số bản ghi của năm tương ứng.'],
+['Tỷ lệ giá trị thiếu','Mẫu số là toàn bộ bản ghi có trường đó trong cấu trúc dữ liệu của năm đang xét.'],
+['Phân bố mã phân loại','Các nhóm giá trị bao gồm mã 0 và trạng thái thiếu khi có; tổng các nhóm bằng tổng bản ghi.'],
+['Trung vị và P99','Trung vị chia dữ liệu thành hai nửa; P99 là giá trị mà khoảng 99% quan sát không vượt quá.'],
+['Dấu hiệu ngoại lệ','Một bản ghi có thể vượt nhiều ngưỡng; số đếm giữa các dấu hiệu không cộng thành tổng bản ghi cần xóa.'],
+['Dòng trùng hoàn toàn','Dòng tham gia nhóm trùng khác với dòng dư; mỗi nhóm có n dòng tạo n − 1 dòng dư.'],
+['Mã vùng đặc biệt','Mã 264 và 265 có trong bảng tra cứu nhưng không có ranh giới để tô trên bản đồ.']],[5.0,10.92],'Hướng dẫn diễn giải các bảng kết quả')
+para('Các số đếm được tính trên toàn bộ dữ liệu thuộc phạm vi khảo sát. Tỷ lệ phần trăm và số thập phân được làm tròn để trình bày, nên tổng tỷ lệ hiển thị có thể chênh lệch rất nhỏ so với 100%. Các dấu hiệu rà soát là điều kiện nhận diện trường hợp cần xem xét, không phải kết luận rằng bản ghi sai.')
 
 h('Phụ lục B Phân công và đánh giá thành viên')
 table(['MSSV và họ tên','Công việc','Mức đóng góp','Đánh giá'],[
@@ -448,7 +452,7 @@ for p in doc.paragraphs:
     for run in p.runs:
         size=run.font.size.pt if run.font.size else (15 if p.style.name=='Heading 1' else 13)
         font(run,size)
-doc.core_properties.title='Mô tả dữ liệu và Data Profiling NYC Yellow Taxi 2024 và 2025'
+doc.core_properties.title='Mô tả nguồn dữ liệu và khảo sát chất lượng NYC Yellow Taxi 2024 và 2025'
 doc.core_properties.author='Nhóm 08'
 doc.core_properties.subject='CSC12107 Giai đoạn 1'
 doc.save(FINAL)
