@@ -1,41 +1,33 @@
 -- ==============================================================================
--- Script: 01_create_database.sql
--- Mô tả: Khởi tạo cơ sở dữ liệu Kho dữ liệu NYC Taxi và tạo 2 schema:
---        1. stg : Schema tầng trung gian (Staging Layer)
---        2. dds : Schema tầng kho dữ liệu đa chiều (Dimensional Data Store)
+-- Script: 01_create_database.sql (DuckDB)
+-- Mô tả: Khởi tạo các schema chuẩn Seminar (Topic 1-3) trong warehouse.duckdb:
+--        1. etl   : Control & Metadata (etl.metadata watermark lset/cet, etl.batch_run)
+--        2. stage : Tầng trung gian tiếp nhận trực tiếp 30 tệp nguồn gốc từ data/
+--        3. dds   : Kho dữ liệu đa chiều Star Schema (1 Fact + 7 Dimensions)
+--        4. olap  : Tầng OLAP Cube tổng hợp sẵn (ROLLUP / CUBE / GROUPING SETS)
 -- Dự án: NYC Yellow Taxi BI Project (CSC12107 - HCMUS)
 -- ==============================================================================
 
-USE master;
-GO
+-- Cấu hình bộ nhớ & tràn đĩa an toàn cho 89,89 triệu dòng (Seminar Topic 1 - Lỗi #14)
+SET memory_limit = '4GB';
+SET temp_directory = './tmp/duckdb_spill';
 
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'NYC_Taxi_DW')
-BEGIN
-    CREATE DATABASE NYC_Taxi_DW
-    COLLATE Vietnamese_CI_AS;
-    PRINT 'Đã tạo cơ sở dữ liệu NYC_Taxi_DW thành công.';
-END
-ELSE
-BEGIN
-    PRINT 'Cơ sở dữ liệu NYC_Taxi_DW đã tồn tại.';
-END
-GO
+CREATE SCHEMA IF NOT EXISTS etl;
+CREATE SCHEMA IF NOT EXISTS stage;
+CREATE SCHEMA IF NOT EXISTS dds;
+CREATE SCHEMA IF NOT EXISTS olap;
 
-USE NYC_Taxi_DW;
-GO
+-- Bảng quản lý watermark nạp incremental theo đúng mẫu Seminar Topic 2
+CREATE TABLE IF NOT EXISTS etl.metadata (
+    source_name VARCHAR PRIMARY KEY,
+    lset        TIMESTAMP NOT NULL,
+    cet         TIMESTAMP NOT NULL
+);
 
--- 1. Tạo Schema cho tầng Staging
-IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = N'stg')
-BEGIN
-    EXEC('CREATE SCHEMA stg AUTHORIZATION dbo;');
-    PRINT 'Đã tạo schema stg thành công.';
-END
-GO
-
--- 2. Tạo Schema cho tầng DDS
-IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = N'dds')
-BEGIN
-    EXEC('CREATE SCHEMA dds AUTHORIZATION dbo;');
-    PRINT 'Đã tạo schema dds thành công.';
-END
-GO
+INSERT INTO etl.metadata (source_name, lset, cet)
+VALUES
+    ('yellow_tripdata_2024', TIMESTAMP '1900-01-01 00:00:00', TIMESTAMP '1900-01-01 00:00:00'),
+    ('yellow_tripdata_2025', TIMESTAMP '1900-01-01 00:00:00', TIMESTAMP '1900-01-01 00:00:00'),
+    ('taxi_zone_lookup',     TIMESTAMP '1900-01-01 00:00:00', TIMESTAMP '1900-01-01 00:00:00'),
+    ('taxi_zone_boundary',   TIMESTAMP '1900-01-01 00:00:00', TIMESTAMP '1900-01-01 00:00:00')
+ON CONFLICT (source_name) DO NOTHING;

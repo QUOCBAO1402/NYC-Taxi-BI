@@ -1,28 +1,30 @@
 -- ==============================================================================
--- Script: 03_stg_taxi_zone_lookup.sql
--- Mô tả: Tạo bảng Staging lưu trữ dữ liệu danh mục vùng Taxi NYC
---        nạp từ tệp taxi_zone_lookup_clean.csv (265 dòng).
--- Schema: stg
+-- Script: 03_stg_taxi_zone_lookup.sql (DuckDB)
+-- Mô tả: Tạo bảng Staging lưu danh mục 265 vùng taxi từ taxi+_zone_lookup.csv
+--        và ranh giới 263 polygon từ taxi_zones.shp (chuyển sang GeoJSON WGS84).
+-- Schema: stage
 -- ==============================================================================
 
-USE NYC_Taxi_DW;
-GO
+CREATE SCHEMA IF NOT EXISTS stage;
 
-IF OBJECT_ID('stg.taxi_zone_lookup', 'U') IS NOT NULL
-BEGIN
-    DROP TABLE stg.taxi_zone_lookup;
-    PRINT 'Đã xóa bảng stg.taxi_zone_lookup cũ.';
-END
-GO
+DROP TABLE IF EXISTS stage.taxi_zone_lookup;
 
-CREATE TABLE stg.taxi_zone_lookup (
-    LocationID                          INT             NULL,
-    Borough                             VARCHAR(50)     NULL,
-    Zone                                VARCHAR(100)    NULL,
-    service_zone                        VARCHAR(50)     NULL,
-    stg_loaded_at                       DATETIME2(0)    NOT NULL DEFAULT SYSDATETIME()
+CREATE TABLE stage.taxi_zone_lookup (
+    location_id                         INTEGER         NULL,
+    borough                             VARCHAR         NULL,
+    zone                                VARCHAR         NULL,
+    service_zone                        VARCHAR         NULL,
+    stg_loaded_at                       TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-GO
 
-PRINT 'Đã tạo bảng stg.taxi_zone_lookup thành công.';
-GO
+DROP TABLE IF EXISTS stage.taxi_zone_boundary;
+
+CREATE TABLE stage.taxi_zone_boundary (
+    location_id                         INTEGER         NOT NULL,
+    zone_name                           VARCHAR         NULL,
+    borough                             VARCHAR         NULL,
+    shape_leng                          DOUBLE          NULL,
+    shape_area                          DOUBLE          NULL,
+    geometry_geojson                    VARCHAR         NULL,
+    stg_loaded_at                       TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

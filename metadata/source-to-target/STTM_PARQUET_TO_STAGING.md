@@ -1,66 +1,75 @@
-# Đặc tả Ánh xạ Nguồn sang Tầng Staging (STTM: Parquet ➔ Staging)
+# Đặc tả Ánh xạ Nguồn sang Tầng Staging (STTM: Raw Sources ➔ DuckDB Staging)
 
-Tài liệu này quy định chi tiết quy tắc ánh xạ (Source-to-Target Mapping) từ các tệp Parquet và CSV nguồn sang các bảng thuộc tầng Staging (`stg` schema trong Microsoft SQL Server).
-
----
-
-## 1. Ánh xạ Tệp Chuyến xe Prepared sang `stg.yellow_tripdata`
-
-* **Nguồn dữ liệu:** 24 tệp `yellow_taxi_trip_YYYY-MM_prepared.parquet` trong thư mục `dataset-clean/nyc_yellow_taxi_prepared_2024_2025/` (89.888.448 dòng).
-* **Bảng đích:** `stg.yellow_tripdata`
-* **Cơ chế nạp:** Bulk Insert / Parquet Stream (nạp theo từng tháng).
-
-| STT | Cột trong tệp Parquet | Kiểu Parquet | Cột đích trong SQL Server | Kiểu dữ liệu SQL Server | Quy tắc nạp & Xử lý NULL |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `source_file` | `VARCHAR` | `source_file` | `VARCHAR(100)` | NOT NULL, giữ nguyên tên tệp gốc |
-| 2 | `source_row_number` | `INT64` | `source_row_number` | `BIGINT` | NOT NULL, số thứ tự dòng 0-based |
-| 3 | `source_file_year` | `INT32` | `source_file_year` | `SMALLINT` | NOT NULL, năm tệp nguồn (2024/2025) |
-| 4 | `source_file_month` | `INT32` | `source_file_month` | `TINYINT` | NOT NULL, tháng tệp nguồn (1–12) |
-| 5 | `vendor_id` | `INT32` | `vendor_id` | `INT` | Giữ nguyên, cho phép NULL |
-| 6 | `pickup_datetime` | `TIMESTAMP_NTZ` | `pickup_datetime` | `DATETIME2(6)` | Giữ nguyên timestamp đồng hồ TPEP |
-| 7 | `dropoff_datetime` | `TIMESTAMP_NTZ` | `dropoff_datetime` | `DATETIME2(6)` | Giữ nguyên timestamp đồng hồ TPEP |
-| 8 | `passenger_count` | `INT64` | `passenger_count` | `BIGINT` | Giữ nguyên NULL; không tự điền |
-| 9 | `trip_distance_miles` | `DOUBLE` | `trip_distance_miles` | `FLOAT` | Giữ nguyên giá trị dặm (kể cả 0) |
-| 10 | `rate_code_id` | `INT64` | `rate_code_id` | `BIGINT` | Giữ nguyên NULL và mã 99 |
-| 11 | `store_and_forward_flag`| `VARCHAR` | `store_and_forward_flag` | `VARCHAR(10)` | Giữ nguyên 'Y', 'N', NULL |
-| 12 | `pickup_location_id` | `INT32` | `pickup_location_id` | `INT` | Giữ nguyên LocationID đón (1–265) |
-| 13 | `dropoff_location_id` | `INT32` | `dropoff_location_id` | `INT` | Giữ nguyên LocationID trả (1–265) |
-| 14 | `payment_type` | `INT64` | `payment_type` | `BIGINT` | Giữ nguyên mã TLC (0–6) |
-| 15 | `fare_amount_usd` | `DOUBLE` | `fare_amount_usd` | `FLOAT` | Giữ nguyên giá trị USD (kể cả số âm) |
-| 16 | `extra_usd` | `DOUBLE` | `extra_usd` | `FLOAT` | Giữ nguyên giá trị USD |
-| 17 | `mta_tax_usd` | `DOUBLE` | `mta_tax_usd` | `FLOAT` | Giữ nguyên giá trị USD |
-| 18 | `tip_amount_usd` | `DOUBLE` | `tip_amount_usd` | `FLOAT` | Giữ nguyên giá trị USD |
-| 19 | `tolls_amount_usd` | `DOUBLE` | `tolls_amount_usd` | `FLOAT` | Giữ nguyên giá trị USD |
-| 20 | `improvement_surcharge_usd`| `DOUBLE` | `improvement_surcharge_usd`| `FLOAT` | Giữ nguyên giá trị USD |
-| 21 | `total_amount_usd` | `DOUBLE` | `total_amount_usd` | `FLOAT` | Giữ nguyên giá trị USD (kể cả số âm) |
-| 22 | `congestion_surcharge_usd` | `DOUBLE` | `congestion_surcharge_usd` | `FLOAT` | Giữ nguyên giá trị USD (có NULL) |
-| 23 | `airport_fee_usd` | `DOUBLE` | `airport_fee_usd` | `FLOAT` | Giữ nguyên giá trị USD (có NULL) |
-| 24 | `cbd_congestion_fee_usd` | `DOUBLE` | `cbd_congestion_fee_usd` | `FLOAT` | 2024: NULL; 2025: có giá trị USD |
-| 25 | `source_has_cbd_congestion_fee_column` | `BOOLEAN` | `source_has_cbd_congestion_fee_column` | `BIT` | 0 cho 2024; 1 cho 2025 |
-| 26 | `passenger_count_group` | `VARCHAR` | `passenger_count_group` | `VARCHAR(50)` | Phân nhóm: solo, group_2_4,... |
-| 27 | `quality_flags` | `VARCHAR` | `quality_flags` | `VARCHAR(500)` | Danh sách cờ chất lượng |
-| 28 | *(Tự động sinh)* | - | `stg_loaded_at` | `DATETIME2(0)` | `DEFAULT SYSDATETIME()` |
+Tài liệu này quy định ánh xạ trực tiếp từ **30 tệp nguồn gốc** trong thư mục `data/` sang các bảng thuộc schema `stage` trong **DuckDB (`data/duckdb/warehouse.duckdb`)**, được điều phối bởi các khối `Data Loader` của **Mage.ai**.
 
 ---
 
-## 2. Ánh xạ Tệp Cách ly sang `stg.quarantine_tripdata`
+## 1. Ánh xạ 24 Tệp Parquet Gốc sang `stage.yellow_tripdata` và `stage.quarantine_tripdata`
 
-* **Nguồn dữ liệu:** 24 tệp `yellow_taxi_trip_YYYY-MM_quarantine.parquet` (3.874 dòng).
-* **Bảng đích:** `stg.quarantine_tripdata`
-* **Ánh xạ:** Toàn bộ 27 cột như bảng `stg.yellow_tripdata`, bổ sung thêm:
-  - `quarantine_reason VARCHAR(255)`: Lý do cách ly (`pickup_outside_2024_2025_scope`, `dropoff_before_pickup`, `exact_duplicate_surplus`).
+- **Nguồn dữ liệu:** `data/Yellow Taxi Trip Record Data/{2024,2025}/yellow_tripdata_YYYY-MM.parquet` (24 tệp, 89.892.322 bản ghi).
+- **Cơ chế đọc DuckDB:** `read_parquet(file_path, union_by_name=true, filename=true)` (tự xử lý lệch 19 cột năm 2024 vs 20 cột năm 2025 mà không dùng Pandas DataFrame).
+- **Phân luồng:** Dòng vi phạm 3 quy tắc cứng (`pickup` ngoài 2024–2025, `dropoff < pickup`, dòng dư trùng 100%) được định tuyến vào `stage.quarantine_tripdata` kèm `quarantine_reason`; **89.888.448 dòng** hợp lệ nạp vào `stage.yellow_tripdata`.
+
+| STT | Cột Parquet gốc (TLC) | Kiểu Parquet | Cột đích trong DuckDB `stage` | Kiểu DuckDB | Quy tắc nạp & Xử lý NULL / Schema |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | `filename` (metadata DuckDB) | `VARCHAR` | `source_file` | `VARCHAR` | Đường dẫn tương đối từ `data/` (`NOT NULL`) |
+| 2 | *(SHA-256 manifest)* | `VARCHAR` | `source_file_sha256` | `VARCHAR(64)` | Mã băm SHA-256 kiểm chứng toàn vẹn tệp nguồn |
+| 3 | `row_number()` theo tệp | `BIGINT` | `source_row_number` | `BIGINT` | Đánh số từ `1` theo thứ tự vật lý trước lọc/dedup |
+| 4 | *(Trích từ tên tệp)* | `SMALLINT` | `source_file_year` | `SMALLINT` | `2024` hoặc `2025` |
+| 5 | *(Trích từ tên tệp)* | `TINYINT` | `source_file_month` | `TINYINT` | `1` đến `12` |
+| 6 | `VendorID` | `INTEGER` | `vendor_id` | `INTEGER` | Giữ nguyên (`1, 2, 6, 7` hoặc `NULL`) |
+| 7 | `tpep_pickup_datetime` | `TIMESTAMP` | `pickup_datetime` | `TIMESTAMP` | Giữ nguyên giờ địa phương TPEP |
+| 8 | `tpep_dropoff_datetime` | `TIMESTAMP` | `dropoff_datetime` | `TIMESTAMP` | Giữ nguyên giờ địa phương TPEP |
+| 9 | `passenger_count` | `BIGINT` | `passenger_count` | `BIGINT` | Giữ nguyên `NULL`, `0` và giá trị nguồn |
+| 10 | `trip_distance` | `DOUBLE` | `trip_distance_miles` | `DOUBLE` | Giữ nguyên đơn vị dặm (mile); nếu non-finite đưa `NULL` |
+| 11 | `RatecodeID` | `BIGINT` | `rate_code_id` | `BIGINT` | Giữ nguyên `1..6`, `99` và `NULL` |
+| 12 | `store_and_fwd_flag` | `VARCHAR` | `store_and_forward_flag` | `VARCHAR` | Giữ nguyên `'Y'`, `'N'`, `NULL` |
+| 13 | `PULocationID` | `INTEGER` | `pickup_location_id` | `INTEGER` | Mã vùng đón `1–265` |
+| 14 | `DOLocationID` | `INTEGER` | `dropoff_location_id` | `INTEGER` | Mã vùng trả `1–265` |
+| 15 | `payment_type` | `BIGINT` | `payment_type` | `BIGINT` | Giữ nguyên mã TLC `0–6` (không gộp mã `0` với `NULL`) |
+| 16 | `fare_amount` | `DOUBLE` | `fare_amount_usd` | `DOUBLE` | Giữ nguyên USD (kể cả số âm) |
+| 17 | `extra` | `DOUBLE` | `extra_usd` | `DOUBLE` | Giữ nguyên USD |
+| 18 | `mta_tax` | `DOUBLE` | `mta_tax_usd` | `DOUBLE` | Giữ nguyên USD |
+| 19 | `tip_amount` | `DOUBLE` | `tip_amount_usd` | `DOUBLE` | Giữ nguyên USD |
+| 20 | `tolls_amount` | `DOUBLE` | `tolls_amount_usd` | `DOUBLE` | Giữ nguyên USD |
+| 21 | `improvement_surcharge` | `DOUBLE` | `improvement_surcharge_usd` | `DOUBLE` | Giữ nguyên USD |
+| 22 | `total_amount` | `DOUBLE` | `total_amount_usd` | `DOUBLE` | Giữ nguyên USD (không tính lại từ thành phần) |
+| 23 | `congestion_surcharge` | `DOUBLE` | `congestion_surcharge_usd` | `DOUBLE` | Giữ nguyên USD (có `NULL` ở `payment_type = 0`) |
+| 24 | `Airport_fee` | `DOUBLE` | `airport_fee_usd` | `DOUBLE` | Chuẩn hóa tên chữ thường từ cột vật lý `Airport_fee` |
+| 25 | `cbd_congestion_fee` *(2025)* | `DOUBLE` | `cbd_congestion_fee_usd` | `DOUBLE` | Năm 2024 vắng cột → `NULL`; năm 2025 giữ nguyên USD |
+| 26 | *(Metadata schema tệp)* | `BOOLEAN` | `source_has_cbd_column` | `BOOLEAN` | `FALSE` (2024) / `TRUE` (2025) |
+| 27 | *(Phát sinh tại Stage)* | `VARCHAR` | `quality_flags` | `VARCHAR` | Gắn chuỗi cờ chất lượng ngăn cách bởi `\|` |
+| 28 | *(Hệ thống sinh)* | `TIMESTAMP` | `stg_loaded_at` | `TIMESTAMP` | `CURRENT_TIMESTAMP` |
+
+*(Bảng `stage.quarantine_tripdata` có toàn bộ 28 cột trên cộng thêm `quarantine_reason VARCHAR` ghi rõ 1 trong 3 lý do cách ly).*
 
 ---
 
-## 3. Ánh xạ Tệp Tra cứu Vùng Taxi sang `stg.taxi_zone_lookup`
+## 2. Ánh xạ Tệp Tra cứu Vùng Taxi sang `stage.taxi_zone_lookup`
 
-* **Nguồn dữ liệu:** `taxi_zone_lookup_clean.csv` (265 dòng).
-* **Bảng đích:** `stg.taxi_zone_lookup`
+- **Nguồn dữ liệu:** `data/Taxi Zones Lookup/taxi+_zone_lookup.csv` (265 dòng).
+- **Lệnh nạp DuckDB:** `read_csv_auto('data/Taxi Zones Lookup/taxi+_zone_lookup.csv', header=true)`
 
-| Cột trong CSV nguồn | Kiểu CSV | Cột đích trong Staging | Kiểu dữ liệu SQL Server | Quy tắc nạp |
+| Cột CSV gốc | Kiểu CSV | Cột đích `stage.taxi_zone_lookup` | Kiểu DuckDB | Quy tắc nạp |
 | :--- | :--- | :--- | :--- | :--- |
-| `LocationID` | `INT` | `LocationID` | `INT` | Khóa vùng tự nhiên (1–265) |
-| `Borough` | `STRING` | `Borough` | `VARCHAR(50)` | Đã trim khoảng trắng thừa |
-| `Zone` | `STRING` | `Zone` | `VARCHAR(100)` | Đã trim khoảng trắng thừa |
-| `service_zone` | `STRING` | `service_zone` | `VARCHAR(50)` | Đã trim khoảng trắng thừa |
-| *(Tự động sinh)* | - | `stg_loaded_at` | `DATETIME2(0)` | `DEFAULT SYSDATETIME()` |
+| `LocationID` | `INTEGER` | `location_id` | `INTEGER` | Khóa vùng tự nhiên `1–265` |
+| `Borough` | `VARCHAR` | `borough` | `VARCHAR` | `TRIM(Borough)` (giữ nguyên `EWR`, `Unknown`, `N/A`) |
+| `Zone` | `VARCHAR` | `zone` | `VARCHAR` | `TRIM(Zone)` |
+| `service_zone` | `VARCHAR` | `service_zone` | `VARCHAR` | `TRIM(service_zone)` (giữ chuỗi `'N/A'` khác `NULL`) |
+| *(Hệ thống sinh)* | - | `stg_loaded_at` | `TIMESTAMP` | `CURRENT_TIMESTAMP` |
+
+---
+
+## 3. Ánh xạ Shapefile Ranh giới Vùng sang `stage.taxi_zone_boundary`
+
+- **Nguồn dữ liệu:** `data/Taxi Zones Boundary/taxi_zones/taxi_zones.shp` (263 polygon, CRS gốc `EPSG:2263`).
+- **Lệnh nạp DuckDB (`INSTALL spatial; LOAD spatial;`):**
+  `ST_AsGeoJSON(ST_Transform(geom, 'EPSG:2263', 'EPSG:4326', always_xy := true))`
+
+| Thuộc tính Shapefile | Cột đích `stage.taxi_zone_boundary` | Kiểu DuckDB | Quy tắc chuyển đổi |
+| :--- | :--- | :--- | :--- |
+| `LocationID` | `location_id` | `INTEGER` | Gộp hình học theo `LocationID` nếu có nhiều phần |
+| `zone`, `borough` | `zone_name`, `borough` | `VARCHAR` | Đối chiếu khớp 100% với `stage.taxi_zone_lookup` |
+| `Shape_Leng`, `Shape_Area` | `shape_leng`, `shape_area` | `DOUBLE` | Giữ nguyên thuộc tính tham chiếu |
+| `geom` (Shapefile Polygon) | `geometry_geojson` | `VARCHAR` | Chuyển đổi sang WGS84 (`EPSG:4326`) dạng chuỗi GeoJSON cho Power BI |
+| *(Hệ thống sinh)* | `stg_loaded_at` | `TIMESTAMP` | `CURRENT_TIMESTAMP` |

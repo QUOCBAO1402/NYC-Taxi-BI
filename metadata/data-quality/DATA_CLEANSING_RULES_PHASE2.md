@@ -1,58 +1,61 @@
-# Quy tắc Xử lý Chất lượng Dữ liệu trong Kho Dữ liệu (Phase 2 Data Cleansing Rules)
+# Quy tắc Xử lý Chất lượng Dữ liệu trong Kho Dữ liệu (Phase 2 Data Cleansing Rules – DuckDB + dbt)
 
-Tài liệu này quy định chi tiết bộ quy tắc làm sạch dữ liệu (Data Cleansing & Filtering Policy) được áp dụng tại các tầng kiến trúc kho dữ liệu NYC Yellow Taxi, phân định giữa **Cách ly vật lý (Quarantine)**, **Gắn cờ cảnh báo (Flagging)**, và **Bộ lọc tính toán KPI (Metric Filters)**.
+Tài liệu này quy định bộ quy tắc làm sạch và kiểm soát chất lượng dữ liệu áp dụng tại các tầng của kho dữ liệu **NYC Yellow Taxi (DuckDB + dbt + Mage.ai)**, phân tách rõ 3 lớp phòng vệ: **Cách ly cứng (Hard Quarantine)**, **Gắn cờ cảnh báo (Soft Quality Flags)** và **Cờ & Bộ lọc chỉ số nghiệp vụ (KPI Eligibility Flags)**.
 
 ---
 
 ## 1. Phân cấp 3 Tầng Kiểm soát Chất lượng
 
-```
-   ┌─────────────────────────────────────────────────────────────┐
-   │ 1. CÁCH LY VẬT LÝ (Hard Quarantine - Tách khỏi prepared)    │
-   │    • 3 quy tắc logic bất khả kháng (3,874 dòng vi phạm)     │
-   ├─────────────────────────────────────────────────────────────┤
-   │ 2. GẮN CỜ CẢNH BÁO (Soft Quality Flags - Lưu vào Fact)      │
-   │    • 29 cờ rà soát chất lượng (dòng vẫn nạp Fact kèm cờ)     │
-   ├─────────────────────────────────────────────────────────────┤
-   │ 3. BỘ LỌC CHỈ SỐ NGHIỆP VỤ (Metric-Specific KPI Filters)    │
-   │    • Cột is_valid_for_kpi và điều kiện DAX/SQL cho từng KPI  │
-   └─────────────────────────────────────────────────────────────┘
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│ LỚP 1: CÁCH LY VẬT LÝ (Hard Quarantine → stage.quarantine_tripdata)      │
+│   • 3 quy tắc bất khả kháng (3.874 dòng vi phạm trên 89.892.322 dòng)    │
+│   • Không nạp vào DDS, lưu nguyên bản kèm quarantine_reason để kiểm toán │
+├──────────────────────────────────────────────────────────────────────────┤
+│ LỚP 2: GẮN CỜ CẢNH BÁO (Soft Flags → lưu trong dds.Fact_Taxi_Trip)       │
+│   • Giữ nguyên giá trị tiền tệ/khoảng cách/NULL gốc (không tự ý xóa/điền)│
+│   • Gắn quality_flags + source_has_cbd_column + sentinel Unknown (-1)    │
+├──────────────────────────────────────────────────────────────────────────┤
+│ LỚP 3: CỜ & BỘ LỌC NGHIỆP VỤ (is_tip_eligible, is_speed_eligible, ...)   │
+│   • Cài đặt nhất quán tại dbt DDS, OLAP Cube và DAX Measures Power BI    │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## 2. Chi tiết Quy tắc Xử lý
 
-### 2.1. Quy tắc Cách ly vật lý (Quarantine Exclusions)
-Các dòng này **không bao giờ nạp vào Fact Table** của DDS, mà được lưu riêng tại `stg.quarantine_tripdata`:
-1. `pickup_outside_2024_2025_scope`: Thời điểm đón trước 2024-01-01 hoặc sau 2025-12-31 (59 dòng).
-2. `dropoff_before_pickup`: Thời điểm trả khách xảy ra trước thời điểm đón (`dropoff < pickup`, 3.810 dòng).
-3. `exact_duplicate_surplus`: Dòng trùng lặp 100% trên tất cả các cột nguồn; chỉ giữ lại dòng có `source_row_number` nhỏ nhất, dòng dư thừa chuyển vào quarantine (5 dòng).
+### 2.1. Lớp 1 — Cách ly vật lý (`stage.quarantine_tripdata`)
+Áp dụng trực tiếp khi DuckDB đọc 24 tệp Parquet gốc từ `data/Yellow Taxi Trip Record Data/`:
+1. **`pickup_outside_2024_2025_scope` (59 dòng):** `tpep_pickup_datetime < TIMESTAMP '2024-01-01'` hoặc `>= TIMESTAMP '2026-01-01'` hoặc `NULL`.
+2. **`dropoff_before_pickup` (3.810 dòng):** `tpep_dropoff_datetime < tpep_pickup_datetime` hoặc `tpep_dropoff_datetime IS NULL`.
+3. **`exact_duplicate_surplus` (5 dòng dư / 10 dòng tham gia):** Trùng lặp 100% trên toàn bộ cột nguồn (so sánh NULL-safe sau khi chuẩn hóa schema 2024/2025); giữ lại dòng đầu tiên theo `(source_file, source_row_number)`, đẩy 5 dòng dư sang `stage.quarantine_tripdata`.
+
+→ Tổng dòng hợp lệ vào `stage.yellow_tripdata` và `dds.Fact_Taxi_Trip`: **89.892.322 − 3.874 = 89.888.448 dòng**.
+
+### 2.2. Lớp 2 — Gắn cờ & Xử lý trong DDS (Không mất dữ liệu)
+
+| Nhóm bất thường (Giai đoạn 1) | Số lượng phát hiện | Nguyên nhân nghiệp vụ | Quy tắc xử lý trong DuckDB / dbt |
+| :--- | :---: | :--- | :--- |
+| **Lệch schema `cbd_congestion_fee`** | 12 file 2024 | Phí vùng CBD chỉ áp dụng từ năm 2025 | Đọc bằng `union_by_name=true`; gán `cbd_congestion_fee_usd = NULL` và `source_has_cbd_column = FALSE` cho năm 2024. |
+| **Thiếu `passenger_count`, `RatecodeID`, `store_and_fwd_flag`, `congestion_surcharge`, `Airport_fee`** | 15.703.126 dòng | Gắn với nhóm thanh toán `payment_type = 0` (Flex Fare) | **Không tự điền 1.** Giữ `NULL` ở Fact; map `PassengerGroupKey = 5 ('missing')`, `RateCodeKey = -1`. Hiển thị `% Missing` song song. |
+| **Tiền âm (`fare_amount < 0` / `total_amount < 0`)** | 3.579.644 dòng (fare) | Hoàn tiền, tranh chấp (`Dispute`), điều chỉnh hệ thống | **Giữ nguyên số âm** (kiểu `DOUBLE`) để bảo toàn `Net Revenue`. Gắn cờ `negative_amount`. |
+| **Quãng đường `<= 0` hoặc `> 100` mile** | 2.179.263 (=0) / 4.483 (>100) | Hủy chuyến, chờ tại chỗ hoặc nhảy GPS (max ~398.608 mi) | Giữ `DOUBLE` (tránh tràn `DECIMAL`), gắn cờ `zero_distance` / `extreme_distance`; loại khỏi tốc độ qua `is_speed_eligible = FALSE`. |
+| **Thời lượng `= 0` giây hoặc `> 180` phút** | 556.004 (=0) | Hủy tức thì hoặc quên tắt đồng hồ | Giữ dòng; gán `speed_mph = NULL` khi `duration_seconds <= 0` để tránh chia cho 0. |
+| **Tốc độ `> 80 mph`** | 26.945 dòng | Nhiễu GPS / lỗi đồng hồ quãng đường | Giữ giá trị `speed_mph` (kiểu `DOUBLE`, không tràn số), gắn cờ `speed_over_80_mph` và đặt `is_speed_eligible = FALSE`. |
+| **Số hành khách `0`, `< 0` hoặc `> 6`** | 661.416 (=0) | Không nhập hoặc lỗi nhập liệu | Giữ `passenger_count BIGINT` (tránh lỗi tràn `TINYINT`); map sang `zero_or_unspecified` hoặc `out_of_range`. |
+| **Vùng không có polygon (`LocationID` 264, 265)** | ~943.768 lượt | `264 = Unknown`, `265 = Outside of NYC` | Giữ đủ trong `dds.Dim_Location` với `HasPolygonGeometry = FALSE`, `GeometryGeoJSON = NULL`; hiển thị thẻ KPI riêng cạnh bản đồ. |
 
 ---
 
-### 2.2. Quy tắc Gắn cờ và Xử lý trong DDS (In-Warehouse Handling)
+## 3. Lớp 3 — Ma trận Cờ & Điều kiện Lọc Chuẩn cho từng KPI
 
-| Nhóm cờ cảnh báo | Số lượng phát hiện | Ý nghĩa nghiệp vụ | Chính sách xử lý tại DDS & Báo cáo |
-| :--- | :--- | :--- | :--- |
-| **Tiền âm (`negative_*`)** | 3.579.644 cuốc | Tranh chấp cước (`Dispute`), hoàn tiền (`Refund`), điều chỉnh kỹ thuật của nhà xe. | **Giữ nguyên số âm** trong bảng Fact để tính Doanh thu ròng (`Net Revenue`). Khi tính Doanh thu gộp hoặc vé trung bình, lọc `fare_amount_usd > 0`. |
-| **Quãng đường 0 (`zero_distance`)** | 2.179.263 cuốc | Xe đón khách nhưng hủy, chờ khách tại chỗ hoặc hỏng GPS. | Giữ trong Fact để đếm số cuốc xe. **Loại trừ** khi tính khoảng cách trung bình và tốc độ. |
-| **Thời lượng 0 (`zero_duration`)** | 556.004 cuốc | Cuốc xe bị hủy ngay tức thì hoặc lỗi đồng hồ. | Giữ trong Fact. **Loại trừ** khi tính thời lượng trung bình và tốc độ. |
-| **Tốc độ phi lý (`speed_over_80_mph`)** | 26.945 cuốc | Nhảy tọa độ GPS hoặc lỗi ghi nhận khoảng cách. | Giữ trong Fact với cờ cảnh báo. **Loại trừ** khi tính Tốc độ trung bình (Yêu cầu nâng cao 1). |
-| **Thiếu thông tin khách (`missing_passenger_count`)** | 15.703.126 cuốc | Chuyến xe tính cước tự động / Flex Fare (`payment_type = 0`). | Map `PassengerGroupKey = -1`. Khi tính `Total_Passengers`, chỉ tính trên dòng có `passenger_count IS NOT NULL`. |
-| **Vùng thiếu hình học (`*_without_polygon`)** | 943.768 lượt | Mã 264 (*Unknown*) và 265 (*Outside of NYC*). | Map đúng `LocationID = 264/265` trong `Dim_Location` với `HasPolygonGeometry = 0`. Hiển thị số liệu dạng thẻ Card thay vì polygon bản đồ. |
-
----
-
-## 3. Bộ lọc Nghiệp vụ Chuẩn cho từng Measure (KPI Filter Matrix)
-
-Khi viết truy vấn SQL phân tích hoặc viết Measure trong Power BI (DAX), bắt buộc áp dụng các điều kiện lọc sau:
-
-| Measure phân tích | Bảng Fact | Điều kiện lọc bắt buộc (Filter Condition) | Ghi chú & Rủi ro nếu không lọc |
-| :--- | :--- | :--- | :--- |
-| **Số lượng chuyến đi (Trip Count)** | `Fact_Taxi_Trip` | Không lọc (Đếm toàn bộ số dòng Fact) | Phản ánh chính xác 89,88 triệu cuốc xe đã phục vụ. |
-| **Tổng số hành khách** | `Fact_Taxi_Trip` | `passenger_count IS NOT NULL` | Tránh ngộ nhận khách = 0 trên các chuyến thiếu dữ liệu. |
-| **Tổng doanh thu cước thuần** | `Fact_Taxi_Trip` | Không lọc (hoặc `fare_amount_usd > 0` nếu tính Gross) | Bao gồm cả bù trừ hoàn phí. |
-| **Tỷ lệ Tip trung bình (% Tip)** | `Fact_Taxi_Trip` | `PaymentTypeKey = 2` (Credit Card) AND `fare_amount_usd > 0` AND `tip_amount_usd >= 0` | **Bắt buộc:** Tiền mặt không ghi nhận Tip; nếu không lọc thẻ sẽ kéo tụt % tip xuống dưới 3%. |
-| **Vận tốc trung bình (Avg Speed)** | `Fact_Taxi_Trip` | `trip_distance_miles > 0` AND `duration_seconds > 0` AND `speed_mph <= 80` | **Bắt buộc:** Tránh chia cho 0 và loại bỏ các chuyến có tốc độ ma (ảo). |
-| **Doanh thu TB / Chuyến** | `Fact_Taxi_Trip` | `is_valid_for_kpi = 1` | Đảm bảo tính trên các cuốc xe phát sinh doanh thu thực. |
+| Chỉ tiêu (KPI) | Biểu thức chuẩn DuckDB / dbt / DAX | Ghi chú bắt buộc |
+| :--- | :--- | :--- |
+| **Số chuyến (`Trip_Count`)** | `COUNT(*)` | Đếm trên toàn bộ `dds.Fact_Taxi_Trip` (89.888.448 dòng). |
+| **Hành khách ghi nhận (`Total_Passengers`)** | `SUM(passenger_count) FILTER (WHERE passenger_count >= 0)` | Loại `NULL` và số âm; đi kèm `Missing_Passenger_Rate`. |
+| **Tổng doanh thu (`Total_Revenue` – Net)** | `SUM(total_amount_usd)` | Bảo toàn đối soát Staging ↔ DDS (`sai số <= 0,01 USD`). |
+| **Doanh thu gộp (`Gross_Revenue`)** | `SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0)` | Tách riêng khỏi các giao dịch hoàn/hủy âm. |
+| **Tỷ lệ Tip trung bình (`Avg_Tip_Pct`)** | `AVG(100.0 * tip_amount_usd / fare_amount_usd) FILTER (WHERE is_tip_eligible)` | `is_tip_eligible`: `PaymentTypeID = 1` (Credit Card), `fare_amount_usd > 0`, `tip_amount_usd >= 0`. |
+| **Tốc độ trung bình (`Avg_Speed_MPH`)** | `AVG(speed_mph) FILTER (WHERE is_speed_eligible)` | `is_speed_eligible`: `trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0`. |
+| **Doanh thu TB chuyến hợp lệ** | `AVG(total_amount_usd) FILTER (WHERE is_valid_for_kpi)` | `is_valid_for_kpi`: `total_amount_usd > 0 AND is_speed_eligible`. |

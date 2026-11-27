@@ -1,62 +1,53 @@
 -- ==============================================================================
--- Script: 02_stg_quarantine_tripdata.sql
--- Mô tả: Tạo bảng Staging lưu trữ các cuốc xe bị cách ly (Quarantine)
---        do vi phạm 3 quy tắc logic bất khả kháng (3.874 dòng).
--- Schema: stg
--- Mục đích: Dùng cho kiểm toán dữ liệu (Audit), đối soát dòng và báo cáo lỗi.
+-- Script: 02_stg_quarantine_tripdata.sql (DuckDB)
+-- Mô tả: Bảng Staging cách ly các dòng vi phạm 3 quy tắc cứng (3.874 dòng):
+--        1. pickup_outside_2024_2025_scope (59 dòng)
+--        2. dropoff_before_pickup (3.810 dòng)
+--        3. exact_duplicate_surplus (5 dòng dư trùng 100%)
+-- Schema: stage
 -- ==============================================================================
 
-USE NYC_Taxi_DW;
-GO
+CREATE SCHEMA IF NOT EXISTS stage;
 
-IF OBJECT_ID('stg.quarantine_tripdata', 'U') IS NOT NULL
-BEGIN
-    DROP TABLE stg.quarantine_tripdata;
-    PRINT 'Đã xóa bảng stg.quarantine_tripdata cũ.';
-END
-GO
+DROP TABLE IF EXISTS stage.quarantine_tripdata;
 
-CREATE TABLE stg.quarantine_tripdata (
-    -- Metadata truy vết nguồn gốc (Lineage)
-    source_file                         VARCHAR(100)    NOT NULL,
+CREATE TABLE stage.quarantine_tripdata (
+    -- Metadata truy vết nguồn gốc
+    source_file                         VARCHAR         NOT NULL,
+    source_file_sha256                  VARCHAR(64)     NOT NULL,
     source_row_number                   BIGINT          NOT NULL,
     source_file_year                    SMALLINT        NOT NULL,
     source_file_month                   TINYINT         NOT NULL,
 
-    -- Thuộc tính chuyến xe từ TPEP
-    vendor_id                           INT             NULL,
-    pickup_datetime                     DATETIME2(6)    NULL,
-    dropoff_datetime                    DATETIME2(6)    NULL,
+    -- Thuộc tính chuyến xe gốc
+    vendor_id                           INTEGER         NULL,
+    pickup_datetime                     TIMESTAMP       NULL,
+    dropoff_datetime                    TIMESTAMP       NULL,
     passenger_count                     BIGINT          NULL,
-    trip_distance_miles                 FLOAT           NULL,
+    trip_distance_miles                 DOUBLE          NULL,
     rate_code_id                        BIGINT          NULL,
-    store_and_forward_flag              VARCHAR(10)     NULL,
-    pickup_location_id                  INT             NULL,
-    dropoff_location_id                 INT             NULL,
+    store_and_forward_flag              VARCHAR         NULL,
+    pickup_location_id                  INTEGER         NULL,
+    dropoff_location_id                 INTEGER         NULL,
     payment_type                        BIGINT          NULL,
 
-    -- Các khoản tiền (USD)
-    fare_amount_usd                     FLOAT           NULL,
-    extra_usd                           FLOAT           NULL,
-    mta_tax_usd                         FLOAT           NULL,
-    tip_amount_usd                      FLOAT           NULL,
-    tolls_amount_usd                    FLOAT           NULL,
-    improvement_surcharge_usd           FLOAT           NULL,
-    total_amount_usd                    FLOAT           NULL,
-    congestion_surcharge_usd            FLOAT           NULL,
-    airport_fee_usd                     FLOAT           NULL,
-    cbd_congestion_fee_usd              FLOAT           NULL,
+    -- Các khoản tiền gốc (USD)
+    fare_amount_usd                     DOUBLE          NULL,
+    extra_usd                           DOUBLE          NULL,
+    mta_tax_usd                         DOUBLE          NULL,
+    tip_amount_usd                      DOUBLE          NULL,
+    tolls_amount_usd                    DOUBLE          NULL,
+    improvement_surcharge_usd           DOUBLE          NULL,
+    total_amount_usd                    DOUBLE          NULL,
+    congestion_surcharge_usd            DOUBLE          NULL,
+    airport_fee_usd                     DOUBLE          NULL,
+    cbd_congestion_fee_usd              DOUBLE          NULL,
 
-    -- Thuộc tính cờ phái sinh và Lý do cách ly
-    source_has_cbd_congestion_fee_column BIT            NULL,
-    passenger_count_group               VARCHAR(50)     NULL,
-    quality_flags                       VARCHAR(500)    NULL,
-    quarantine_reason                   VARCHAR(255)    NULL,
+    -- Cờ schema, cờ chất lượng và lý do cách ly
+    source_has_cbd_column               BOOLEAN         NOT NULL,
+    quality_flags                       VARCHAR         NULL,
+    quarantine_reason                   VARCHAR         NOT NULL,
 
-    -- Thời điểm nạp vào Staging
-    stg_loaded_at                       DATETIME2(0)    NOT NULL DEFAULT SYSDATETIME()
+    -- Thời điểm nạp
+    stg_loaded_at                       TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-GO
-
-PRINT 'Đã tạo bảng stg.quarantine_tripdata thành công.';
-GO

@@ -1,212 +1,128 @@
-# Đặc tả Thiết kế Mô hình Đa chiều DDS (Star Schema Design)
+# Đặc tả Thiết kế Mô hình Đa chiều DDS & Tầng OLAP Cube (DuckDB + dbt)
 
-Tài liệu này đặc tả chi tiết thiết kế mô hình đa chiều (**Dimensional Data Store - DDS**) theo lược đồ hình sao (**Star Schema**) cho dữ liệu NYC Yellow Taxi 2024–2025. Thiết kế này tuân thủ các nguyên lý thiết kế kho dữ liệu của Ralph Kimball, giải quyết triệt để 11 yêu cầu phân tích kinh doanh (Basic & Advanced) của đề tài môn học **CSC12107 (HCMUS)**.
-
----
-
-## 1. Tổng quan Mô hình Hình sao (Star Schema Overview)
-
-Mô hình bao gồm **1 bảng Fact trung tâm** và **7 bảng Dimension chuẩn hóa (Conformed Dimensions)**:
-
-```
-                          ┌───────────────────────────┐
-                          │         dds.Dim_Date      │
-                          │ (DateKey, Year, Month,...)│
-                          └─────────────┬─────────────┘
-                                        │ 1:N (PickupDateKey, DropoffDateKey)
-   ┌──────────────────────────┐         │         ┌──────────────────────────┐
-   │       dds.Dim_Time       │         │         │      dds.Dim_Location    │
-   │ (TimeKey, Hour, RushHour)├─────────┼─────────┤(LocationKey, Borough,...)│
-   └────────────┬─────────────┘         │         └─────────────┬────────────┘
-                │ 1:N                   │                       │ 1:N (PickupLocationKey,
-                │ (PickupTimeKey,       │                       │      DropoffLocationKey)
-                │  DropoffTimeKey)      ▼                       │
-                │        ┌──────────────────────────────┐       │
-                └───────►│      dds.Fact_Taxi_Trip      │◄──────┘
-                         │ (TripKey - Surrogate PK)     │
-                         │ Measures: amounts, distance, │
-                         │ duration, speed, count,...   │
-                ┌───────►│                              │◄──────┐
-                │        └──────────────┬───────────────┘       │
-                │ 1:N                   │                       │ 1:N
-   ┌────────────┴─────────────┐         │         ┌─────────────┴────────────┐
-   │       dds.Dim_Vendor     │         │         │    dds.Dim_PaymentType   │
-   │ (VendorKey, Name, Abbr)  │         │         │ (PaymentTypeKey, Name)   │
-   └──────────────────────────┘         │         └──────────────────────────┘
-                                        │ 1:N
-                    ┌───────────────────┴───────────────────┐
-                    │                                       │
-     ┌──────────────▼───────────┐            ┌──────────────▼───────────┐
-     │      dds.Dim_RateCode    │            │   dds.Dim_PassengerGroup │
-     │  (RateCodeKey, RateName) │            │ (PassengerGroupKey, Name)│
-     └──────────────────────────┘            └──────────────────────────┘
-```
+Tài liệu này đặc tả chi tiết mô hình hình sao (**Star Schema**) tại tầng **DDS (`schema: dds`)** và mô hình đa chiều tổng hợp sẵn tại tầng **OLAP Cube (`schema: olap`)** trên nền tảng **DuckDB + dbt (`dbt-duckdb`)**, đáp ứng đầy đủ phương pháp luận Ralph Kimball và 3 tài liệu Seminar môn **CSC12107 (HCMUS)**.
 
 ---
 
-## 2. Chi tiết Thiết kế Bảng Fact: `dds.Fact_Taxi_Trip`
+## 1. Tổng quan Mô hình Star Schema (Tầng `dds`)
 
-* **Grain (Mức độ hạt):** Mỗi dòng đại diện cho một cuốc xe taxi đã hoàn tất tại New York City.
-* **Loại Fact:** Transactional Fact Table.
-* **Quy mô dự kiến:** Khoảng 89,88 triệu dòng (toàn bộ dữ liệu prepared của 2024–2025).
+Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết với **7 bảng Dimension chuẩn hóa** thông qua **10 khóa ngoại (`NOT NULL`)**, trong đó 3 chiều `Dim_Date`, `Dim_Time` và `Dim_Location` hoạt động theo cơ chế **Role-Playing Dimensions** (tách biệt vai trò Đón khách – Pickup và Trả khách – Dropoff).
 
-### Danh sách các trường trong `dds.Fact_Taxi_Trip`:
-
-| Tên trường | Kiểu dữ liệu | Vai trò | Mô tả / Quy tắc nghiệp vụ |
-| :--- | :--- | :--- | :--- |
-| **TripKey** | `BIGINT IDENTITY(1,1)` | **Primary Key** | Khóa thay thế (Surrogate Key) đơn nhất cho mỗi cuốc xe. |
-| **PickupDateKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Date` (định dạng `YYYYMMDD`). |
-| **DropoffDateKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Date` (định dạng `YYYYMMDD`). |
-| **PickupTimeKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Time` (định dạng `HHMM`, 0–2359). |
-| **DropoffTimeKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Time` (định dạng `HHMM`, 0–2359). |
-| **PickupLocationKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Location` (vùng đón khách). |
-| **DropoffLocationKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Location` (vùng trả khách). |
-| **VendorKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_Vendor` (nhà cung cấp TPEP). |
-| **PaymentTypeKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_PaymentType` (hình thức thanh toán). |
-| **RateCodeKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_RateCode` (biểu giá cước). |
-| **PassengerGroupKey** | `INT` | **Foreign Key** | Khóa ngoại trỏ đến `Dim_PassengerGroup` (phân nhóm khách). |
-| **passenger_count** | `TINYINT` | Measure / Fact | Số lượng hành khách được ghi nhận (NULL giữ nguyên). |
-| **trip_distance_miles** | `DECIMAL(10,2)` | Measure / Fact | Quãng đường chuyến xe tính bằng dặm (mile). |
-| **fare_amount_usd** | `DECIMAL(10,2)` | Measure / Fact | Tiền cước theo đồng hồ (USD); giữ lại số âm để đối soát. |
-| **extra_usd** | `DECIMAL(10,2)` | Measure / Fact | Phụ phí giờ cao điểm và qua đêm (USD). |
-| **mta_tax_usd** | `DECIMAL(10,2)` | Measure / Fact | Thuế MTA giao thông công cộng (USD). |
-| **tip_amount_usd** | `DECIMAL(10,2)` | Measure / Fact | Tiền tip ghi nhận trên đồng hồ (chủ yếu từ thẻ tín dụng). |
-| **tolls_amount_usd** | `DECIMAL(10,2)` | Measure / Fact | Phí cầu đường (USD). |
-| **improvement_surcharge_usd**| `DECIMAL(10,2)` | Measure / Fact | Phụ phí cải thiện phương tiện tiếp cận (USD). |
-| **congestion_surcharge_usd** | `DECIMAL(10,2)` | Measure / Fact | Phụ phí ùn tắc bang New York (USD). |
-| **airport_fee_usd** | `DECIMAL(10,2)` | Measure / Fact | Phụ phí đón khách tại sân bay LaGuardia/JFK (USD). |
-| **cbd_congestion_fee_usd** | `DECIMAL(10,2)` | Measure / Fact | Phí khu vực trung tâm Manhattan (USD, chỉ có từ 2025). |
-| **total_amount_usd** | `DECIMAL(10,2)` | Measure / Fact | Tổng số tiền thu của cuốc xe (USD). |
-| **duration_seconds** | `INT` | Derived Measure | Thời lượng chuyến xe tính bằng giây (`DATEDIFF(second, pickup, dropoff)`). |
-| **duration_minutes** | `DECIMAL(10,2)` | Derived Measure | Thời lượng chuyến xe tính bằng phút (`duration_seconds / 60.0`). |
-| **speed_mph** | `DECIMAL(10,2)` | Derived Measure | Vận tốc trung bình của cuốc xe (mph, dặm/giờ). |
-| **store_and_forward_flag** | `CHAR(1)` | Degenerate Dim | Cờ lưu trữ rồi truyền dữ liệu ('Y', 'N', NULL). |
-| **source_file** | `VARCHAR(100)` | Lineage Field | Tên tệp Parquet nguồn (ví dụ: `yellow_tripdata_2024-01.parquet`). |
-| **source_row_number** | `BIGINT` | Lineage Field | Số thứ tự dòng 0-based trong tệp Parquet nguồn. |
-| **quality_flags** | `VARCHAR(500)` | Audit / Filter | Danh sách cờ chất lượng ngăn cách bởi dấu gạch đứng (`|`). |
-| **is_valid_for_kpi** | `BIT` | Business Flag | 1 nếu cuốc xe hợp lệ cho tính KPI; 0 nếu là cuốc âm, 0 dặm/0 phút. |
+- **Khóa chính Fact xác định (Deterministic Key):** Thay vì dùng `IDENTITY` phụ thuộc thứ tự nạp, `TripKey` được sinh bằng `sha256(source_file || '/' || CAST(source_row_number AS VARCHAR))` (`VARCHAR(64)`). Thiết kế này bảo đảm **idempotent** tuyệt đối khi chạy lại pipeline trên dbt/Mage.ai.
+- **Chính sách Sentinel Unknown (`-1`):** Mọi bảng Dimension đều có bản ghi mặc định `Key = -1`. Mọi khóa ngoại bị `NULL` hoặc không khớp danh mục ở Staging được `COALESCE(..., -1)`, bảo đảm 100% phép `INNER JOIN` trong SQL/OLAP/Power BI không rớt dòng.
+- **Kiểu dữ liệu an toàn trên DuckDB:** Dùng `DOUBLE` cho tiền tệ/khoảng cách/vận tốc và `BIGINT` cho `passenger_count` để **tránh tuyệt đối lỗi tràn số (`Arithmetic overflow`)** khi dữ liệu thô có quãng đường tới ~398.608 mile hoặc số hành khách ngoài khoảng `[0..255]`.
 
 ---
 
-## 3. Chi tiết Thiết kế 7 Bảng Dimension (Conformed Dimensions)
+## 2. Đặc tả Bảng Fact Trung tâm: `dds.Fact_Taxi_Trip`
 
-### 3.1. `dds.Dim_Date` (Chiều Ngày)
-* **Khóa chính:** `DateKey INT` (Định dạng số nguyên `YYYYMMDD`, ví dụ: `20240101`). Khóa này giúp phân vùng (partition) bảng Fact và tăng tốc phép JOIN.
-* **Phạm vi dữ liệu:** Sinh đầy đủ 731 ngày từ `2024-01-01` đến `2025-12-31` (cộng thêm dòng mặc định `-1`).
+- **Grain:** 1 dòng = 1 cuốc xe Yellow Taxi hoàn tất sau khi cách ly 3 quy tắc cứng và loại trùng 100% (`89.888.448` dòng trên tập 2024–2025).
+- **Materialization trong dbt:** `table` (hoặc `incremental` theo `source_file` / `unique_key='TripKey'`), sắp xếp vật lý theo `(PickupDateKey, PickupLocationKey)` để tối ưu Min-Max Zone Maps của DuckDB.
 
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **DateKey** | `INT` | Khóa ngày (`20240515`, `-1` cho ngày không hợp lệ). |
-| **FullDate** | `DATE` | Ngày đầy đủ (`2024-05-15`). |
-| **Year** | `SMALLINT` | Năm (`2024`, `2025`). |
-| **Quarter** | `TINYINT` | Quý (`1`, `2`, `3`, `4`). |
-| **QuarterName** | `VARCHAR(10)` | Tên quý (`Q1/2024`, `Q2/2024`). |
-| **Month** | `TINYINT` | Tháng trong năm (`1` đến `12`). |
-| **MonthName** | `VARCHAR(20)` | Tên tiếng Anh/Việt (`January`, `Tháng 1`). |
-| **YearMonth** | `VARCHAR(7)` | Chuỗi năm-tháng (`2024-05`). |
-| **Day** | `TINYINT` | Ngày trong tháng (`1` đến `31`). |
-| **DayOfWeek** | `TINYINT` | Thứ trong tuần (`1`: Chủ Nhật, `2`: Thứ Hai,...). |
-| **DayName** | `VARCHAR(20)` | Tên thứ (`Monday`, `Thứ Hai`). |
-| **IsWeekend** | `BIT` | Cờ cuối tuần (`1`: Thứ Bảy/Chủ Nhật, `0`: Ngày thường). |
-| **IsHoliday** | `BIT` | Cờ ngày lễ chính thức của Hoa Kỳ (New Year, Memorial Day,...). |
-
----
-
-### 3.2. `dds.Dim_Time` (Chiều Thời gian)
-* **Khóa chính:** `TimeKey INT` (Định dạng `HHMM`, ví dụ: `0830` là 08:30 sáng, `0` là 00:00 đêm, `-1` là không xác định).
-* **Số dòng:** 1.441 dòng (1.440 phút trong ngày + 1 dòng `-1`).
-
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **TimeKey** | `INT` | Khóa thời gian (`1430` cho 14:30; `-1` cho unknown). |
-| **TimeValue** | `TIME(0)` | Giá trị thời gian (`14:30:00`). |
-| **Hour** | `TINYINT` | Giờ trong ngày (`0` đến `23`). |
-| **Minute** | `TINYINT` | Phút trong giờ (`0` đến `59`). |
-| **TimeOfDay** | `VARCHAR(30)` | Khung giờ: `Early Morning (00-05)`, `Morning Rush (06-09)`, `Midday (10-15)`, `Evening Rush (16-19)`, `Night (20-23)`. |
-| **IsRushHour** | `BIT` | Giờ cao điểm (`1` cho 06:00–09:59 và 16:00–19:59; `0` còn lại). |
-
----
-
-### 3.3. `dds.Dim_Location` (Chiều Địa lý Vùng Taxi)
-* **Khóa chính:** `LocationKey INT IDENTITY(1,1)`.
-* **Khóa tự nhiên (Natural Key):** `LocationID INT` (Mã vùng TLC từ `1` đến `265`).
-
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **LocationKey** | `INT` | Khóa thay thế tự tăng. |
-| **LocationID** | `INT` | Mã định danh vùng của TLC (`1` đến `265`, `-1` cho missing). |
-| **Borough** | `VARCHAR(50)` | Quận hành chính (`Manhattan, Brooklyn, Queens, Bronx, Staten Island, EWR, Unknown, N/A`). |
-| **Zone** | `VARCHAR(100)` | Tên phân vùng cụ thể (`Times Square, JFK Airport,...`). |
-| **ServiceZone** | `VARCHAR(50)` | Vùng dịch vụ (`Yellow Zone, Boro Zone, Airports, EWR, N/A`). |
-| **HasPolygonGeometry** | `BIT` | `1` nếu có polygon trên Shapefile (263 zone); `0` nếu không có hình học (Mã 264 - Unknown và 265 - Outside NYC). |
+| Nhóm | Tên cột | Kiểu DuckDB | Ràng buộc / Vai trò | Mô tả & Quy tắc nghiệp vụ |
+| :--- | :--- | :--- | :--- | :--- |
+| **PK** | `TripKey` | `VARCHAR(64)` | `PRIMARY KEY` | `sha256(source_file \|\| '/' \|\| source_row_number)` |
+| **FK (10)** | `PickupDateKey` | `INTEGER` | `NOT NULL`, FK `Dim_Date` | Ngày đón `YYYYMMDD` (`-1` nếu NULL/ngoài lịch) |
+| | `DropoffDateKey` | `INTEGER` | `NOT NULL`, FK `Dim_Date` | Ngày trả `YYYYMMDD` (`-1` nếu NULL/ngoài lịch) |
+| | `PickupTimeKey` | `INTEGER` | `NOT NULL`, FK `Dim_Time` | Giờ phút đón `HH*100+MM` (`-1` nếu NULL) |
+| | `DropoffTimeKey` | `INTEGER` | `NOT NULL`, FK `Dim_Time` | Giờ phút trả `HH*100+MM` (`-1` nếu NULL) |
+| | `PickupLocationKey` | `INTEGER` | `NOT NULL`, FK `Dim_Location` | Surrogate key vùng đón (`-1` nếu không khớp) |
+| | `DropoffLocationKey` | `INTEGER` | `NOT NULL`, FK `Dim_Location` | Surrogate key vùng trả (`-1` nếu không khớp) |
+| | `VendorKey` | `INTEGER` | `NOT NULL`, FK `Dim_Vendor` | Surrogate key nhà cung cấp TPEP |
+| | `PaymentTypeKey` | `INTEGER` | `NOT NULL`, FK `Dim_PaymentType` | Surrogate key hình thức thanh toán |
+| | `RateCodeKey` | `INTEGER` | `NOT NULL`, FK `Dim_RateCode` | Surrogate key biểu giá cước |
+| | `PassengerGroupKey` | `INTEGER` | `NOT NULL`, FK `Dim_PassengerGroup` | Surrogate key phân nhóm hành khách |
+| **Base Measures** | `passenger_count` | `BIGINT` | `NULL` | Giữ nguyên nguồn (`NULL` ở Flex Fare, không điền 1) |
+| | `trip_distance_miles` | `DOUBLE` | `NULL` | Quãng đường (mile) |
+| | `trip_distance_bucket` | `VARCHAR` | `NOT NULL` | 6 phân khúc cự ly phục vụ BR-05 (`Invalid/Zero`, `<1`, `1-3`, `3-5`, `5-10`, `>10 mi`) |
+| | `fare_amount_usd` | `DOUBLE` | `NULL` | Tiền cước đồng hồ (USD; giữ số âm để tính Net) |
+| | `extra_usd` | `DOUBLE` | `NULL` | Phụ phí giờ cao điểm / đêm (USD) |
+| | `mta_tax_usd` | `DOUBLE` | `NULL` | Thuế MTA (USD) |
+| | `tip_amount_usd` | `DOUBLE` | `NULL` | Tiền tip ghi nhận (USD; chủ yếu từ thẻ) |
+| | `tolls_amount_usd` | `DOUBLE` | `NULL` | Phí cầu đường (USD) |
+| | `improvement_surcharge_usd` | `DOUBLE` | `NULL` | Phụ phí cải thiện dịch vụ (USD) |
+| | `congestion_surcharge_usd` | `DOUBLE` | `NULL` | Phụ phí ùn tắc NYS (USD) |
+| | `airport_fee_usd` | `DOUBLE` | `NULL` | Phụ phí sân bay (USD) |
+| | `cbd_congestion_fee_usd` | `DOUBLE` | `NULL` | Phí khu vực trung tâm Manhattan (USD; 2024 là `NULL`) |
+| | `total_amount_usd` | `DOUBLE` | `NULL` | Tổng tiền ghi nhận (USD; không tự tính lại từ thành phần) |
+| **Derived** | `duration_seconds` | `DOUBLE` | `NULL` | `epoch(dropoff_datetime - pickup_datetime)` |
+| | `duration_minutes` | `DOUBLE` | `NULL` | `duration_seconds / 60.0` |
+| | `speed_mph` | `DOUBLE` | `NULL` | `trip_distance_miles / (duration_seconds / 3600.0)` khi cả hai `> 0`, ngược lại `NULL` |
+| **Flags & Lineage** | `store_and_forward_flag` | `VARCHAR(1)` | `NULL` | `'Y'`, `'N'` hoặc `NULL` |
+| | `source_has_cbd_column` | `BOOLEAN` | `NOT NULL` | `FALSE` (2024) / `TRUE` (2025) |
+| | `is_tip_eligible` | `BOOLEAN` | `NOT NULL` | `payment_type = 1 AND fare > 0 AND tip >= 0` |
+| | `is_speed_eligible` | `BOOLEAN` | `NOT NULL` | `distance > 0 AND duration_seconds > 0 AND speed_mph <= 80.0` |
+| | `is_valid_for_kpi` | `BOOLEAN` | `NOT NULL` | `total_amount > 0 AND is_speed_eligible` |
+| | `quality_flags` | `VARCHAR` | `NULL` | Chuỗi cờ rà soát ngăn cách bởi `\|` |
+| | `source_file` | `VARCHAR` | `NOT NULL` | Đường dẫn/tên tệp Parquet gốc |
+| | `source_row_number` | `BIGINT` | `NOT NULL` | Số thứ tự dòng (1-based) trong tệp nguồn |
+| | `dw_loaded_at` | `TIMESTAMP` | `NOT NULL` | `CURRENT_TIMESTAMP` lúc nạp vào DDS |
 
 ---
 
-### 3.4. `dds.Dim_Vendor` (Chiều Nhà cung cấp TPEP)
-* **Khóa chính:** `VendorKey INT IDENTITY(1,1)`.
-* **Khóa tự nhiên:** `VendorID INT` (`1, 2, 6, 7`).
+## 3. Đặc tả 7 Bảng Dimension Chuẩn hóa (Conformed Dimensions)
 
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **VendorKey** | `INT` | Khóa thay thế tự tăng. |
-| **VendorID** | `INT` | Mã TLC gốc (`1, 2, 6, 7, -1`). |
-| **VendorName** | `VARCHAR(100)` | Tên đầy đủ: `Creative Mobile Technologies, LLC` (1), `Curb Mobility, LLC` (2), `Myle Technologies Inc` (6), `Helix` (7). |
-| **VendorAbbreviation**| `VARCHAR(20)` | Tên viết tắt đối chiếu đề bài: `CMT` (1), `VTS / Curb` (2), `Myle` (6), `Helix` (7). |
-
----
-
-### 3.5. `dds.Dim_PaymentType` (Chiều Hình thức Thanh toán)
-* **Khóa chính:** `PaymentTypeKey INT IDENTITY(1,1)`.
-* **Khóa tự nhiên:** `PaymentTypeID INT` (`0` đến `6`).
-
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **PaymentTypeKey** | `INT` | Khóa thay thế tự tăng. |
-| **PaymentTypeID** | `INT` | Mã TLC (`0: Flex Fare, 1: Credit card, 2: Cash, 3: No charge, 4: Dispute, 5: Unknown, 6: Voided trip, -1: Missing`). |
-| **PaymentTypeName** | `VARCHAR(50)` | Nhãn hiển thị trực quan cho báo cáo. |
-| **IsDigitalPayment**| `BIT` | `1` nếu là Thẻ tín dụng/Flex Fare số hóa; `0` nếu là Tiền mặt/Không thu phí. |
+| Bảng Dimension | PK / NK | Số dòng | Thuộc tính & Phân cấp chính | Chiến lược nạp dbt |
+| :--- | :--- | :---: | :--- | :--- |
+| **`dds.Dim_Date`** | PK `DateKey (INT)`<br>AK `FullDate (DATE)` | **763** | `2024-01-01` → **`2026-01-31`** (bảo toàn chuyến trả rạng sáng 01/01/2026) + `-1` Unknown. Phân cấp: `Year → Quarter → Month → FullDate`; `DayOfWeekISO (1–7)`, `DayName`, `IsWeekend`, `IsHoliday`. | `table` (sinh bằng `generate_series`) |
+| **`dds.Dim_Time`** | PK `TimeKey (INT)`<br>`0..2359`, `-1` | **1.441** | `TimeValue (TIME)`, `Hour (0–23)`, `Minute (0–59)`, `TimeLabel ('HH:MM')`, `TimeOfDay` (5 khung giờ), `IsRushHour (BOOLEAN)`. | `table` (sinh bằng `range(0, 1440)`) |
+| **`dds.Dim_Location`** | PK `LocationKey (INT)`<br>AK `LocationID (INT)` | **266** | 265 mã vùng TLC + `-1`. Phân cấp: `Borough → Zone`, `ServiceZone`, `HasPolygonGeometry (BOOLEAN: FALSE cho 264/265)`, `GeometryGeoJSON (VARCHAR, EPSG:4326)`. | SCD Type 1 (`incremental`), hỗ trợ `dbt snapshot` SCD2 |
+| **`dds.Dim_Vendor`** | PK `VendorKey (INT)`<br>AK `VendorID (INT)` | **5** | `1 = Creative Mobile Technologies, LLC (CMT)`, `2 = Curb Mobility, LLC (VTS / Curb)`, `6 = Myle Technologies Inc (Myle)`, `7 = Helix (Helix)`, `-1 = Unknown`. | SCD Type 1 (`table`/`incremental`) |
+| **`dds.Dim_PaymentType`** | PK `PaymentTypeKey (INT)`<br>AK `PaymentTypeID (INT)` | **8** | Chuẩn TLC 18/03/2025: `0 = Flex Fare trip`, `1 = Credit card`, `2 = Cash`, `3 = No charge`, `4 = Dispute`, `5 = Unknown`, `6 = Voided trip`, `-1 = Unknown`; cờ `IsDigitalPayment`. | SCD Type 1 (`table`/`incremental`) |
+| **`dds.Dim_RateCode`** | PK `RateCodeKey (INT)`<br>AK `RateCodeID (INT)` | **8** | Chuẩn TLC 18/03/2025: `1 = Standard rate`, `2 = JFK (Flat Rate)`, `3 = Newark`, `4 = Nassau or Westchester`, `5 = Negotiated fare`, `6 = Group ride`, `99 = Null or Unknown rate`, `-1 = Unknown`; cờ `IsFlatRate`. | SCD Type 1 (`table`/`incremental`) |
+| **`dds.Dim_PassengerGroup`** | PK `PassengerGroupKey (INT)`<br>AK `GroupCode (VARCHAR)` | **7** | `solo (1)`, `group_2_4 (2–4)`, `group_5_plus (5–6)`, `out_of_range (>6/<0)`, `zero_or_unspecified (0)`, `missing (NULL)`, `unknown (-1)`; kèm `MinPassengers`, `MaxPassengers`. | `table` (danh mục cố định) |
 
 ---
 
-### 3.6. `dds.Dim_RateCode` (Chiều Biểu giá Cước)
-* **Khóa chính:** `RateCodeKey INT IDENTITY(1,1)`.
-* **Khóa tự nhiên:** `RateCodeID INT` (`1` đến `6`, `99`).
+## 4. Đặc tả Tầng OLAP Cube (`schema: olap` — Chuẩn Seminar Topic 3 DuckDB)
 
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Ví dụ |
-| :--- | :--- | :--- |
-| **RateCodeKey** | `INT` | Khóa thay thế tự tăng. |
-| **RateCodeID** | `INT` | Mã TLC (`1: Standard, 2: JFK, 3: Newark, 4: Nassau/Westchester, 5: Negotiated, 6: Group ride, 99: Special/Null, -1: Missing`). |
-| **RateCodeName** | `VARCHAR(100)` | Tên biểu cước hiển thị. |
-| **IsFlatRate** | `BIT` | `1` nếu là cước cố định (JFK); `0` nếu là cước theo đồng hồ. |
+Để đáp ứng yêu cầu phân tích đa chiều **OLAP (35% điểm)** và 5 phép toán **ROLL-UP, DRILL-DOWN, SLICE, DICE, PIVOT** trên 89,88 triệu dòng mà không gây bùng nổ tổ hợp, nhóm thiết kế **3 bảng Cube chuyên đề** và **1 bảng tổng hợp tuyến** trong schema `olap` bằng **dbt SQL OLAP**:
+
+### 4.1. `olap.cube_trip_revenue` (Phục vụ BR-02, BR-03, AR-02, AR-03, AR-04, AR-05b)
+- **Mệnh đề OLAP:**
+  ```sql
+  GROUP BY
+      ROLLUP (year, quarter, month),
+      ROLLUP (pickup_borough, pickup_zone),
+      CUBE (vendor_abbr, payment_type_name)
+  ```
+- **Gắn nhãn mức tổng hợp (`GROUPING()`):**
+  - `date_level`: `'Month' / 'Quarter' / 'Year' / 'All'`
+  - `location_level`: `'Zone' / 'Borough' / 'All'`
+  - `vendor_abbr`: `'ALL'` khi `GROUPING(vendor_abbr) = 1`
+  - `payment_type_name`: `'ALL'` khi `GROUPING(payment_type_name) = 1`
+  - `grouping_id`: `GROUPING_ID(year, quarter, month, pickup_borough, pickup_zone, vendor_abbr, payment_type_name)`
+- **Độ đo lưu sẵn:** `trip_count`, `valid_kpi_trips`, `recorded_passengers`, `missing_passenger_trips`, `total_amount_sum`, `gross_total_amount_sum`, `fare_amount_sum`, `tip_amount_sum`, `tolls_amount_sum`, `extra_sum`, `congestion_surcharge_sum`, `airport_fee_sum`, `cbd_congestion_fee_sum`, `trip_distance_sum`, `duration_minutes_sum`.
+
+### 4.2. `olap.cube_pickup_dropoff_time` (Phục vụ BR-01, BR-04, AR-05a, AR-05b)
+- **Mệnh đề OLAP:** Thực hiện tổng hợp song song cho cả vai trò **Pickup** (`event_role = 'Pickup'`) và **Dropoff** (`event_role = 'Dropoff'`):
+  ```sql
+  GROUP BY
+      event_role,
+      ROLLUP (year, quarter, month, full_date),
+      GROUPING SETS ((time_of_day, hour, is_weekend), (time_of_day, is_weekend), (hour, is_weekend), ())
+  ```
+- **Công dụng:** Cho phép **ROLL-UP** mượt từ `Day → Month → Quarter → Year` và **DRILL-DOWN** từ `Year → Quarter → Month → Day` hoặc vào từng khung giờ 0–23h phân tách `Weekday / Weekend`.
+
+### 4.3. `olap.cube_passenger_rate` (Phục vụ BR-05 & AR-01)
+- **Mệnh đề OLAP:**
+  ```sql
+  GROUP BY
+      ROLLUP (year, month),
+      CUBE (passenger_group_name, rate_code_name, trip_distance_bucket)
+  ```
+- **Độ đo lưu sẵn:** `trip_count`, `tip_eligible_trips`, `tip_pct_sum` (để tính `AVG = tip_pct_sum / NULLIF(tip_eligible_trips, 0)` không bị sai số trung bình của trung bình), `speed_eligible_trips`, `speed_mph_sum`, `distance_valid_trips`, `trip_distance_sum`, `total_amount_sum`.
+
+### 4.4. `olap.agg_routes_monthly` & `olap.agg_zone_spatial` (Phục vụ BR-06 & AR-05a)
+- `olap.agg_routes_monthly`: Gom theo `(year, month, pickup_location_id, dropoff_location_id, pickup_borough, pickup_zone, dropoff_borough, dropoff_zone)` để xếp hạng **Top N tuyến** bằng `DENSE_RANK()` siêu nhanh trên Power BI.
+- `olap.agg_zone_spatial`: Gom lượt đón (`pickup_count`), lượt trả (`dropoff_count`) và doanh thu theo `(year, month, location_id, borough, zone, has_polygon_geometry)` để vẽ bản đồ GIS 263 polygon và thẻ cảnh báo mã 264/265.
 
 ---
 
-### 3.7. `dds.Dim_PassengerGroup` (Chiều Phân nhóm Hành khách)
-* **Khóa chính:** `PassengerGroupKey INT IDENTITY(1,1)`.
+## 5. Chiến lược Tối ưu Lưu trữ & Truy vấn trên DuckDB
 
-| Tên trường | Kiểu dữ liệu | Ý nghĩa & Quy tắc |
-| :--- | :--- | :--- |
-| **PassengerGroupKey** | `INT` | Khóa thay thế tự tăng. |
-| **GroupCode** | `VARCHAR(30)` | Mã nhóm (`solo, group_2_4, group_5_plus, zero_or_unspecified, missing, out_of_range`). |
-| **GroupName** | `VARCHAR(50)` | Tên hiển thị (`1 Hành khách (Solo)`, `Nhóm 2–4 người`, `Nhóm từ 5 người trở lên`, `Không ghi nhận`,...). |
-| **MinPassengers** | `TINYINT` | Cận dưới số khách (1 cho solo, 2 cho nhóm 2-4, 5 cho nhóm 5+). |
-| **MaxPassengers** | `TINYINT` | Cận trên số khách (1 cho solo, 4 cho nhóm 2-4, 99 cho nhóm 5+). |
-
----
-
-## 4. Chính sách Xử lý Dòng Mặc định (Unknown Record Policy)
-
-Để đảm bảo toàn vẹn dữ liệu và loại trừ triệt để tình trạng mất dữ liệu khi `JOIN` trong SQL hoặc Power BI:
-- **Tất cả 7 bảng Dimension đều chứa một dòng mặc định với Khóa mang giá trị `-1`**:
-  + `DateKey = -1`: Ngày không xác định (`1900-01-01`).
-  + `TimeKey = -1`: Giờ không xác định (`00:00:00`).
-  + `LocationKey / LocationID = -1`: Vùng không xác định (`Unknown Location`).
-  + `VendorKey / VendorID = -1`: Nhà cung cấp chưa rõ (`Unknown Vendor`).
-  + `PaymentTypeKey / PaymentTypeID = -1`: Phương thức chưa rõ (`Unspecified`).
-  + `RateCodeKey / RateCodeID = -1`: Biểu giá chưa rõ (`Unspecified Rate`).
-  + `PassengerGroupKey = -1`: Nhóm khách chưa rõ (`Missing / Unrecorded`).
-- Trong quá trình ETL từ Staging vào Fact, nếu bất kỳ cột khóa ngoại nào có giá trị `NULL` hoặc giá trị không tìm thấy trong Dimension, hệ thống sẽ tự động gán giá trị `-1`.
-
----
-
-*Tài liệu này là đặc tả chuẩn xác để sinh mã nguồn SQL DDL trong các bước tiếp theo.*
+Khác với SQL Server Rowstore cần nhiều Nonclustered B-Tree Index (gây tốn hàng chục GB ổ cứng và chậm nạp khi có 90 triệu dòng), **DuckDB là CSDL phân tích dạng cột (Columnar OLAP)** hỗ trợ tính toán vector hóa (SIMD):
+1. **Min-Max Zone Maps tự động:** Khi nạp `dds.Fact_Taxi_Trip` có sắp xếp theo `(PickupDateKey, PickupLocationKey)`, DuckDB tự tạo Min-Max metadata cho từng Row Group (122.880 dòng), giúp bỏ qua (prune) hàng chục triệu dòng khi lọc theo năm/tháng/ngày.
+2. **Nén cột & Vectorized Execution:** Tự động nén Dictionary/RLE/Bitpacking cho 10 cột khóa ngoại và cột cờ `BOOLEAN`.
+3. **ART Indexes có chọn lọc:** Chỉ tạo `PRIMARY KEY` / `UNIQUE` trên các bảng Dimension nhỏ (5 đến 1.441 dòng) để tối ưu bước lookup và kiểm tra ràng buộc.
+4. **Cấu hình chống tràn RAM (Seminar Topic 1):** Luôn cấu hình `SET memory_limit = '4GB';` và `SET temp_directory = './tmp/duckdb_spill';` khi chạy các truy vấn `GROUP BY CUBE/ROLLUP` hoặc loại trùng toàn tập trên 89,89 triệu dòng.

@@ -1,92 +1,50 @@
 -- ==============================================================================
--- Script: 01_dim_date.sql
--- Mô tả: Tạo bảng Chiều Ngày (dds.Dim_Date) và sinh dữ liệu đầy đủ
---        cho 2 năm 2024–2025 (731 ngày) cùng bản ghi mặc định Unknown (-1).
+-- Script: 01_dim_date.sql (DuckDB)
+-- Mô tả: Tạo bảng Chiều Ngày (dds.Dim_Date) và sinh dữ liệu từ 2024-01-01 đến
+--        2026-01-31 (762 ngày, bảo toàn các chuyến đón 31/12/2025 trả rạng sáng
+--        01/01/2026) cùng bản ghi mặc định Unknown (-1) = tổng 763 dòng.
 -- Schema: dds
 -- ==============================================================================
 
-USE NYC_Taxi_DW;
-GO
+CREATE SCHEMA IF NOT EXISTS dds;
 
-IF OBJECT_ID('dds.Dim_Date', 'U') IS NOT NULL
-BEGIN
-    -- Xóa khóa ngoại ở Fact trước nếu có
-    IF OBJECT_ID('dds.FK_Fact_PickupDate', 'F') IS NOT NULL
-        ALTER TABLE dds.Fact_Taxi_Trip DROP CONSTRAINT FK_Fact_PickupDate;
-    IF OBJECT_ID('dds.FK_Fact_DropoffDate', 'F') IS NOT NULL
-        ALTER TABLE dds.Fact_Taxi_Trip DROP CONSTRAINT FK_Fact_DropoffDate;
-        
-    DROP TABLE dds.Dim_Date;
-    PRINT 'Đã xóa bảng dds.Dim_Date cũ.';
-END
-GO
+DROP TABLE IF EXISTS dds.Dim_Date;
 
 CREATE TABLE dds.Dim_Date (
-    DateKey                             INT             NOT NULL, -- YYYYMMDD hoặc -1
+    DateKey                             INTEGER         PRIMARY KEY, -- YYYYMMDD hoặc -1
     FullDate                            DATE            NOT NULL,
-    [Year]                              SMALLINT        NOT NULL,
-    [Quarter]                           TINYINT         NOT NULL,
-    QuarterName                         VARCHAR(10)     NOT NULL, -- 'Q1/2024'
-    [Month]                             TINYINT         NOT NULL,
-    MonthName                           VARCHAR(20)     NOT NULL, -- 'January', 'Tháng 1'
-    YearMonth                           VARCHAR(7)      NOT NULL, -- '2024-01'
-    [Day]                               TINYINT         NOT NULL,
-    DayOfWeek                           TINYINT         NOT NULL, -- 1: Chủ Nhật ... 7: Thứ Bảy
-    DayName                             VARCHAR(20)     NOT NULL, -- 'Monday', 'Thứ Hai'
-    IsWeekend                           BIT             NOT NULL, -- 1: Thứ 7 / CN, 0: Ngày thường
-    IsHoliday                           BIT             NOT NULL DEFAULT 0,
-    CONSTRAINT PK_Dim_Date PRIMARY KEY CLUSTERED (DateKey)
+    Year                                SMALLINT        NOT NULL,
+    Quarter                             TINYINT         NOT NULL,
+    QuarterName                         VARCHAR(10)     NOT NULL,    -- 'Q1/2024'
+    Month                               TINYINT         NOT NULL,
+    MonthName                           VARCHAR(20)     NOT NULL,    -- 'January'..'December'
+    YearMonth                           VARCHAR(7)      NOT NULL,    -- '2024-01'
+    Day                                 TINYINT         NOT NULL,
+    DayOfWeekISO                        TINYINT         NOT NULL,    -- 1=Thứ Hai .. 7=Chủ Nhật
+    DayName                             VARCHAR(20)     NOT NULL,
+    IsWeekend                           BOOLEAN         NOT NULL,
+    IsHoliday                           BOOLEAN         NOT NULL DEFAULT FALSE
 );
-GO
 
--- Nạp bản ghi mặc định Unknown (-1)
-INSERT INTO dds.Dim_Date (DateKey, FullDate, [Year], [Quarter], QuarterName, [Month], MonthName, YearMonth, [Day], DayOfWeek, DayName, IsWeekend, IsHoliday)
-VALUES (-1, '1900-01-01', 1900, 0, 'Unknown', 0, 'Unknown', '1900-00', 0, 0, 'Unknown', 0, 0);
-GO
+-- Bản ghi mặc định Unknown (-1)
+INSERT INTO dds.Dim_Date
+VALUES (-1, DATE '1900-01-01', 1900, 0, 'Unknown', 0, 'Unknown', '1900-00', 0, 0, 'Unknown', FALSE, FALSE);
 
--- Sinh dữ liệu cho toàn bộ các ngày từ 2024-01-01 đến 2025-12-31
-DECLARE @StartDate DATE = '2024-01-01';
-DECLARE @EndDate DATE = '2025-12-31';
-
-WITH DateCTE AS (
-    SELECT @StartDate AS CurrentDate
-    UNION ALL
-    SELECT DATEADD(DAY, 1, CurrentDate)
-    FROM DateCTE
-    WHERE CurrentDate < @EndDate
-)
-INSERT INTO dds.Dim_Date (
-    DateKey,
-    FullDate,
-    [Year],
-    [Quarter],
-    QuarterName,
-    [Month],
-    MonthName,
-    YearMonth,
-    [Day],
-    DayOfWeek,
-    DayName,
-    IsWeekend,
-    IsHoliday
-)
+-- Sinh tự động 762 ngày từ 2024-01-01 đến 2026-01-31 bằng generate_series của DuckDB
+INSERT INTO dds.Dim_Date
 SELECT
-    CAST(CONVERT(VARCHAR(8), CurrentDate, 112) AS INT) AS DateKey,
-    CurrentDate AS FullDate,
-    YEAR(CurrentDate) AS [Year],
-    DATEPART(QUARTER, CurrentDate) AS [Quarter],
-    'Q' + CAST(DATEPART(QUARTER, CurrentDate) AS VARCHAR(1)) + '/' + CAST(YEAR(CurrentDate) AS VARCHAR(4)) AS QuarterName,
-    MONTH(CurrentDate) AS [Month],
-    DATENAME(MONTH, CurrentDate) AS MonthName,
-    FORMAT(CurrentDate, 'yyyy-MM') AS YearMonth,
-    DAY(CurrentDate) AS [Day],
-    DATEPART(WEEKDAY, CurrentDate) AS DayOfWeek,
-    DATENAME(WEEKDAY, CurrentDate) AS DayName,
-    CASE WHEN DATEPART(WEEKDAY, CurrentDate) IN (1, 7) THEN 1 ELSE 0 END AS IsWeekend,
-    0 AS IsHoliday
-FROM DateCTE
-OPTION (MAXRECURSION 1000);
-GO
-
-PRINT 'Đã tạo và sinh dữ liệu dds.Dim_Date thành công (732 dòng bao gồm Unknown).';
-GO
+    CAST(strftime(d, '%Y%m%d') AS INTEGER)                              AS DateKey,
+    CAST(d AS DATE)                                                     AS FullDate,
+    CAST(EXTRACT(YEAR FROM d) AS SMALLINT)                              AS Year,
+    CAST(EXTRACT(QUARTER FROM d) AS TINYINT)                            AS Quarter,
+    'Q' || CAST(EXTRACT(QUARTER FROM d) AS VARCHAR) || '/' || CAST(EXTRACT(YEAR FROM d) AS VARCHAR) AS QuarterName,
+    CAST(EXTRACT(MONTH FROM d) AS TINYINT)                              AS Month,
+    strftime(d, '%B')                                                   AS MonthName,
+    strftime(d, '%Y-%m')                                                AS YearMonth,
+    CAST(EXTRACT(DAY FROM d) AS TINYINT)                                AS Day,
+    CAST(EXTRACT(ISODOW FROM d) AS TINYINT)                             AS DayOfWeekISO,
+    strftime(d, '%A')                                                   AS DayName,
+    EXTRACT(ISODOW FROM d) IN (6, 7)                                    AS IsWeekend,
+    -- Các ngày lễ liên bang cố định phổ biến tại NYC (có thể mở rộng danh mục lễ động)
+    (strftime(d, '%m-%d') IN ('01-01', '06-19', '07-04', '11-11', '12-25')) AS IsHoliday
+FROM generate_series(DATE '2024-01-01', DATE '2026-01-31', INTERVAL 1 DAY) AS t(d);

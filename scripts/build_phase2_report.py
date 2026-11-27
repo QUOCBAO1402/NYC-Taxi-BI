@@ -1,20 +1,20 @@
-"""Build the Phase 2 report document: BaoCao_GiaiDoan2_Nhom08.docx.
+"""Build the Phase 2 submission report:
+docs/reports/phase-02-dds-design/Nhom08_22127107_23127182_23127192_22127328.docx
 
-Preserves the official HCMUS cover page template, adds complete Phase 2 content:
-Business requirements analysis, 3-tier architecture, DDS Star Schema design,
-STTM specifications, testing framework, tables, and appendices.
+Strict typography & formatting rules:
+- 100% black text (#000000) on white background (#FFFFFF) throughout document.
+- All content tables: pure white background (#FFFFFF), black text (#000000),
+  crisp black borders (#000000), fixed column widths summing to 15.90 cm
+  (exact fit inside A4 printable width 15.926 cm with 2.54 cm margins).
+- 100% Times New Roman across all runs, styles, tables, captions, TOC, footer.
+- Clean line breaking & pagination: widow/orphan control, keep_with_next on all
+  headings and captions, cantSplit on all table rows, clean wrapping of code/paths.
+- Preserves official HCMUS cover page (fixing 'Hệ thông' -> 'Hệ thống').
+- Team assignment & individual + whole-team evaluation right after cover page.
 """
 from __future__ import annotations
-import csv, hashlib, json, sys, math, os
+import re
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-REF = ROOT / 'docs/reports/phase-01-profiling/report.docx'
-OUT_DIR = ROOT / 'docs/reports/phase-02-dds-design'
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-TARGET = OUT_DIR / 'BaoCao_GiaiDoan2_Nhom08.docx'
-
-import docx
 from docx import Document
 from docx.shared import Cm, Pt, RGBColor
 from docx.oxml import OxmlElement, parse_xml
@@ -22,447 +22,810 @@ from docx.oxml.ns import qn, nsdecls
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 
-doc = Document(REF)
+ROOT = Path(__file__).resolve().parents[1]
+REF = ROOT / "docs/reports/phase-01-profiling/report.docx"
+OUT_DIR = ROOT / "docs/reports/phase-02-dds-design"
+FIG_DIR = OUT_DIR / "figures"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+TARGET = OUT_DIR / "Nhom08_22127107_23127182_23127192_22127328.docx"
 
-def set_font(run, size=13, bold=None, italic=None, color_rgb=(0,0,0)):
-    run.font.name = 'Times New Roman'
+BLACK = RGBColor(0, 0, 0)
+PRINT_WIDTH_CM = 15.90
+
+
+def set_run_font(run, size: float = 13, bold: bool | None = None, italic: bool | None = None):
+    run.font.name = "Times New Roman"
     run.font.size = Pt(size)
-    run.font.color.rgb = RGBColor(*color_rgb)
-    if bold is not None: run.bold = bold
-    if italic is not None: run.italic = italic
-    rp = run._element.get_or_add_rPr()
-    rf = rp.find(qn('w:rFonts'))
-    if rf is None:
-        rf = OxmlElement('w:rFonts')
-        rp.insert(0, rf)
-    for k in ('ascii', 'hAnsi', 'eastAsia', 'cs'):
-        rf.set(qn('w:' + k), 'Times New Roman')
+    run.font.color.rgb = BLACK
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+    rPr = run._element.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for attr in ("ascii", "hAnsi", "eastAsia", "cs"):
+        rFonts.set(qn(f"w:{attr}"), "Times New Roman")
 
-def style_para(p, before=0, after=4, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.JUSTIFY):
-    p.paragraph_format.space_before = Pt(before)
-    p.paragraph_format.space_after = Pt(after)
-    p.paragraph_format.line_spacing = line_spacing
-    p.paragraph_format.alignment = align
 
-def add_heading1(doc, text):
-    p = doc.add_paragraph()
-    style_para(p, before=14, after=6, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.LEFT)
+def get_base_normal_style(doc: Document) -> str:
+    names = {s.name for s in doc.styles}
+    return "Normal" if "Normal" in names else "normal"
+
+
+def configure_styles(doc: Document):
+    base_normal = get_base_normal_style(doc)
+    style_specs = [
+        (base_normal, 13, False, False, 0, 6, 1.3),
+        ("Heading 1", 15, True, False, 14, 6, 1.2),
+        ("Heading 2", 13.5, True, False, 10, 4, 1.2),
+        ("Heading 3", 13, True, True, 6, 3, 1.2),
+    ]
+    available = {s.name: s for s in doc.styles}
+    for name, size, bold, italic, sb, sa, ls in style_specs:
+        st = available.get(name)
+        if st is None:
+            continue
+        st.font.name = "Times New Roman"
+        st.font.size = Pt(size)
+        st.font.bold = bold
+        st.font.italic = italic
+        st.font.color.rgb = BLACK
+        rPr = st._element.get_or_add_rPr()
+        rFonts = rPr.find(qn("w:rFonts"))
+        if rFonts is None:
+            rFonts = OxmlElement("w:rFonts")
+            rPr.insert(0, rFonts)
+        for attr in ("ascii", "hAnsi", "eastAsia", "cs"):
+            rFonts.set(qn(f"w:{attr}"), "Times New Roman")
+        pf = st.paragraph_format
+        pf.space_before = Pt(sb)
+        pf.space_after = Pt(sa)
+        pf.line_spacing = ls
+        pf.widow_control = True
+        if name.startswith("Heading"):
+            pf.keep_with_next = True
+            pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+    # Enable automatic field update (TOC + PAGE) when opened in Word
+    settings = doc.settings.element
+    if settings.find(qn("w:updateFields")) is None:
+        uf = OxmlElement("w:updateFields")
+        uf.set(qn("w:val"), "true")
+        settings.append(uf)
+
+
+def add_field(paragraph, instr_text: str, placeholder_text: str = "", size: float = 11.5):
+    run_begin = paragraph.add_run()
+    set_run_font(run_begin, size=size)
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    run_begin._r.append(fld_begin)
+
+    run_instr = paragraph.add_run()
+    set_run_font(run_instr, size=size)
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = f" {instr_text} "
+    run_instr._r.append(instr)
+
+    run_sep = paragraph.add_run()
+    set_run_font(run_sep, size=size)
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+    run_sep._r.append(fld_sep)
+
+    if placeholder_text:
+        r_ph = paragraph.add_run(placeholder_text)
+        set_run_font(r_ph, size=size, italic=True)
+
+    run_end = paragraph.add_run()
+    set_run_font(run_end, size=size)
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+    run_end._r.append(fld_end)
+
+
+def clean_single_spaces(text: str) -> str:
+    """Normalize horizontal whitespace inside each line to strictly 1 single space."""
+    lines = []
+    for ln in str(text).split("\n"):
+        ln = re.sub(r"[ \t]+", " ", ln).strip()
+        lines.append(ln)
+    return "\n".join(lines)
+
+
+def add_page_number_footer(doc: Document):
+    sec = doc.sections[0]
+    sec.different_first_page_header_footer = True
+    footer = sec.footer
+    p = footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    r1 = p.add_run("Nhóm 08 – CSC12107 – Báo cáo Giai đoạn 2 | Trang ")
+    set_run_font(r1, size=11, italic=False)
+    add_field(p, "PAGE", "", size=11)
+    r2 = p.add_run(" / ")
+    set_run_font(r2, size=11, italic=False)
+    add_field(p, "NUMPAGES", "", size=11)
+
+
+def style_para(p, before=0, after=6, line_spacing=1.3, align=WD_ALIGN_PARAGRAPH.LEFT):
+    pf = p.paragraph_format
+    pf.space_before = Pt(before)
+    pf.space_after = Pt(after)
+    pf.line_spacing = line_spacing
+    pf.alignment = align
+    pf.widow_control = True
+
+
+def add_h(doc: Document, text: str, level: int = 1):
+    p = doc.add_paragraph(style=f"Heading {level}")
+    p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.keep_with_next = True
-    r = p.add_run(text)
-    set_font(r, size=15, bold=True, color_rgb=(0, 32, 96)) # Navy color for H1
+    p.paragraph_format.widow_control = True
+    r = p.add_run(clean_single_spaces(text))
+    if level == 1:
+        set_run_font(r, size=15, bold=True, italic=False)
+    elif level == 2:
+        set_run_font(r, size=13.5, bold=True, italic=False)
+    else:
+        set_run_font(r, size=13, bold=True, italic=True)
     return p
 
-def add_heading2(doc, text):
-    p = doc.add_paragraph()
-    style_para(p, before=10, after=4, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.LEFT)
-    p.paragraph_format.keep_with_next = True
-    r = p.add_run(text)
-    set_font(r, size=13.5, bold=True, color_rgb=(0, 51, 102))
-    return p
 
-def add_heading3(doc, text):
-    p = doc.add_paragraph()
-    style_para(p, before=6, after=3, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.LEFT)
-    p.paragraph_format.keep_with_next = True
-    r = p.add_run(text)
-    set_font(r, size=13, bold=True, italic=True, color_rgb=(30, 30, 30))
-    return p
-
-def add_body_p(doc, text, bold_prefix='', italic=False):
-    p = doc.add_paragraph()
-    style_para(p, before=0, after=4, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
+def add_body(doc: Document, text: str, bold_prefix: str = "", italic: bool = False):
+    base_normal = get_base_normal_style(doc)
+    p = doc.add_paragraph(style=base_normal)
+    # LEFT alignment guarantees strictly 1 normal space between words (never stretched by justify)
+    style_para(p, before=0, after=6, line_spacing=1.3, align=WD_ALIGN_PARAGRAPH.LEFT)
     if bold_prefix:
-        r_pre = p.add_run(bold_prefix)
-        set_font(r_pre, size=13, bold=True)
-    r = p.add_run(text)
-    set_font(r, size=13, italic=italic)
+        rp = p.add_run(clean_single_spaces(bold_prefix) + " ")
+        set_run_font(rp, size=13, bold=True, italic=False)
+    r = p.add_run(soft_wrap_tokens(clean_single_spaces(text)))
+    set_run_font(r, size=13, bold=False, italic=italic)
     return p
 
-def add_bullet_p(doc, text, bold_prefix=''):
-    p = doc.add_paragraph()
-    style_para(p, before=0, after=3, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
-    p.paragraph_format.left_indent = Cm(0.6)
-    r_bullet = p.add_run('•  ')
-    set_font(r_bullet, size=13, bold=True, color_rgb=(0, 32, 96))
+
+def add_bullet(doc: Document, text: str, bold_prefix: str = ""):
+    base_normal = get_base_normal_style(doc)
+    p = doc.add_paragraph(style=base_normal)
+    style_para(p, before=0, after=4, line_spacing=1.25, align=WD_ALIGN_PARAGRAPH.LEFT)
+    p.paragraph_format.left_indent = Cm(0.65)
+    p.paragraph_format.first_line_indent = Cm(-0.35)
+    rb = p.add_run("– ")
+    set_run_font(rb, size=13, bold=False)
     if bold_prefix:
-        r_pre = p.add_run(bold_prefix)
-        set_font(r_pre, size=13, bold=True)
-    r = p.add_run(text)
-    set_font(r, size=13)
+        rp = p.add_run(clean_single_spaces(bold_prefix) + " ")
+        set_run_font(rp, size=13, bold=True)
+    r = p.add_run(soft_wrap_tokens(clean_single_spaces(text)))
+    set_run_font(r, size=13, bold=False)
     return p
 
-def set_cell_border(cell, **kwargs):
-    """
-    kwargs: top, bottom, left, right
-    values: dict(sz=12, val='single', color='000000')
-    """
+
+def set_cell_border_black(cell):
     tcPr = cell._tc.get_or_add_tcPr()
-    tcBorders = tcPr.first_child_found_in("w:tcBorders")
-    if tcBorders is None:
-        tcBorders = OxmlElement('w:tcBorders')
-        tcPr.append(tcBorders)
-    for edge in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'):
-        edge_data = kwargs.get(edge)
-        if edge_data:
-            tag = 'w:{}'.format(edge)
-            element = tcBorders.find(qn(tag))
-            if element is None:
-                element = OxmlElement(tag)
-                tcBorders.append(element)
-            for key, val in edge_data.items():
-                element.set(qn('w:{}'.format(key)), str(val))
+    old = tcPr.find(qn("w:tcBorders"))
+    if old is not None:
+        tcPr.remove(old)
+    tcBorders = OxmlElement("w:tcBorders")
+    for edge in ("top", "left", "bottom", "right"):
+        el = OxmlElement(f"w:{edge}")
+        el.set(qn("w:val"), "single")
+        el.set(qn("w:sz"), "4")
+        el.set(qn("w:space"), "0")
+        el.set(qn("w:color"), "000000")
+        tcBorders.append(el)
+    tcPr.append(tcBorders)
 
-def set_cell_shading(cell, color_hex):
-    shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{color_hex}"/>')
-    cell._tc.get_or_add_tcPr().append(shading)
 
-def create_styled_table(doc, headers, rows_data, col_widths=None, caption=''):
+def set_cell_white_bg(cell):
+    tcPr = cell._tc.get_or_add_tcPr()
+    old = tcPr.find(qn("w:shd"))
+    if old is not None:
+        tcPr.remove(old)
+    shd = parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="FFFFFF"/>')
+    tcPr.append(shd)
+
+
+def set_cell_margins(cell, top=80, bottom=80, left=110, right=110):
+    tcPr = cell._tc.get_or_add_tcPr()
+    old = tcPr.find(qn("w:tcMar"))
+    if old is not None:
+        tcPr.remove(old)
+    tcMar = OxmlElement("w:tcMar")
+    for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), str(val))
+        node.set(qn("w:type"), "dxa")
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+
+def set_table_fixed_layout(tbl, col_widths_cm: list[float]):
+    tblPr = tbl._tbl.tblPr
+    # Remove old tblW / tblLayout if present
+    for tag in ("w:tblW", "w:tblLayout"):
+        el = tblPr.find(qn(tag))
+        if el is not None:
+            tblPr.remove(el)
+    total_dxa = int(round(sum(col_widths_cm) * 566.929))
+    tblW = OxmlElement("w:tblW")
+    tblW.set(qn("w:w"), str(total_dxa))
+    tblW.set(qn("w:type"), "dxa")
+    tblPr.append(tblW)
+
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+
+    # Set explicit tblGrid
+    old_grid = tbl._tbl.find(qn("w:tblGrid"))
+    if old_grid is not None:
+        tbl._tbl.remove(old_grid)
+    tblGrid = OxmlElement("w:tblGrid")
+    for w in col_widths_cm:
+        gc = OxmlElement("w:gridCol")
+        gc.set(qn("w:w"), str(int(round(w * 566.929))))
+        tblGrid.append(gc)
+    tblPr.addnext(tblGrid)
+
+
+def set_cell_width_dxa(cell, width_cm: float):
+    tcPr = cell._tc.get_or_add_tcPr()
+    old = tcPr.find(qn("w:tcW"))
+    if old is not None:
+        tcPr.remove(old)
+    tcW = OxmlElement("w:tcW")
+    tcW.set(qn("w:w"), str(int(round(width_cm * 566.929))))
+    tcW.set(qn("w:type"), "dxa")
+    tcPr.append(tcW)
+
+
+def soft_wrap_tokens(text: str) -> str:
+    """Insert zero-width spaces after / and _ in long tokens so Word wraps cleanly
+    at natural separators instead of overflowing narrow columns or splitting mid-word.
+    """
+    out_lines = []
+    for line in str(text).split("\n"):
+        words = line.split(" ")
+        fixed = []
+        for w in words:
+            if len(w) > 18 and ("/" in w or "_" in w):
+                w = w.replace("/", "/\u200b").replace("_", "_\u200b")
+            fixed.append(w)
+        out_lines.append(" ".join(fixed))
+    return "\n".join(out_lines)
+
+
+TABLE_CAPTIONS: list[str] = []
+FIGURE_CAPTIONS: list[str] = []
+
+
+def add_table(
+    doc: Document,
+    headers: list[str],
+    rows_data: list[list[str]],
+    col_widths: list[float],
+    caption: str = "",
+    font_size: float = 11.5,
+    center_cols: set[int] | None = None,
+):
+    assert abs(sum(col_widths) - PRINT_WIDTH_CM) <= 0.15, (
+        f"Table '{caption}' widths sum to {sum(col_widths):.2f} cm (target {PRINT_WIDTH_CM} cm)"
+    )
+    base_normal = get_base_normal_style(doc)
     if caption:
-        cp = doc.add_paragraph()
-        style_para(cp, before=8, after=3, align=WD_ALIGN_PARAGRAPH.LEFT)
+        TABLE_CAPTIONS.append(caption)
+        cp = doc.add_paragraph(style=base_normal)
+        style_para(cp, before=8, after=4, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.LEFT)
+        cp.paragraph_format.keep_with_next = True
         cr = cp.add_run(caption)
-        set_font(cr, size=12, bold=True, italic=True)
+        set_run_font(cr, size=12, bold=True, italic=False)
 
     tbl = doc.add_table(rows=len(rows_data) + 1, cols=len(headers))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
+    set_table_fixed_layout(tbl, col_widths)
 
-    # Repeat header row on every page
-    header_tr = tbl.rows[0]._tr.get_or_add_trPr()
-    header_tr.append(OxmlElement('w:tblHeader'))
+    # Repeat header row across page breaks & prevent splitting
+    hdr_trPr = tbl.rows[0]._tr.get_or_add_trPr()
+    hdr_trPr.append(OxmlElement("w:tblHeader"))
+    hdr_trPr.append(OxmlElement("w:cantSplit"))
 
-    border_kwargs = {
-        'top': {'val': 'single', 'sz': '4', 'color': '888888'},
-        'bottom': {'val': 'single', 'sz': '4', 'color': '888888'},
-        'left': {'val': 'single', 'sz': '4', 'color': '888888'},
-        'right': {'val': 'single', 'sz': '4', 'color': '888888'}
-    }
-
-    # Header Row
     for c_idx, head in enumerate(headers):
         cell = tbl.cell(0, c_idx)
         cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        set_cell_shading(cell, 'EAECEE')
-        set_cell_border(cell, **border_kwargs)
+        set_cell_white_bg(cell)
+        set_cell_border_black(cell)
+        set_cell_margins(cell, top=80, bottom=80, left=100, right=100)
+        set_cell_width_dxa(cell, col_widths[c_idx])
         p = cell.paragraphs[0]
-        style_para(p, before=3, after=3, line_spacing=1.05, align=WD_ALIGN_PARAGRAPH.CENTER)
+        style_para(p, before=0, after=0, line_spacing=1.12, align=WD_ALIGN_PARAGRAPH.CENTER)
         r = p.add_run(head)
-        set_font(r, size=12, bold=True, color_rgb=(0, 32, 96))
+        set_run_font(r, size=font_size, bold=True, italic=False)
 
-    # Data Rows
+    center_cols = center_cols or set()
     for r_idx, row in enumerate(rows_data):
-        bg_color = 'FAFAFA' if r_idx % 2 == 1 else 'FFFFFF'
+        trPr = tbl.rows[r_idx + 1]._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))
         for c_idx, val in enumerate(row):
             cell = tbl.cell(r_idx + 1, c_idx)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-            set_cell_shading(cell, bg_color)
-            set_cell_border(cell, **border_kwargs)
+            set_cell_white_bg(cell)
+            set_cell_border_black(cell)
+            set_cell_margins(cell, top=70, bottom=70, left=100, right=100)
+            set_cell_width_dxa(cell, col_widths[c_idx])
             p = cell.paragraphs[0]
-            # align left by default, or center if short
-            align = WD_ALIGN_PARAGRAPH.CENTER if len(str(val)) <= 8 else WD_ALIGN_PARAGRAPH.LEFT
-            style_para(p, before=2, after=2, line_spacing=1.05, align=align)
-            r = p.add_run(str(val))
-            set_font(r, size=11.5)
+            txt = soft_wrap_tokens(clean_single_spaces(str(val)))
+            align = WD_ALIGN_PARAGRAPH.CENTER if c_idx in center_cols else WD_ALIGN_PARAGRAPH.LEFT
+            style_para(p, before=0, after=0, line_spacing=1.15, align=align)
+            r = p.add_run(txt)
+            set_run_font(r, size=font_size, bold=False, italic=False)
 
-    if col_widths:
-        for row in tbl.rows:
-            for idx, width in enumerate(col_widths):
-                row.cells[idx].width = Cm(width)
-
-    p_post = doc.add_paragraph()
-    style_para(p_post, before=0, after=4)
+    p_sp = doc.add_paragraph(style=base_normal)
+    style_para(p_sp, before=0, after=4, line_spacing=1.0, align=WD_ALIGN_PARAGRAPH.LEFT)
     return tbl
 
-# ==============================================================================
-# Update Cover Page Title from [TA1] MÔ HÌNH HÓA DDS to Phase 2 Title
-# ==============================================================================
-for p in doc.paragraphs:
-    if '[TA1] MÔ HÌNH HÓA DDS' in p.text:
-        p.text = ''
-        style_para(p, before=10, after=10, align=WD_ALIGN_PARAGRAPH.CENTER)
-        r1 = p.add_run('BÁO CÁO GIAI ĐOẠN 2\n')
-        set_font(r1, size=20, bold=True, color_rgb=(0, 32, 96))
-        r2 = p.add_run('PHÂN TÍCH YÊU CẦU NGHIỆP VỤ VÀ THIẾT KẾ MÔ HÌNH DỮ LIỆU ĐA CHIỀU (DDS)\n')
-        set_font(r2, size=16, bold=True, color_rgb=(0, 32, 96))
-        r3 = p.add_run('KHO DỮ LIỆU NYC YELLOW TAXI 2024–2025')
-        set_font(r3, size=14, bold=True, color_rgb=(80, 80, 80))
-        break
 
-# Add page break after cover
-doc.add_page_break()
+def add_figure(doc: Document, filename: str, caption: str, width_cm: float = 15.5):
+    img_path = FIG_DIR / filename
+    assert img_path.exists(), f"Missing diagram: {img_path}"
+    FIGURE_CAPTIONS.append(caption)
+    base_normal = get_base_normal_style(doc)
 
-# ==============================================================================
-# MỤC LỤC & TÓM TẮT
-# ==============================================================================
-h_toc = doc.add_paragraph()
-style_para(h_toc, before=12, after=8, align=WD_ALIGN_PARAGRAPH.CENTER)
-r_toc = h_toc.add_run('MỤC LỤC')
-set_font(r_toc, size=16, bold=True, color_rgb=(0, 32, 96))
+    p_img = doc.add_paragraph(style=base_normal)
+    style_para(p_img, before=6, after=3, line_spacing=1.0, align=WD_ALIGN_PARAGRAPH.CENTER)
+    p_img.paragraph_format.keep_with_next = True
+    p_img.add_run().add_picture(str(img_path), width=Cm(width_cm))
 
-p_toc_field = doc.add_paragraph()
-style_para(p_toc_field, before=4, after=8)
-r_tf = p_toc_field.add_run('TOC \\o "1-3" \\h \\z \\u')
-set_font(r_tf, size=11, italic=True)
+    p_cap = doc.add_paragraph(style=base_normal)
+    style_para(p_cap, before=0, after=8, line_spacing=1.15, align=WD_ALIGN_PARAGRAPH.CENTER)
+    rc = p_cap.add_run(caption)
+    set_run_font(rc, size=12, bold=True, italic=True)
 
-# Executive Summary
-add_heading1(doc, 'Tóm tắt Đồ án Giai đoạn 2')
-add_body_p(doc, 'Báo cáo Giai đoạn 2 của Nhóm 08 tập trung vào việc hiện thực hóa các yêu cầu phân tích kinh doanh của đề tài "Hệ thống thông tin phục vụ trí tuệ kinh doanh cho dữ liệu NYC Yellow Taxi giai đoạn 2024–2025" (CSC12107 - Khoa CNTT, ĐH Khoa học Tự nhiên TP.HCM). Tiếp nối kết quả khảo sát và chuẩn bị 89.892.322 bản ghi chuyến xe ở Giai đoạn 1, giai đoạn này hoàn thành toàn diện 4 trụ cột thiết kế kỹ thuật:')
-add_bullet_p(doc, 'Phân tích chi tiết 11 bài toán nghiệp vụ (gồm 6 yêu cầu cơ bản chiếm 80% trọng số và 5 yêu cầu phân tích nâng cao chiếm 15% trọng số), xác định chính xác mức độ hạt (Grain), các độ đo (Measures) và các chiều phân tích (Dimensions).', '1. Đặc tả nghiệp vụ: ')
-add_bullet_p(doc, 'Thiết lập mô hình kiến trúc kho dữ liệu 3 tầng (Data Sources ➔ Staging Layer ➔ Dimensional Data Store), định rõ luồng xử lý dữ liệu chuẩn hóa, cơ chế lưu trữ đệm và cách ly dữ liệu lỗi (Quarantine) với khả năng truy vết nguồn gốc (Data Lineage) 100%.', '2. Kiến trúc 3 tầng: ')
-add_bullet_p(doc, 'Xây dựng mô hình hình sao (Star Schema) với Fact_Taxi_Trip là bảng sự kiện giao dịch trung tâm và 7 bảng Dimension chuẩn hóa (Dim_Date, Dim_Time, Dim_Location, Dim_Vendor, Dim_PaymentType, Dim_RateCode, Dim_PassengerGroup), giải quyết bài toán khóa thay thế (Surrogate Key) và bản ghi mặc định Unknown (-1).', '3. Thiết kế mô hình đa chiều DDS: ')
-add_bullet_p(doc, 'Xây dựng tài liệu Source-to-Target Mapping (STTM) với công thức SQL cụ thể, bảng quy tắc làm sạch dữ liệu (Data Cleansing Rules), cùng bộ kiểm thử toàn vẹn tham chiếu và đối soát dữ liệu bảo đảm không thất thoát doanh thu (sai số <= 0.01 USD).', '4. Chuyển giao kỹ thuật: ')
 
-# ==============================================================================
-# CHƯƠNG 1
-# ==============================================================================
-add_heading1(doc, '1. Giới thiệu và Phương pháp Luận Thiết kế')
-add_heading2(doc, '1.1. Mục tiêu và Phạm vi Giai đoạn 2')
-add_body_p(doc, 'Theo đề bài thực hành môn học CSC12107, Giai đoạn 2 có trọng số đánh giá 15% tổng điểm đồ án, đóng vai trò là "bản vẽ kiến trúc kỹ thuật" chuyển hóa từ kết quả khảo sát chất lượng dữ liệu thô sang thiết kế kho dữ liệu đa chiều sẵn sàng cho việc triển khai ETL và xây dựng Dashboard điều hành ở Giai đoạn 3.')
-add_body_p(doc, 'Phạm vi thiết kế bao trùm toàn bộ 24 tháng dữ liệu của hai năm 2024 và 2025, với 89.888.448 cuốc xe hợp lệ (chiếm 99,9957%) và 3.874 cuốc xe cách ly do vi phạm nguyên lý vật lý. Hệ thống bảo đảm phản ánh chính xác cấu trúc thực tế của thành phố New York với 265 vùng taxi (LocationID 1–265), 4 nhà cung cấp TPEP hoạt động thực tế, 7 hình thức thanh toán và các chính sách phụ phí giao thông đô thị đặc thù.')
+def normalize_cover_page(doc: Document):
+    # Ensure cover title is clean, Times New Roman, black text on white background
+    for p in doc.paragraphs:
+        if "[TA1] MÔ HÌNH HÓA DDS" in p.text:
+            p.text = ""
+            style_para(p, before=10, after=10, line_spacing=1.25, align=WD_ALIGN_PARAGRAPH.CENTER)
+            r1 = p.add_run("BÁO CÁO GIAI ĐOẠN 2\n")
+            set_run_font(r1, size=20, bold=True)
+            r2 = p.add_run("PHÂN TÍCH YÊU CẦU NGHIỆP VỤ VÀ THIẾT KẾ MÔ HÌNH ĐA CHIỀU (DDS & OLAP)\n")
+            set_run_font(r2, size=14.5, bold=True)
+            r3 = p.add_run("KHO DỮ LIỆU NYC YELLOW TAXI 2024–2025\n")
+            set_run_font(r3, size=14, bold=True)
+            r4 = p.add_run("(Nền tảng: DuckDB • dbt • Mage.ai • OLAP Cube • Power BI)")
+            set_run_font(r4, size=12, bold=False, italic=True)
+        else:
+            for r in p.runs:
+                if r.text.strip():
+                    r.text = re.sub(r"[ \t]+", " ", r.text).strip()
+                    sz = r.font.size.pt if r.font.size else 13
+                    set_run_font(r, size=sz, bold=r.bold, italic=r.italic)
 
-add_heading2(doc, '1.2. Phương pháp luận Thiết kế Kho Dữ liệu Kimball')
-add_body_p(doc, 'Nhóm áp dụng triệt để phương pháp luận Thiết kế Mô hình Chiều của Ralph Kimball (Kimball Dimensional Modeling Methodology) gồm 4 bước thiết kế cốt lõi:')
-add_bullet_p(doc, 'Lựa chọn quy trình nghiệp vụ cốt lõi là Quản lý và Khai thác Hoạt động Vận chuyển của Yellow Taxi (Taxi Trip Transaction).', 'Bước 1 (Select Business Process): ')
-add_bullet_p(doc, 'Mỗi dòng trong Fact Table biểu diễn một chuyến đi taxi đơn lẻ đã kết thúc, được ghi nhận bởi thiết bị TPEP (Atomic Transactional Grain).', 'Bước 2 (Declare the Grain): ')
-add_bullet_p(doc, 'Xác định các chiều ngữ cảnh trả lời câu hỏi: Ai (Vendor), Khi nào (Date, Time), Ở đâu (Pickup/Dropoff Location), Thanh toán bằng gì (Payment Type), Áp dụng cước nào (Rate Code), Đi bao nhiêu người (Passenger Group).', 'Bước 3 (Identify Dimensions): ')
-add_bullet_p(doc, 'Gồm các sự kiện định lượng cộng dồn được (Additive Measures) như tiền cước, phụ phí, tiền tip, tổng tiền, khoảng cách và các độ đo phái sinh bán cộng dồn như thời lượng và tốc độ di chuyển.', 'Bước 4 (Identify Facts/Measures): ')
+    # Normalize cover tables: fix typo, collapse multi-spaces to 1 space, white fill + black Times New Roman
+    for tb in doc.tables:
+        for row in tb.rows:
+            for cell in row.cells:
+                set_cell_white_bg(cell)
+                for para in cell.paragraphs:
+                    for run in para.runs:
+                        if "Hệ thông" in run.text:
+                            run.text = run.text.replace("Hệ thông", "Hệ thống")
+                        if run.text.strip():
+                            run.text = clean_single_spaces(run.text)
+                            sz = run.font.size.pt if run.font.size else 13
+                            set_run_font(run, size=sz, bold=run.bold, italic=run.italic)
 
-# ==============================================================================
-# CHƯƠNG 2
-# ==============================================================================
-add_heading1(doc, '2. Phân tích 11 Yêu cầu Phân tích Nghiệp vụ')
-add_body_p(doc, 'Căn cứ vào mục 3 của đề bài thực hành, nhóm phân tích chi tiết từng yêu cầu nghiệp vụ để định hình các trường dữ liệu, độ đo tính toán và phân cấp cần thiết lập trong DDS:')
 
-add_heading2(doc, '2.1. Phân tích 6 Yêu cầu Nghiệp vụ Cơ bản (Basic Requirements – 80%)')
-add_bullet_p(doc, 'Thống kê sản lượng chuyến xe và lượng khách theo chuỗi thời gian phân cấp Ngày ➔ Tháng ➔ Năm. Đo lường qua Trip_Count = COUNT(TripKey) và Total_Passengers = SUM(passenger_count). Lưu ý: Có 15.703.126 bản ghi thiếu passenger_count (do cơ chế Flex Fare), hệ thống chỉ tính tổng khách trên các dòng có giá trị để không làm sai lệch.', 'Yêu cầu 1: ')
-add_bullet_p(doc, 'Phân tích doanh thu cước thuần (fare_amount) và tổng thu (total_amount) theo Borough/Zone và Vendor (CMT, Curb/VTS, Myle, Helix) theo các mốc thời gian (giờ, ngày, tháng, năm). Phân định rõ doanh thu gộp (chỉ tính cuốc dương) và doanh thu ròng (Net Revenue gộp cả cuốc âm tranh chấp).', 'Yêu cầu 2: ')
-add_bullet_p(doc, 'Thống kê cơ cấu thanh toán (Thẻ tín dụng, Tiền mặt, Flex Fare, Miễn phí, Tranh chấp) tại từng Borough/Zone qua các tháng trong năm. Đo lường qua số chuyến và tỷ trọng thanh toán (Payment Share %).', 'Yêu cầu 3: ')
-add_bullet_p(doc, 'Thống kê lượng khách đón (Pickup) và trả (Dropoff) theo khung giờ trong ngày (Time of Day), các ngày trong tuần (Day of Week) và tháng trong năm nhằm tối ưu hóa điều phối xe.', 'Yêu cầu 4: ')
-add_bullet_p(doc, 'Thống kê số chuyến theo phân nhóm hành khách (Solo, Nhóm 2–4, Nhóm 5+, Khuyết) trên từng Biểu giá cước (Standard, JFK, Newark) và các khoảng cự ly di chuyển (<1 mile, 1–3 miles, 3–5 miles, 5–10 miles, >10 miles).', 'Yêu cầu 5: ')
-add_bullet_p(doc, 'Thiết kế Dashboard hiệu suất điều hành: Bảng xếp hạng Top N tuyến đường phổ biến nhất (cặp PULocationID ➔ DOLocationID) và tổng doanh thu tương ứng.', 'Yêu cầu 6: ')
+def build():
+    doc = Document(REF)
+    configure_styles(doc)
+    add_page_number_footer(doc)
+    normalize_cover_page(doc)
 
-add_heading2(doc, '2.2. Phân tích 5 Yêu cầu Nghiệp vụ Nâng cao (Advanced Requirements – 15%)')
-add_bullet_p(doc, 'So sánh Tỷ lệ Tip trung bình (% Tip = tip_amount / fare_amount * 100%) và Tốc độ di chuyển trung bình (Speed MPH) theo từng loại biểu cước. Bắt buộc: Tỷ lệ Tip chỉ tính trên cuốc trả thẻ tín dụng (Credit Card) vì cuốc tiền mặt không ghi nhận tip; Tốc độ chỉ tính trên cuốc có khoảng cách > 0, thời lượng > 0 và tốc độ <= 80 mph.', 'Yêu cầu Nâng cao 1: ')
-add_bullet_p(doc, 'Phân tích nguyên nhân gốc rễ (Root-Cause Analysis) biến động doanh thu giữa Tháng 5 và Tháng 6: Phân rã theo biến động sản lượng cuốc xe (Trip Delta), biến động cước bình quân mỗi chuyến (Average Fare Delta) và số ngày cuối tuần trong tháng.', 'Yêu cầu Nâng cao 2: ')
-add_bullet_p(doc, 'Phân tích yếu tố thúc đẩy doanh thu trên mỗi chuyến khi tổng số cuốc xe đi ngang: Phân tích đóng góp từ cự ly cuốc xe, thời gian kẹt xe đô thị, và đặc biệt là tác động của các khoản phụ phí ùn tắc mới (CBD Congestion Fee xuất hiện trong năm 2025).', 'Yêu cầu Nâng cao 3: ')
-add_bullet_p(doc, 'Phân tích tăng trưởng định kỳ MoM (Month-over-Month) và cùng kỳ YoY (Year-over-Year) cho cả 2 chỉ tiêu Sản lượng cuốc xe và Doanh thu thông qua các hàm Time Intelligence.', 'Yêu cầu Nâng cao 4: ')
-add_bullet_p(doc, 'Thiết kế bố cục trực quan hóa chuyên sâu: Bản đồ GIS thể hiện mật độ đón/trả khách theo 263 polygon vùng; Bảng ma trận doanh thu 5 Quận x 12 Tháng; Đồ thị xu hướng 24 giờ phân tách Ngày thường vs Cuối tuần.', 'Yêu cầu Nâng cao 5: ')
+    doc.add_page_break()
 
-# Ma trận tổng hợp yêu cầu
-headers_br = ['Mã YC', 'Tên Yêu cầu Nghiệp vụ', 'Fact Table', 'Dimensions Liên quan', 'Độ đo Cốt lõi (Measures)']
-rows_br = [
-    ['BR-01', 'Chuyến & Khách theo Ngày-Tháng-Năm', 'Fact_Taxi_Trip', 'Dim_Date', 'Trip_Count, Total_Passengers'],
-    ['BR-02', 'Doanh thu theo Vùng, Vendor, Thời gian', 'Fact_Taxi_Trip', 'Dim_Location, Dim_Vendor, Dim_Date, Dim_Time', 'Base_Fare, Total_Revenue, Net_Revenue'],
-    ['BR-03', 'Chuyến theo Hình thức Thanh toán & Vùng', 'Fact_Taxi_Trip', 'Dim_PaymentType, Dim_Location, Dim_Date', 'Trip_Count, Payment_Share%'],
-    ['BR-04', 'Lượt Đón/Trả theo Khung giờ', 'Fact_Taxi_Trip', 'Dim_Time, Dim_Date, Dim_Location', 'Pickup_Count, Dropoff_Count'],
-    ['BR-05', 'Nhóm khách theo Cước & Cự ly', 'Fact_Taxi_Trip', 'Dim_PassengerGroup, Dim_RateCode', 'Trip_Count, Avg_Trip_Distance'],
-    ['BR-06', 'Top N tuyến phổ biến & Doanh thu', 'Fact_Taxi_Trip', 'Dim_Location (Pickup & Dropoff)', 'Trip_Count, Route_Revenue, Route_Rank'],
-    ['AR-01', 'So sánh % Tip & Tốc độ theo Loại cước', 'Fact_Taxi_Trip', 'Dim_RateCode, Dim_PaymentType', 'Avg_Tip_Percentage, Avg_Speed_MPH'],
-    ['AR-02', 'Nguyên nhân biến động Doanh thu T5 vs T6', 'Fact_Taxi_Trip', 'Dim_Date, Dim_Location, Dim_Vendor', 'MoM_Revenue_Delta, Fare_Per_Mile'],
-    ['AR-03', 'Yếu tố thúc đẩy Doanh thu/Chuyến', 'Fact_Taxi_Trip', 'Dim_Date, Dim_RateCode, Surcharges', 'Avg_Fare_Per_Trip, CBD_Fee_Impact'],
-    ['AR-04', 'Tăng trưởng cùng kỳ MoM & YoY', 'Fact_Taxi_Trip', 'Dim_Date (Time Intelligence)', 'MoM_Trip_Growth%, YoY_Revenue_Growth%'],
-    ['AR-05', 'Bản đồ GIS, Ma trận Quận-Tháng, Giờ', 'Fact_Taxi_Trip', 'Dim_Location, Dim_Date, Dim_Time', 'Pickup_Density, Borough_Monthly_Rev']
-]
-create_styled_table(doc, headers_br, rows_br, [1.8, 4.5, 3.0, 4.0, 4.2], 'Bảng 1. Ma trận đối sánh Yêu cầu Nghiệp vụ với Mô hình Dữ liệu Đa chiều')
+    # ==========================================================================
+    # PHẦN ĐẦU BÀI NỘP: THÔNG TIN NHÓM, PHÂN CÔNG & ĐÁNH GIÁ (MỤC 4 ĐỀ BÀI)
+    # ==========================================================================
+    add_h(doc, "Thông tin Nhóm, Phân công Công việc và Đánh giá Hoàn thành", 1)
+    add_body(
+        doc,
+        "Thực hiện đúng quy định trình bày ở đầu bài nộp của đề cương CSC12107 (Assignment Code: 2026_DATH), "
+        "hai bảng dưới đây tổng hợp đầy đủ Mã nhóm (Nhóm 08), MSSV, Họ tên, phân công nhiệm vụ cụ thể và "
+        "đánh giá hiệu quả hoàn thành của từng thành viên cũng như toàn nhóm trong Giai đoạn 2."
+    )
+    add_table(
+        doc,
+        ["MSSV", "Họ và Tên", "Nhiệm vụ Phân công trong Giai đoạn 2", "Đóng góp", "Đánh giá"],
+        [
+            ["22127107", "Nguyễn Thế Hiển", "Phân tích 8 mục cơ bản và 5 mục nâng cao; thiết kế kiến trúc 4 tầng DuckDB + dbt + Mage.ai; đặc tả STTM Staging → DDS.", "25%", "Hoàn thành 100%, đúng tiến độ"],
+            ["23127182", "Nguyễn Trường Duy", "Thiết kế Star Schema DDS (Fact_Taxi_Trip và 7 Dimensions); chuyển đổi DDL sang DuckDB SQL; thiết kế 3 OLAP Cube và 5 phép toán OLAP.", "25%", "Hoàn thành 100%, đúng tiến độ"],
+            ["23127192", "Nguyễn Văn Hộp", "Thiết kế tầng Staging và etl.metadata (lset/cet); đặc tả STTM nguồn gốc → Staging; thiết kế luồng ETL Pipeline Mage.ai và tối ưu DuckDB.", "25%", "Hoàn thành 100%, đúng tiến độ"],
+            ["22127328", "Nguyễn Quốc Bảo", "Thiết kế khung kiểm thử toàn vẹn 10 khóa ngoại và đối soát (DuckDB SQL + dbt schema.yml); thiết kế wireframe 4 trang Power BI; chạy kiểm chứng và tổng hợp báo cáo.", "25%", "Hoàn thành 100%, đúng tiến độ"],
+            ["Cả nhóm", "Nhóm 08\n(4 thành viên)", "Họp rà soát chéo thiết kế theo 3 tài liệu Seminar, chạy kiểm chứng thực tế trên DuckDB 2.0.0 và thống nhất bản nộp cuối cùng.", "100%", "Đạt 100% mục tiêu Giai đoạn 2"],
+        ],
+        [2.1, 3.2, 6.2, 1.6, 2.8],
+        "Bảng 1. Phân công nhiệm vụ và đánh giá mức độ hoàn thành từng thành viên Nhóm 08",
+        font_size=11.0,
+        center_cols={0, 3},
+    )
+    add_table(
+        doc,
+        ["Tiêu chí Đánh giá Toàn nhóm", "Kết quả Tự đánh giá"],
+        [
+            ["Mức độ đáp ứng đề bài và Seminar", "Hoàn thành 100% các hạng mục Design Requirements (mô hình DDS, kiến trúc 3 tầng mở rộng OLAP, luồng ETL tự động, bộ kiểm thử, wireframe dashboard) và chuẩn hóa đồng bộ theo 3 tài liệu Seminar (DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI)."],
+            ["Chất lượng kỹ thuật và kiểm chứng", "Toàn bộ 14 kịch bản DDL, 3 OLAP Cube, 7 truy vấn cho 5 phép toán OLAP, 15 bài kiểm thử toàn vẹn (đủ 10 khóa ngoại) và 8 phép đối soát đã được chạy thực tế trên DuckDB 2.0.0 với dữ liệu thật 2024–2025 và đạt PASS 100% (chênh lệch = 0,0)."],
+            ["Phối hợp nhóm và tiến độ", "Các thành viên phối hợp nhịp nhàng, rà soát chéo kỹ lưỡng, quản lý mã nguồn tập trung qua Git/GitHub và hoàn thành đúng tiến độ."],
+        ],
+        [4.6, 11.3],
+        "Bảng 2. Đánh giá tổng thể hiệu quả làm việc của toàn Nhóm 08",
+        font_size=11.5,
+    )
 
-# ==============================================================================
-# CHƯƠNG 3
-# ==============================================================================
-add_heading1(doc, '3. Kiến trúc Hệ thống Kho Dữ liệu 3 Tầng (3-Tier Architecture)')
-add_body_p(doc, 'Hệ thống được thiết kế theo mô hình kiến trúc kho dữ liệu 3 tầng kinh điển, bảo đảm sự phân tách độc lập giữa lưu trữ thô, xử lý trung gian và phân tích nghiệp vụ:')
+    doc.add_page_break()
 
-add_heading2(doc, '3.1. Tầng 1: Nguồn Dữ liệu & Chuẩn bị (Data Sources Layer)')
-add_body_p(doc, 'Bao gồm 24 tệp Parquet chuẩn bị (`prepared`) chứa 89.888.448 cuốc xe, 24 tệp cách ly (`quarantine`) chứa 3.874 dòng vi phạm, tệp danh mục `taxi_zone_lookup_clean.csv` (265 dòng), tệp ánh xạ `code_mappings.csv` và bộ Shapefile 263 polygon hình học vùng taxi.')
+    # ==========================================================================
+    # MỤC LỤC, DANH MỤC BẢNG, DANH MỤC HÌNH
+    # ==========================================================================
+    base_normal = get_base_normal_style(doc)
+    p_toc_t = doc.add_paragraph(style=base_normal)
+    style_para(p_toc_t, before=0, after=8, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    r_tt = p_toc_t.add_run("MỤC LỤC")
+    set_run_font(r_tt, size=15, bold=True)
 
-add_heading2(doc, '3.2. Tầng 2: Tầng Trung gian Staging (Schema stg)')
-add_body_p(doc, 'Được tổ chức trong schema `stg` trên Microsoft SQL Server, làm vùng đệm tiếp nhận dữ liệu nạp hàng loạt (Bulk Insert) với tốc độ cao:')
-add_bullet_p(doc, 'Không áp đặt ràng buộc khóa chính/khóa ngoại để tối đa hóa tốc độ ghi dữ liệu lớn.', 'Thiết kế phi ràng buộc: ')
-add_bullet_p(doc, 'Lưu trữ đầy đủ 4 cột truy vết nguồn (source_file, source_row_number, source_file_year, source_file_month) kết hợp thời điểm nạp stg_loaded_at.', 'Bảo toàn Lineage: ')
-add_bullet_p(doc, 'Bảng stg.yellow_tripdata lưu các cuốc xe hợp lệ; bảng stg.quarantine_tripdata lưu các cuốc xe cách ly cùng lý do phục vụ kiểm toán; bảng stg.batch_run ghi lại lịch sử từng mẻ nạp ETL.', 'Cấu trúc bảng: ')
+    p_toc = doc.add_paragraph(style=base_normal)
+    style_para(p_toc, before=0, after=10, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.LEFT)
+    add_field(
+        p_toc,
+        'TOC \\o "1-3" \\h \\z \\u',
+        "(Mở trong Microsoft Word, chọn Yes khi được hỏi cập nhật trường hoặc nhấn Ctrl+A rồi F9 để cập nhật số trang tự động)",
+        size=12,
+    )
 
-add_heading2(doc, '3.3. Tầng 3: Tầng Kho Dữ liệu Đa chiều DDS (Schema dds)')
-add_body_p(doc, 'Được tổ chức trong schema `dds`, lưu trữ theo mô hình Star Schema chuẩn hóa với khóa thay thế tự tăng (Surrogate Key), liên kết khóa ngoại chặt chẽ và dòng mặc định Unknown (-1) cho tất cả các chiều phân tích. Bảng Fact được tối ưu hóa chỉ mục Columnstore phục vụ truy vấn OLAP và kết nối Power BI.')
+    p_lot_t = doc.add_paragraph(style=base_normal)
+    style_para(p_lot_t, before=12, after=6, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    r_lt = p_lot_t.add_run("DANH MỤC BẢNG")
+    set_run_font(r_lt, size=14, bold=True)
+    p_lot_slot = doc.add_paragraph(style=base_normal)
+    style_para(p_lot_slot, before=0, after=10, line_spacing=1.25, align=WD_ALIGN_PARAGRAPH.LEFT)
 
-# ==============================================================================
-# CHƯƠNG 4
-# ==============================================================================
-add_heading1(doc, '4. Thiết kế Chi tiết Mô hình Đa chiều DDS (Star Schema)')
+    p_lof_t = doc.add_paragraph(style=base_normal)
+    style_para(p_lof_t, before=10, after=6, line_spacing=1.2, align=WD_ALIGN_PARAGRAPH.CENTER)
+    r_lf = p_lof_t.add_run("DANH MỤC HÌNH")
+    set_run_font(r_lf, size=14, bold=True)
+    p_lof_slot = doc.add_paragraph(style=base_normal)
+    style_para(p_lof_slot, before=0, after=8, line_spacing=1.25, align=WD_ALIGN_PARAGRAPH.LEFT)
 
-add_heading2(doc, '4.1. Mức độ hạt (Grain) của Fact Table')
-add_body_p(doc, 'Mức độ hạt của bảng `dds.Fact_Taxi_Trip` được xác định ở mức chi tiết nhất: "Mỗi dòng trong bảng biểu diễn một chuyến xe Yellow Taxi đơn lẻ đã hoàn tất, được ghi nhận qua đồng hồ tính cước TPEP tại thành phố New York trong giai đoạn 2024–2025". Mức độ hạt này cho phép tổng hợp linh hoạt theo bất kỳ chiều không gian, thời gian và phân loại nào mà không làm mất thông tin chi tiết.')
+    doc.add_page_break()
 
-add_heading2(doc, '4.2. Bảng Fact Trung tâm: `dds.Fact_Taxi_Trip`')
-add_body_p(doc, 'Bảng Fact chứa khóa thay thế TripKey (BIGINT IDENTITY), 10 khóa ngoại liên kết tới 7 bảng Dimension, 12 độ đo tiền tệ và số lượng gốc, 3 độ đo phái sinh tính toán (duration_seconds, duration_minutes, speed_mph), cùng cờ nghiệp vụ is_valid_for_kpi và các trường truy vết nguồn gốc.')
+    # ==========================================================================
+    # TÓM TẮT
+    # ==========================================================================
+    add_h(doc, "Tóm tắt Giai đoạn 2", 1)
+    add_body(
+        doc,
+        "Tiếp nối kết quả Giai đoạn 1 khảo sát toàn bộ 89.892.322 bản ghi của 24 tệp Yellow Taxi Parquet (2024–2025), "
+        "265 vùng lookup và 263 polygon Shapefile, Giai đoạn 2 của Nhóm 08 hoàn thiện toàn diện bản thiết kế kỹ thuật "
+        "cho hệ thống Kho dữ liệu và Trí tuệ kinh doanh theo đúng kiến trúc chuẩn của 3 buổi Seminar thực hành "
+        "(DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI):"
+    )
+    add_bullet(doc, "Đặc tả trọn vẹn 8 mục Yêu cầu Cơ bản (80%) và 5 Yêu cầu Phân tích Nâng cao (15%), ánh xạ rõ Grain, KPI, phân cấp chiều và điều kiện lọc chất lượng dữ liệu.", "1. Phân tích yêu cầu nghiệp vụ: ")
+    add_bullet(doc, "Thiết kế 4 schema trên DuckDB (etl, stage, dds, olap), đọc trực tiếp 30 tệp nguồn gốc từ thư mục data/, quản lý watermark (etl.metadata: lset, cet) và cách ly 3.874 dòng vi phạm cứng.", "2. Kiến trúc tổng thể và tầng Staging: ")
+    add_bullet(doc, "Thiết kế Star Schema gồm 1 bảng Fact giao dịch (dds.Fact_Taxi_Trip với khóa chính xác định SHA-256 và 10 khóa ngoại NOT NULL) liên kết 7 Conformed Dimensions (sentinel Unknown = -1, Dim_Date kéo dài đến 31/01/2026).", "3. Mô hình đa chiều DDS: ")
+    add_bullet(doc, "Thiết kế 3 bảng OLAP Cube chuyên đề (ROLLUP, CUBE, GROUPING SETS) và 2 bảng tổng hợp tuyến/không gian, sẵn sàng thực thi đủ 5 phép toán OLAP (Roll-up, Drill-down, Slice, Dice, Pivot).", "4. Tầng OLAP Cube: ")
+    add_bullet(doc, "Thiết kế DAG tự động hóa trên Mage.ai + dbt (chống tràn RAM cho ~90 triệu dòng), khung kiểm thử 15 tiêu chí toàn vẹn cùng 8 tiêu chí đối soát (đã kiểm chứng PASS 100% trên DuckDB 2.0.0) và wireframe 4 trang Dashboard Power BI.", "5. ETL Pipeline, Kiểm thử và Dashboard: ")
 
-headers_fact = ['Tên cột trong Fact', 'Kiểu dữ liệu SQL', 'Vai trò / Khóa', 'Ý nghĩa & Quy tắc chuyển đổi']
-rows_fact = [
-    ['TripKey', 'BIGINT IDENTITY', 'Primary Key', 'Khóa thay thế duy nhất cho từng cuốc xe'],
-    ['PickupDateKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Date(DateKey) theo định dạng YYYYMMDD'],
-    ['DropoffDateKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Date(DateKey) theo định dạng YYYYMMDD'],
-    ['PickupTimeKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Time(TimeKey) theo định dạng HHMM'],
-    ['DropoffTimeKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Time(TimeKey) theo định dạng HHMM'],
-    ['PickupLocationKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Location(LocationKey) vùng đón khách'],
-    ['DropoffLocationKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Location(LocationKey) vùng trả khách'],
-    ['VendorKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_Vendor(VendorKey) nhà cung cấp TPEP'],
-    ['PaymentTypeKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_PaymentType(PaymentTypeKey) hình thức thanh toán'],
-    ['RateCodeKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_RateCode(RateCodeKey) biểu giá cước'],
-    ['PassengerGroupKey', 'INT', 'Foreign Key', 'Trỏ tới Dim_PassengerGroup(PassengerGroupKey) nhóm khách'],
-    ['passenger_count', 'TINYINT', 'Base Measure', 'Số hành khách ghi nhận (giữ NULL cho Flex Fare)'],
-    ['trip_distance_miles', 'DECIMAL(10,2)', 'Base Measure', 'Quãng đường cuốc xe (mile)'],
-    ['fare_amount_usd', 'DECIMAL(10,2)', 'Base Measure', 'Tiền cước đồng hồ (USD); giữ số âm để tính Net Revenue'],
-    ['tip_amount_usd', 'DECIMAL(10,2)', 'Base Measure', 'Tiền tip ghi nhận từ thẻ tín dụng (USD)'],
-    ['total_amount_usd', 'DECIMAL(10,2)', 'Base Measure', 'Tổng số tiền cuốc xe (USD)'],
-    ['duration_seconds', 'INT', 'Derived Measure', 'Thời lượng cuốc xe (giây) = DATEDIFF(second, pickup, dropoff)'],
-    ['duration_minutes', 'DECIMAL(10,2)', 'Derived Measure', 'Thời lượng cuốc xe (phút) = duration_seconds / 60.0'],
-    ['speed_mph', 'DECIMAL(10,2)', 'Derived Measure', 'Vận tốc trung bình (mph) = distance / (seconds / 3600.0)'],
-    ['is_valid_for_kpi', 'BIT', 'Business Flag', '1 nếu cuốc xe hợp lệ cho tính KPI; 0 nếu là cuốc âm hoặc 0 dặm'],
-    ['quality_flags', 'VARCHAR(500)', 'Audit Field', 'Danh sách cờ chất lượng từ bước chuẩn bị nguồn']
-]
-create_styled_table(doc, headers_fact, rows_fact, [4.0, 3.2, 3.0, 7.3], 'Bảng 2. Đặc tả cấu trúc Bảng Fact Trung tâm (dds.Fact_Taxi_Trip)')
+    # ==========================================================================
+    # CHƯƠNG 1: GIỚI THIỆU & PHƯƠNG PHÁP LUẬN
+    # ==========================================================================
+    add_h(doc, "1. Giới thiệu và Phương pháp luận Thiết kế", 1)
+    add_h(doc, "1.1. Mục tiêu và Phạm vi Giai đoạn 2", 2)
+    add_body(
+        doc,
+        "Giai đoạn 2 (chiếm 15% tổng điểm đồ án CSC12107) chuyển hóa các phát hiện chất lượng dữ liệu từ Giai đoạn 1 "
+        "thành đặc tả kiến trúc, mô hình đa chiều DDS, tầng OLAP Cube, luồng ETL tự động, khung kiểm thử và thiết kế "
+        "giao diện Dashboard. Phạm vi bao trùm 24 tháng dữ liệu năm 2024–2025: 89.892.322 bản ghi gốc được phân tách "
+        "thành 89.888.448 bản ghi hợp lệ nạp vào DDS (99,9957%) và 3.874 bản ghi cách ly tại Staging (0,0043%)."
+    )
+    add_h(doc, "1.2. Phương pháp luận Kimball và Lựa chọn Công nghệ theo Seminar", 2)
+    add_body(
+        doc,
+        "Nhóm áp dụng quy trình 4 bước của Ralph Kimball (Chọn quy trình nghiệp vụ → Xác định Grain → Xác định Dimensions → "
+        "Xác định Facts/Measures) kết hợp trực tiếp bộ công nghệ chuẩn của 3 buổi Seminar thực hành:"
+    )
+    add_bullet(doc, "Hệ quản trị CSDL phân tích nhúng lưu trữ dạng cột (In-process Columnar OLAP), đọc trực tiếp tệp Parquet, CSV và Shapefile (extension spatial), thực thi vector hóa (SIMD) và hỗ trợ tràn đĩa an toàn (SET memory_limit, SET temp_directory) mà không cần cài đặt máy chủ cơ sở dữ liệu nặng.", "DuckDB: ")
+    add_bullet(doc, "Khung chuyển đổi dữ liệu theo tư duy mô hình hóa phần mềm (SQL + Jinja), quản lý đồ thị phụ thuộc DAG, hỗ trợ chiến lược Table / Incremental (SCD Type 1) / Snapshot (SCD Type 2) và tự động hóa kiểm thử chất lượng dữ liệu (unique, not_null, accepted_values, relationships).", "dbt (dbt-core và dbt-duckdb): ")
+    add_bullet(doc, "Công cụ điều phối luồng dữ liệu dạng khối trực quan (Custom, Data Loader, dbt blocks, Data Exporter), hỗ trợ lập lịch CRON / Trigger và đóng gói Docker Compose đồng nhất cho toàn nhóm.", "Mage.ai: ")
+    add_bullet(doc, "Khối Data Exporter cuối pipeline chạy lệnh COPY (...) TO '.../*.parquet' (FORMAT PARQUET, COMPRESSION ZSTD) để Power BI Desktop nạp trực tiếp (Get Data → Parquet), tránh xung đột Single-Writer Lock của DuckDB.", "Export Parquet → Power BI: ")
 
-add_heading2(doc, '4.3. Thiết kế 7 Bảng Dimension Chuẩn hóa (Conformed Dimensions)')
-add_body_p(doc, 'Bảy bảng Dimension được thiết kế nhằm đáp ứng trọn vẹn các góc nhìn phân tích đa chiều:')
+    # ==========================================================================
+    # CHƯƠNG 2: PHÂN TÍCH YÊU CẦU NGHIỆP VỤ
+    # ==========================================================================
+    add_h(doc, "2. Phân tích Yêu cầu Nghiệp vụ và Định nghĩa KPI", 1)
+    add_h(doc, "2.1. Yêu cầu Cơ bản (Basic Requirements – 80%)", 2)
+    add_bullet(doc, "Thống kê số chuyến (Trip_Count) và tổng số hành khách ghi nhận (SUM(passenger_count) FILTER (WHERE passenger_count >= 0)) theo phân cấp Ngày → Tháng → Năm. Luôn hiển thị kèm tỷ lệ thiếu hành khách (15.703.126 dòng NULL gắn với payment_type = 0 – Flex Fare, không tự điền 1).", "BR-01 (Cơ bản 1): ")
+    add_bullet(doc, "Phân tích doanh thu theo Borough/Zone (Manhattan, Brooklyn, Queens, Bronx, Staten Island, kèm EWR/Unknown/N/A để đối soát) và 4 Vendor thực tế (1: CMT, 2: Curb Mobility/VTS, 6: Myle, 7: Helix) theo giờ, ngày, tháng, năm. Phân tách rõ Net Revenue (SUM(total_amount_usd), giữ số âm hoàn/hủy) và Gross Revenue (> 0).", "BR-02 (Cơ bản 2): ")
+    add_bullet(doc, "Thống kê số chuyến và tỷ trọng theo hình thức thanh toán (mã 0–6 theo chuẩn TLC 18/03/2025, giữ riêng mã 0 = Flex Fare) tại từng Borough/Zone theo tháng.", "BR-03 (Cơ bản 3): ")
+    add_bullet(doc, "Thống kê lượt đón (Pickup) và lượt trả (Dropoff) độc lập theo khung giờ (5 mức TimeOfDay), thứ trong tuần (DayOfWeekISO, Weekday/Weekend) và tháng trong năm.", "BR-04 (Cơ bản 4): ")
+    add_bullet(doc, "Thống kê số chuyến theo nhóm hành khách (Solo, 2–4, 5–6, 0 khách, Missing, Ngoài chuẩn) trên từng biểu giá cước (RateCode 1–6, 99) và 6 mức cự ly di chuyển (trip_distance_bucket).", "BR-05 (Cơ bản 5): ")
+    add_bullet(doc, "Xây dựng Dashboard hiệu suất theo Borough/Zone: Tổng doanh thu, sản lượng chuyến và bảng xếp hạng Top N tuyến đường có hướng phổ biến nhất (PickupZone → DropoffZone, dùng DENSE_RANK()).", "BR-06 (Cơ bản 6, 7, 8): ")
 
-# Bảng tổng hợp các Dimension
-headers_dims = ['Tên Bảng Dimension', 'Khóa Chính (PK)', 'Khóa Tự nhiên (NK)', 'Số lượng Bản ghi', 'Thuộc tính & Phân cấp Phân tích Cốt lõi']
-rows_dims = [
-    ['dds.Dim_Date', 'DateKey (INT)', 'FullDate (DATE)', '732 dòng', 'Year ➔ Quarter ➔ Month ➔ Date; IsWeekend, IsHoliday'],
-    ['dds.Dim_Time', 'TimeKey (INT)', 'TimeValue (TIME)', '1.441 dòng', 'Hour (0-23), Minute (0-59), TimeOfDay, IsRushHour'],
-    ['dds.Dim_Location', 'LocationKey (INT)', 'LocationID (INT)', '266 dòng', 'Borough ➔ Zone ➔ ServiceZone; HasPolygonGeometry (0/1)'],
-    ['dds.Dim_Vendor', 'VendorKey (INT)', 'VendorID (INT)', '5 dòng', 'CMT (1), Curb/VTS (2), Myle (6), Helix (7)'],
-    ['dds.Dim_PaymentType', 'PaymentTypeKey (INT)', 'PaymentTypeID (INT)', '8 dòng', 'Flex Fare (0), Credit card (1), Cash (2), Dispute (4),...'],
-    ['dds.Dim_RateCode', 'RateCodeKey (INT)', 'RateCodeID (INT)', '8 dòng', 'Standard (1), JFK Flat (2), Newark (3), Negotiated (5),...'],
-    ['dds.Dim_PassengerGroup', 'PassengerGroupKey (INT)', 'GroupCode (VARCHAR)', '7 dòng', 'Solo (1), Group 2-4, Group 5+, Zero, Missing (NULL)']
-]
-create_styled_table(doc, headers_dims, rows_dims, [3.8, 3.2, 3.2, 2.5, 4.8], 'Bảng 3. Tổng hợp 7 Bảng Dimension trong Mô hình Hình sao DDS')
+    add_h(doc, "2.2. Yêu cầu Phân tích Nâng cao (Advanced Requirements – 15%)", 2)
+    add_bullet(doc, "So sánh Tỷ lệ Tip trung bình (% Tip = 100 × tip/fare, bắt buộc lọc is_tip_eligible: chỉ thẻ tín dụng payment_type = 1, fare > 0, tip >= 0) và Tốc độ trung bình (mph, bắt buộc lọc is_speed_eligible: distance > 0, duration > 0, speed <= 80 mph) theo từng RateCode, hiển thị kèm số chuyến mẫu số.", "AR-01 (Nâng cao 1): ")
+    add_bullet(doc, "So sánh doanh thu Tháng 5 với Tháng 6 trong cùng năm và giải thích nguyên nhân gốc rễ bằng mô hình phân rã ΔR = Hiệu ứng sản lượng + Hiệu ứng giá/chuyến + Hiệu ứng tương tác, đối chiếu số ngày lịch (31 vs 30 ngày) và số ngày cuối tuần.", "AR-02 (Nâng cao 2): ")
+    add_bullet(doc, "Phân tích động lực tăng doanh thu/chuyến khi số chuyến ít đổi: phân rã bình quân từng thành phần tiền (fare, tip, tolls, extra, congestion_surcharge, airport_fee và đặc biệt là phí cbd_congestion_fee mới xuất hiện từ năm 2025).", "AR-03 (Nâng cao 3): ")
+    add_bullet(doc, "So sánh doanh thu và số chuyến cùng kỳ theo tháng liền trước (MoM) và năm trước (YoY); các kỳ ngoài phạm vi dữ liệu (tháng 01/2024 cho MoM, năm 2024 cho YoY) trả về NULL và hiển thị rõ \"Chưa có dữ liệu\".", "AR-04 (Nâng cao 4): ")
+    add_bullet(doc, "Trực quan hóa chuyên sâu: (5a) Bản đồ không gian GIS 263 polygon hiển thị khối lượng đón và trả (kèm thẻ riêng cho mã 264/265 thiếu polygon); (5b) Ma trận Doanh thu Borough × 12 Tháng và đồ thị xu hướng 24 giờ tách Ngày thường với Cuối tuần.", "AR-05 (Nâng cao 5a, 5b): ")
 
-add_heading2(doc, '4.4. Chính sách Xử lý Bản ghi Mặc định Unknown (-1)')
-add_body_p(doc, 'Để loại trừ hoàn toàn nguy cơ mất dòng dữ liệu khi thực hiện phép INNER JOIN trong SQL hoặc trong mô hình quan hệ của Power BI, toàn bộ 7 bảng Dimension đều được khởi tạo sẵn một bản ghi mặc định với khóa mang giá trị `-1` (Unknown / Missing / Unspecified). Trong quá trình nạp dữ liệu ETL từ Staging vào Fact, mọi giá trị khóa ngoại bị khuyết (NULL) hoặc không tìm thấy mã đối chiếu sẽ được tự động gán vào khóa `-1`.')
+    add_table(
+        doc,
+        ["Mã YC", "Nội dung Nghiệp vụ", "Bảng DDS / OLAP", "Chiều chính", "Độ đo Cốt lõi"],
+        [
+            ["BR-01", "Chuyến và Khách theo Ngày → Tháng → Năm", "Fact_Taxi_Trip\ncube_pickup_dropoff_time", "Dim_Date", "Trip_Count,\nTotal_Passengers,\nMissing_Rate"],
+            ["BR-02", "Doanh thu theo Vùng, Vendor, Thời gian", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_Location, Dim_Vendor,\nDim_Date, Dim_Time", "Total_Revenue,\nGross_Revenue,\nAvg_RPT"],
+            ["BR-03", "Chuyến theo Thanh toán, Vùng, Tháng", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_PaymentType,\nDim_Location, Dim_Date", "Trip_Count,\nPayment_Share%"],
+            ["BR-04", "Lượt Đón và Trả theo Khung giờ/Thứ/Tháng", "Fact_Taxi_Trip\ncube_pickup_dropoff_time", "Dim_Time, Dim_Date\n(Pickup và Dropoff)", "Pickup_Count,\nDropoff_Count"],
+            ["BR-05", "Nhóm khách theo Loại cước và Cự ly", "Fact_Taxi_Trip\ncube_passenger_rate", "Dim_PassengerGroup,\nDim_RateCode, Bucket", "Trip_Count,\nAvg_Trip_Distance"],
+            ["BR-06", "Hiệu suất Vùng, Top N tuyến, Tổng DT", "Fact_Taxi_Trip\nagg_routes_monthly", "Dim_Location (PU & DO),\nDim_Date", "Route_Trip_Count,\nDENSE_RANK,\nTotal_Revenue"],
+            ["AR-01", "% Tip và Tốc độ TB theo Loại cước", "Fact_Taxi_Trip\ncube_passenger_rate", "Dim_RateCode,\nDim_PaymentType", "Avg_Tip_Pct,\nAvg_Speed_MPH,\nEligible_Trips"],
+            ["AR-02", "So sánh và Giải thích Doanh thu T5 vs T6", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_Date, Dim_Location,\nDim_Vendor", "Delta_Rev,\nVolume_Effect,\nPrice_Effect"],
+            ["AR-03", "Động lực tăng Doanh thu/Chuyến", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_Date, Dim_RateCode,\nSurcharges", "Thành phần tiền/chuyến,\nCBD_Fee_Impact"],
+            ["AR-04", "So sánh cùng kỳ MoM và YoY", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_Date\n(Year → Month)", "MoM_Growth%,\nYoY_Growth%"],
+            ["AR-05", "Bản đồ GIS, Ma trận Quận×Tháng, 24 Giờ", "cube_trip_revenue\nagg_zone_spatial", "Dim_Location (GeoJSON),\nDim_Date, Dim_Time", "Pickup/Dropoff Density,\nHourly Trend"],
+        ],
+        [1.5, 3.8, 3.6, 3.6, 3.4],
+        "Bảng 3. Ma trận ánh xạ Yêu cầu Nghiệp vụ sang DDS, OLAP Cube và Độ đo",
+        font_size=10.5,
+        center_cols={0},
+    )
 
-add_heading2(doc, '4.5. Chiến lược Tối ưu hóa Chỉ mục (Indexing Strategy)')
-add_body_p(doc, 'Do bảng Fact quản lý xấp xỉ 90 triệu bản ghi, hệ thống thiết lập các chỉ mục Nonclustered bao phủ (Covering Indexes) trên các cặp khóa ngoại truy vấn thường xuyên nhất:')
-add_bullet_p(doc, 'IX_Fact_PickupDate_Location (PickupDateKey, PickupLocationKey INCLUDE fare, total, passengers, distance) phục vụ các Yêu cầu 1, 2, 6.', 'Chỉ mục Ngày & Vùng: ')
-add_bullet_p(doc, 'IX_Fact_PickupTime (PickupTimeKey INCLUDE PickupDateKey, total_amount) phục vụ phân tích theo khung giờ ở Yêu cầu 4.', 'Chỉ mục Thời gian: ')
-add_bullet_p(doc, 'IX_Fact_PaymentType và IX_Fact_RateCode phục vụ tính toán tỷ lệ tip thẻ và tốc độ trung bình theo loại cước ở Yêu cầu Nâng cao 1.', 'Chỉ mục Nghiệp vụ: ')
-add_bullet_p(doc, 'Hỗ trợ Nonclustered Columnstore Index (NCCI) trên toàn bộ các cột độ đo và khóa ngoại của Fact Table, mang lại tốc độ quét và tổng hợp dữ liệu phân tích nhanh hơn từ 10 đến 50 lần so với lưu trữ dòng truyền thống.', 'Chỉ mục Columnstore: ')
+    # ==========================================================================
+    # CHƯƠNG 3: KIẾN TRÚC TỔNG THỂ
+    # ==========================================================================
+    add_h(doc, "3. Kiến trúc Kho Dữ liệu 3 Tầng Mở rộng OLAP", 1)
+    add_body(
+        doc,
+        "Kiến trúc tổng thể gồm 4 tầng logic trong một tệp kho duy nhất (data/duckdb/warehouse.duckdb) kết hợp tầng "
+        "điều phối Mage.ai, tầng biến đổi dbt và cầu nối xuất Parquet sang Power BI Desktop. Hệ thống đọc trực tiếp "
+        "30 tệp nguồn gốc trong thư mục data/ mà không cần bước tiền xử lý thủ công bên ngoài."
+    )
+    add_figure(doc, "01_architecture_duckdb_dbt_mage.png", "Hình 1. Kiến trúc tổng thể Kho dữ liệu NYC Yellow Taxi (DuckDB + dbt + Mage.ai + OLAP + Power BI)", 15.5)
 
-# ==============================================================================
-# CHƯƠNG 5
-# ==============================================================================
-add_heading1(doc, '5. Đặc tả Ánh xạ Dữ liệu (STTM) và Quy tắc Làm sạch')
+    add_table(
+        doc,
+        ["Schema / Tầng", "Bảng / Thành phần chính", "Công cụ tạo và cập nhật", "Vai trò kỹ thuật"],
+        [
+            ["Tier 1:\nSource", "24 Parquet (89,89M dòng),\nCSV Lookup (265),\nShapefile (263)", "Tệp gốc cục bộ (data/),\nkiểm chứng SHA-256", "Nguồn dữ liệu bất biến (Immutable Raw Sources)."],
+            ["Control:\netl", "etl.metadata (lset, cet),\netl.batch_run", "Mage.ai Custom\nvà Data Loader", "Quản lý watermark nạp incremental và nhật ký kiểm toán từng tệp."],
+            ["Tier 2:\nstage", "stage.yellow_tripdata,\nstage.quarantine_tripdata,\nstage.taxi_zone_lookup,\nstage.taxi_zone_boundary", "Mage.ai + DuckDB SQL\n(read_parquet, ST_Read)", "Hợp nhất lệch schema 19/20 cột, tách 3.874 dòng cách ly cứng, chuyển GeoJSON EPSG:4326."],
+            ["Tier 3:\ndds", "dds.Fact_Taxi_Trip và\n7 Conformed Dimensions", "dbt-duckdb\n(table / incremental / snapshot)", "Mô hình Star Schema chuẩn Kimball, khóa SHA-256, 10 khóa ngoại NOT NULL."],
+            ["Tier 4:\nolap", "3 OLAP Cube chuyên đề và\n2 bảng tổng hợp tuyến/GIS", "dbt-duckdb\n(ROLLUP / CUBE / GROUPING SETS)", "Tổng hợp sẵn đa chiều, phục vụ 5 phép toán OLAP và truy vấn tốc độ cao."],
+            ["BI Export", "data/exports/parquet/*.parquet\n+ taxi_zones_wgs84.geojson", "Mage.ai Data Exporter\n(COPY TO PARQUET ZSTD)", "Cầu nối siêu nhẹ cho Power BI Desktop, tránh xung đột lock DuckDB."],
+        ],
+        [2.2, 4.7, 3.8, 5.2],
+        "Bảng 4. Phân tầng kiến trúc và trách nhiệm từng công cụ trong hệ thống",
+        font_size=11.0,
+    )
 
-add_heading2(doc, '5.1. Ánh xạ Nguồn sang Staging (Parquet ➔ Staging)')
-add_body_p(doc, 'Quy trình nạp từ 24 tệp Parquet vào bảng `stg.yellow_tripdata` tuân thủ nguyên tắc ánh xạ 1-1 về ngữ nghĩa, không can thiệp sửa đổi giá trị số liệu gốc. Đối với cột `cbd_congestion_fee` (chỉ xuất hiện từ năm 2025), tầng Staging gán giá trị NULL cho năm 2024 kèm cờ `source_has_cbd_congestion_fee_column = 0` để phân biệt rõ ràng giữa "thuộc tính không tồn tại" và "phí bằng 0".')
+    # ==========================================================================
+    # CHƯƠNG 4: THIẾT KẾ MÔ HÌNH ĐA CHIỀU DDS & OLAP CUBE
+    # ==========================================================================
+    add_h(doc, "4. Thiết kế Mô hình Đa chiều DDS (Star Schema) và Tầng OLAP Cube", 1)
+    add_h(doc, "4.1. Sơ đồ Hình sao (Star Schema) và Grain", 2)
+    add_body(
+        doc,
+        "Bảng sự kiện trung tâm dds.Fact_Taxi_Trip có mức độ hạt (Grain) là một cuốc xe Yellow Taxi hoàn tất sau khi "
+        "cách ly 3 quy tắc cứng và loại trùng hoàn toàn (89.888.448 dòng). Bảy bảng Dimension chuẩn hóa liên kết với Fact "
+        "qua 10 khóa ngoại NOT NULL, trong đó Dim_Date, Dim_Time và Dim_Location đóng vai trò Role-Playing (tách biệt "
+        "vai trò Đón khách và Trả khách)."
+    )
+    add_figure(doc, "02_dds_star_schema.png", "Hình 2. Sơ đồ mô hình hình sao Star Schema tầng DDS (DuckDB / dbt)", 15.5)
 
-add_heading2(doc, '5.2. Ánh xạ Staging sang DDS (Staging ➔ Fact & Dimensions)')
-add_body_p(doc, 'Quá trình chuyển đổi từ Staging sang Fact áp dụng các công thức tính toán và chuẩn hóa chính thức:')
-add_bullet_p(doc, 'DATEDIFF(SECOND, pickup_datetime, dropoff_datetime). Thời lượng phút = duration_seconds / 60.0.', 'Thời lượng chuyến xe: ')
-add_bullet_p(doc, 'CASE WHEN duration_seconds > 0 THEN trip_distance_miles / (duration_seconds / 3600.0) ELSE 0 END.', 'Vận tốc trung bình (Speed MPH): ')
-add_bullet_p(doc, 'CASE WHEN total_amount_usd > 0 AND trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80 THEN 1 ELSE 0 END. Cờ này phân định rõ các cuốc xe đủ chuẩn để đưa vào các phép tính KPI trung bình.', 'Cờ hợp lệ KPI (is_valid_for_kpi): ')
+    add_h(doc, "4.2. Đặc tả Bảng Fact Trung tâm và 7 Bảng Dimension", 2)
+    add_body(
+        doc,
+        "So với thiết kế truyền thống, thiết kế trên DuckDB giải quyết triệt để 3 rủi ro thực tế phát hiện ở Giai đoạn 1: "
+        "(1) Khóa chính TripKey dùng hàm băm SHA-256 xác định (bảo đảm idempotent khi nạp lại); "
+        "(2) Kiểu số dùng BIGINT và DOUBLE giúp không bao giờ tràn số (Arithmetic Overflow) khi gặp quãng đường ~398.608 mile "
+        "hoặc tốc độ ảo > 1 tỷ mph; "
+        "(3) Dim_Date sinh từ 2024-01-01 đến 2026-01-31 (763 dòng gồm Unknown -1) để các chuyến đón đêm 31/12/2025 trả khách "
+        "rạng sáng 01/01/2026 không bị rơi vào khóa Unknown."
+    )
+    add_table(
+        doc,
+        ["Bảng DDS", "Khóa Chính / Tự nhiên", "Số dòng", "Thuộc tính, Phân cấp và Chiến lược dbt"],
+        [
+            ["dds.Fact_Taxi_Trip", "PK: TripKey VARCHAR(64)\n10 FK INTEGER NOT NULL", "89.888.448", "12 Base Measures (BIGINT/DOUBLE), trip_distance_bucket, 3 Derived Measures, 4 cờ nghiệp vụ, Lineage. Sắp xếp theo (PickupDateKey, PickupLocationKey)."],
+            ["dds.Dim_Date", "PK: DateKey (YYYYMMDD, -1)\nAK: FullDate", "763", "2024-01-01 → 2026-01-31. Phân cấp: Year → Quarter → Month → FullDate; DayOfWeekISO, IsWeekend, IsHoliday (dbt table)."],
+            ["dds.Dim_Time", "PK: TimeKey (HHMM, -1)", "1.441", "1.440 phút (00:00–23:59) + Unknown. TimeOfDay (5 khung giờ) → Hour → Minute; IsRushHour (dbt table)."],
+            ["dds.Dim_Location", "PK: LocationKey (-1, 1..265)\nAK: LocationID", "266", "Borough → Zone; ServiceZone; HasPolygonGeometry (FALSE cho 264/265); GeometryGeoJSON EPSG:4326 (SCD1 / sẵn sàng SCD2 snapshot)."],
+            ["dds.Dim_Vendor", "PK: VendorKey (-1, 1..4)\nAK: VendorID (1, 2, 6, 7)", "5", "Chuẩn TLC 18/03/2025: CMT (1), Curb Mobility/VTS (2), Myle (6), Helix (7) (SCD1)."],
+            ["dds.Dim_PaymentType", "PK: PaymentTypeKey (-1, 1..7)\nAK: PaymentTypeID (0..6)", "8", "0: Flex Fare, 1: Credit card, 2: Cash, 3: No charge, 4: Dispute, 5: Unknown, 6: Voided; IsDigitalPayment (SCD1)."],
+            ["dds.Dim_RateCode", "PK: RateCodeKey (-1, 1..7)\nAK: RateCodeID (1..6, 99)", "8", "1: Standard, 2: JFK Flat, 3: Newark, 4: Nassau/Westchester, 5: Negotiated, 6: Group ride, 99: Null/Unknown; IsFlatRate (SCD1)."],
+            ["dds.Dim_PassengerGroup", "PK: PassengerGroupKey (-1..6)\nAK: GroupCode", "7", "solo (1), group_2_4 (2–4), group_5_plus (5–6), zero_or_unspecified (0), missing (NULL), out_of_range (<0 hoặc >6) (dbt table)."],
+        ],
+        [3.3, 3.8, 2.0, 6.8],
+        "Bảng 5. Tổng hợp cấu trúc 1 bảng Fact và 7 bảng Dimension trong schema dds",
+        font_size=10.8,
+        center_cols={2},
+    )
 
-add_heading2(doc, '5.3. Bộ lọc Nghiệp vụ Chuẩn cho từng Measure (KPI Filter Policy)')
-headers_flt = ['Measure Phân tích', 'Bảng Nguồn', 'Điều kiện Lọc Bắt buộc (Filter Rules)', 'Ý nghĩa Nghiệp vụ & Cảnh báo']
-rows_flt = [
-    ['Số chuyến đi (Trip Count)', 'Fact_Taxi_Trip', 'Không lọc (Đếm toàn bộ dòng Fact)', 'Phản ánh đúng 89,88 triệu cuốc xe phục vụ'],
-    ['Tổng số hành khách', 'Fact_Taxi_Trip', 'passenger_count IS NOT NULL', 'Loại bỏ cuốc Flex Fare thiếu thông tin khách'],
-    ['Doanh thu thuần (Base Fare)', 'Fact_Taxi_Trip', 'Không lọc (Net) hoặc fare > 0 (Gross)', 'Net Revenue phản ánh cả các khoản hoàn phí'],
-    ['Tỷ lệ Tip trung bình (% Tip)', 'Fact_Taxi_Trip', 'PaymentTypeKey = 2 (Thẻ) AND fare > 0', 'Bắt buộc: Tiền mặt không ghi nhận Tip đồng hồ'],
-    ['Vận tốc trung bình (Speed)', 'Fact_Taxi_Trip', 'distance > 0 AND duration > 0 AND speed <= 80', 'Bắt buộc: Tránh chia cho 0 và lọc lỗi GPS'],
-    ['Doanh thu TB / Chuyến', 'Fact_Taxi_Trip', 'is_valid_for_kpi = 1', 'Đảm bảo tính trên các cuốc phát sinh doanh thu thực']
-]
-create_styled_table(doc, headers_flt, rows_flt, [3.8, 3.0, 5.2, 5.5], 'Bảng 4. Ma trận Quy tắc Lọc Nghiệp vụ cho các Chỉ số Phân tích (KPIs)')
+    add_h(doc, "4.3. Thiết kế Tầng OLAP Cube và 5 Phép toán OLAP (Seminar Topic 3)", 2)
+    add_body(
+        doc,
+        "Theo hướng dẫn Seminar Topic 3 bản DuckDB, nhóm xây dựng schema olap bằng dbt SQL OLAP (ROLLUP, CUBE, "
+        "GROUPING SETS, GROUPING(), GROUPING_ID()). Để tránh bùng nổ tổ hợp trên gần 90 triệu dòng, hệ thống tách "
+        "thành 3 Cube chuyên đề cùng 2 bảng tổng hợp tuyến/không gian:"
+    )
+    add_table(
+        doc,
+        ["Bảng OLAP", "Toán tử GROUP BY (DuckDB)", "Phép toán OLAP và Yêu cầu phục vụ"],
+        [
+            ["olap.cube_trip_revenue", "ROLLUP(year, quarter, month),\nROLLUP(pickup_borough, pickup_zone),\nCUBE(vendor_abbr, payment_type_name)", "ROLL-UP (Tháng → Quý → Năm), SLICE (1 Quận), DICE (đa chiều), PIVOT (Borough × Tháng/Quý); phục vụ BR-02, BR-03, AR-02, AR-03, AR-04, AR-05b."],
+            ["olap.cube_pickup_dropoff_time", "event_role,\nROLLUP(year, quarter, month, full_date),\nGROUPING SETS((time_of_day, hour, is_weekend), ...)", "ROLL-UP / DRILL-DOWN (Năm ↔ Quý ↔ Tháng ↔ Ngày ↔ Giờ) cho cả Pickup và Dropoff; phục vụ BR-01, BR-04, AR-05b."],
+            ["olap.cube_passenger_rate", "ROLLUP(year, month),\nCUBE(passenger_group_name,\nrate_code_name, trip_distance_bucket)", "SLICE / DICE theo Nhóm khách × Loại cước × Cự ly; tính chính xác % Tip và Tốc độ từ tổng tử/mẫu số; phục vụ BR-05, AR-01."],
+            ["olap.agg_routes_monthly\nvà olap.agg_zone_spatial", "GROUP BY theo tuyến (PU → DO)\nvà theo LocationID × Tháng", "Xếp hạng Top N tuyến (DENSE_RANK) và mật độ Pickup/Dropoff cho bản đồ GIS 263 polygon; phục vụ BR-06, AR-05a."],
+        ],
+        [4.1, 5.7, 6.1],
+        "Bảng 6. Thiết kế các bảng OLAP Cube chuyên đề trong schema olap",
+        font_size=10.8,
+    )
+    add_body(
+        doc,
+        "Tệp olap/queries/01_olap_operations_demo.sql cài đặt đầy đủ 5 phép toán OLAP kinh điển trên DuckDB: "
+        "(1) ROLL-UP từ Tháng lên Quý và Năm; (2) DRILL-DOWN từ Tháng 05/2025 xuống từng Ngày; "
+        "(3) SLICE cố định Quận Manhattan; (4) DICE đồng thời 4 chiều (Năm 2025, Manhattan/Queens, CMT/Curb, Credit/Cash); "
+        "(5) PIVOT xoay trục Borough × Tháng/Quý bằng cả cú pháp PIVOT ... ON ... USING gốc của DuckDB lẫn CASE WHEN chuẩn SQL."
+    )
 
-# ==============================================================================
-# CHƯƠNG 6
-# ==============================================================================
-add_heading1(doc, '6. Thiết kế Khung Kiểm thử và Kế hoạch Giai đoạn 3')
+    # ==========================================================================
+    # CHƯƠNG 5: THIẾT KẾ LUỒNG ETL TỰ ĐỘNG, STTM & LÀM SẠCH DỮ LIỆU
+    # ==========================================================================
+    add_h(doc, "5. Thiết kế Luồng ETL Tự động, STTM và Quy tắc Làm sạch", 1)
+    add_h(doc, "5.1. Luồng Tự động hóa Pipeline trên Mage.ai và dbt", 2)
+    add_body(
+        doc,
+        "Pipeline ETL được điều phối theo đồ thị có hướng (DAG) gồm 8 bước trên Mage.ai (hỗ trợ cả môi trường .venv "
+        "Python 3.11 và Docker Compose). Điểm tối ưu sống còn cho dữ liệu 89,89 triệu dòng là khối Data Loader gọi "
+        "trực tiếp SQL của DuckDB (read_parquet(..., union_by_name=true)) với cấu hình SET memory_limit = '4GB' và "
+        "SET temp_directory = './tmp/duckdb_spill', tuyệt đối không đưa toàn bộ 90 triệu dòng vào Pandas DataFrame."
+    )
+    add_figure(doc, "03_etl_pipeline_dag.png", "Hình 3. Sơ đồ DAG tự động hóa ETL Pipeline trên Mage.ai + dbt + DuckDB", 15.5)
 
-add_heading2(doc, '6.1. Khung Kiểm thử Toàn vẹn Dữ liệu (Data Integrity Test Suite)')
-add_body_p(doc, 'Kịch bản kiểm thử `tests/data-quality/verify_dds_integrity.sql` thực thi 4 nhóm kiểm tra tự động trước khi bàn giao dữ liệu cho tầng phân tích:')
-add_bullet_p(doc, 'Kiểm tra TripKey là duy nhất tuyệt đối trên toàn bảng Fact.', '1. Khóa chính: ')
-add_bullet_p(doc, 'Thực hiện phép LEFT JOIN từ Fact tới cả 7 bảng Dimension; kiểm tra số lượng dòng mồ côi (Orphan Records) bằng đúng 0.', '2. Toàn vẹn tham chiếu: ')
-add_bullet_p(doc, 'Bảo đảm cả 7 bảng Dimension đều có bản ghi mặc định với Key = -1.', '3. Bản ghi mặc định: ')
-add_bullet_p(doc, 'Kiểm tra 100% các dòng có is_valid_for_kpi = 1 phải có doanh thu dương, khoảng cách dương, thời lượng dương và tốc độ không vượt quá 80 mph.', '4. Miền giá trị logic: ')
+    add_h(doc, "5.2. Quy tắc Cách ly 3 Lớp và Bộ lọc Nghiệp vụ KPI", 2)
+    add_body(
+        doc,
+        "Hệ thống áp dụng cơ chế phòng vệ chất lượng 3 lớp: (1) Cách ly vật lý 3.874 dòng vi phạm 3 quy tắc cứng "
+        "vào stage.quarantine_tripdata (pickup ngoài 2024–2025: 59 dòng; dropoff < pickup: 3.810 dòng; dòng dư trùng 100%: 5 dòng); "
+        "(2) Giữ nguyên số liệu tiền tệ/NULL gốc kèm cờ cảnh báo quality_flags và source_has_cbd_column trong Fact; "
+        "(3) Áp dụng bộ lọc cờ chuẩn hóa (is_tip_eligible, is_speed_eligible, is_valid_for_kpi) thống nhất từ DDS sang OLAP và DAX."
+    )
+    add_table(
+        doc,
+        ["Chỉ tiêu (KPI)", "Biểu thức chuẩn DuckDB / dbt / DAX", "Rủi ro được ngăn chặn"],
+        [
+            ["Số chuyến (Trip_Count)", "COUNT(*)", "Đếm đủ 89.888.448 chuyến hợp lệ, không mất dòng khi JOIN."],
+            ["Hành khách ghi nhận", "SUM(passenger_count)\nFILTER (WHERE passenger_count >= 0)", "Tránh tự điền 1 cho 15,7 triệu dòng Flex Fare bị NULL."],
+            ["Tổng doanh thu (Net)", "SUM(total_amount_usd)", "Khớp 100% đối soát Staging ↔ DDS (sai số <= 0,01 USD)."],
+            ["Tỷ lệ Tip TB (% Tip)", "AVG(100.0 * tip_amount / fare_amount)\nFILTER (WHERE is_tip_eligible)", "Bắt buộc lọc Credit Card (payment = 1); tránh tiền mặt kéo tụt % tip."],
+            ["Tốc độ TB (Avg Speed)", "AVG(speed_mph)\nFILTER (WHERE is_speed_eligible)", "Loại duration = 0, distance = 0 và lỗi nhảy GPS > 80 mph."],
+            ["Doanh thu TB chuyến hợp lệ", "AVG(total_amount_usd)\nFILTER (WHERE is_valid_for_kpi)", "Tính trên các cuốc phát sinh doanh thu và vận hành hợp lệ."],
+        ],
+        [3.8, 6.4, 5.7],
+        "Bảng 7. Ma trận quy tắc lọc nghiệp vụ chuẩn hóa cho các KPI cốt lõi",
+        font_size=11.0,
+    )
 
-add_heading2(doc, '6.2. Khung Đối soát Dữ liệu (Data Reconciliation Framework)')
-add_body_p(doc, 'Kịch bản đối soát `tests/reconciliation/reconcile_staging_to_dds.sql` kiểm chứng mức độ bảo toàn dữ liệu giữa Staging và DDS:')
-add_bullet_p(doc, 'Số dòng trong stg.yellow_tripdata phải bằng chính xác số dòng trong dds.Fact_Taxi_Trip (đạt 89.888.448 dòng, chênh lệch bằng 0).', 'Đối soát số dòng: ')
-add_bullet_p(doc, 'Tổng giá trị total_amount_usd giữa Staging và Fact có mức chênh lệch tối đa không vượt quá 0,01 USD (cho phép sai số làm tròn số thực).', 'Đối soát tổng tiền: ')
-add_bullet_p(doc, 'Kiểm tra khớp nối tổng tiền đối với từng khoản thành phần: fare_amount, tip_amount, tolls_amount, surcharges.', 'Đối soát thành phần: ')
+    # ==========================================================================
+    # CHƯƠNG 6: THIẾT KẾ KHUNG KIỂM THỬ & KẾT QUẢ KIỂM CHỨNG THỰC TẾ
+    # ==========================================================================
+    add_h(doc, "6. Thiết kế Khung Kiểm thử và Kết quả Kiểm chứng trên DuckDB", 1)
+    add_body(
+        doc,
+        "Khung kiểm thử được tổ chức thành 3 lớp tự động hóa (làm cổng chặn Fail-Fast ở Bước 6 của Pipeline trước khi "
+        "tạo OLAP Cube và xuất Parquet sang Power BI):"
+    )
+    add_bullet(doc, "Khai báo trong tests/data-quality/dbt_schema_tests_spec.yml gồm unique, not_null, accepted_values và relationships trên toàn bộ 7 bảng Dimension, 10 khóa ngoại của Fact_Taxi_Trip và các bảng OLAP Cube.", "1. dbt Schema Tests (.yml): ")
+    add_bullet(doc, "Tệp tests/data-quality/verify_dds_integrity.sql kiểm tra 15 tiêu chí: tính duy nhất và NOT NULL của TripKey (T01), không có dòng mồ côi trên ĐẦY ĐỦ 10 khóa ngoại gồm cả PickupTimeKey và DropoffTimeKey (T02.1–T02.10), đủ 7 dòng sentinel Unknown -1 (T03) và logic 3 cờ KPI (T04.1–T04.3).", "2. Kiểm thử Toàn vẹn (15 Checks): ")
+    add_bullet(doc, "Tệp tests/reconciliation/reconcile_staging_to_dds.sql dùng các CTE tổng hợp độc lập đối soát 8 chỉ tiêu (R01–R08): số dòng và 5 khoản tiền (total_amount, fare, tip, tolls, cbd_congestion_fee) giữa Stage ↔ DDS Fact, cùng số dòng và tổng tiền giữa DDS Fact ↔ OLAP Cube Grand Total (ngưỡng sai số <= 0,01 USD).", "3. Đối soát 3 Tầng (8 Checks): ")
 
-add_heading2(doc, '6.3. Kế hoạch Triển khai Giai đoạn 3 (Phase 3 Roadmap)')
-add_body_p(doc, 'Khi bước sang Giai đoạn 3 (Triển khai Toàn diện Dự án BI), nhóm sẽ thực hiện các hạng mục công việc tiếp nối dựa trên bản thiết kế của Giai đoạn 2:')
-add_bullet_p(doc, 'Sử dụng Mage AI (hoặc SSIS/Python Pipeline) để tự động hóa luồng đọc Parquet ➔ nạp Staging ➔ thực thi chuyển đổi nạp vào DDS có quản lý lỗi.', '1. Hiện thực hóa ETL Pipeline: ')
-add_bullet_p(doc, 'Xây dựng Data Model trên Power BI Desktop kết nối trực tiếp vào schema dds trong SQL Server.', '2. Mô hình hóa ngữ nghĩa (Semantic Model): ')
-add_bullet_p(doc, 'Viết các Measures DAX chuẩn hóa cho 11 bài toán nghiệp vụ, đặc biệt là các hàm Time Intelligence (SAMEPERIODLASTYEAR, DATEADD) phục vụ phân tích MoM/YoY.', '3. Xây dựng DAX Measures: ')
-add_bullet_p(doc, 'Thiết kế Dashboard tương tác gồm trang Tổng quan Hiệu suất, Bản đồ GIS không gian 263 polygon, Ma trận Doanh thu Quận-Tháng và Báo cáo Phân tích Chuyên sâu.', '4. Thiết kế Giao diện Báo cáo: ')
+    add_body(
+        doc,
+        "Nhóm đã viết và chạy thực tế kịch bản tests/data-quality/verify_phase2_duckdb.py trên DuckDB 2.0.0 với dữ liệu "
+        "thật trích từ 2024-01.parquet (19 cột), 2025-05.parquet (20 cột), 2025-12.parquet và 265 vùng trong taxi+_zone_lookup.csv "
+        "(60.000 dòng mẫu kết hợp). Kết quả: 7/7 bảng Dimension đúng số dòng thiết kế, 5/5 bảng tầng olap dựng thành công, "
+        "7/7 truy vấn 5 phép toán OLAP chạy sạch, 15/15 bài test toàn vẹn PASS (0 vi phạm) và 8/8 đối soát PASS (abs_delta = 0,0).",
+        bold_prefix="Kết quả chạy kiểm chứng thực tế Giai đoạn 2: ",
+    )
 
-# ==============================================================================
-# KẾT LUẬN & TÀI LIỆU THAM KHẢO
-# ==============================================================================
-add_heading1(doc, 'Kết luận')
-add_body_p(doc, 'Báo cáo Giai đoạn 2 đã hoàn thành trọn vẹn và xuất sắc nhiệm vụ phân tích yêu cầu nghiệp vụ và thiết kế mô hình dữ liệu đa chiều (DDS) cho dự án NYC Yellow Taxi 2024–2025. Mô hình Star Schema được thiết kế chuẩn mực theo phương pháp luận Kimball, kết hợp cùng kiến trúc kho dữ liệu 3 tầng chặt chẽ, bảo đảm tính toàn vẹn tham chiếu, khả năng truy vết nguồn gốc 100% và hiệu năng truy vấn tối ưu trên tập dữ liệu xấp xỉ 90 triệu dòng.')
-add_body_p(doc, 'Toàn bộ các tài liệu đặc tả (Business Requirements, 3-Tier Architecture, DDS Design, STTM, Cleansing Rules) và các script SQL DDL, kịch bản kiểm thử đã được lưu trữ có cấu trúc trong kho mã nguồn dự án, tạo tiền đề vững chắc cho việc triển khai thành công Giai đoạn 3.')
+    # ==========================================================================
+    # CHƯƠNG 7: THIẾT KẾ GIAO DIỆN DASHBOARD POWER BI
+    # ==========================================================================
+    add_h(doc, "7. Thiết kế Giao diện Dashboard Power BI (Wireframe)", 1)
+    add_body(
+        doc,
+        "Giao diện báo cáo trên Power BI Desktop được thiết kế gồm 4 trang tương tác, kết nối trực tiếp vào bộ tệp "
+        ".parquet nén ZSTD trong data/exports/parquet/ cùng tệp hình học taxi_zones_wgs84.geojson (263 polygon chuẩn EPSG:4326). "
+        "Mọi trang đều đồng bộ thanh Global Slicers (Năm, Tháng, Borough, Vendor, Payment) và hiển thị minh bạch tỷ lệ "
+        "thiếu hành khách cũng như thẻ riêng cho 2 mã vùng thiếu hình học (264 và 265)."
+    )
+    add_figure(doc, "04_dashboard_wireframe.png", "Hình 4. Thiết kế Wireframe 4 trang Dashboard Power BI cho NYC Yellow Taxi 2024–2025", 15.5)
 
-add_heading1(doc, 'Tài liệu Tham khảo')
-add_body_p(doc, '[1] Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. CSC12107 Practical Project, Assignment Code 2026_DATH, Đề tài Hệ thống Thông tin phục vụ Trí tuệ Kinh doanh.')
-add_body_p(doc, '[2] Ralph Kimball, Margy Ross. The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling, 3rd Edition, Wiley, 2013.')
-add_body_p(doc, '[3] NYC Taxi and Limousine Commission (TLC). TLC Trip Record Data & Data Dictionary, công bố chính thức ngày 18/03/2025. https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page')
-add_body_p(doc, '[4] Nhóm 08. Báo cáo Giai đoạn 1: Mô tả nguồn dữ liệu và Khảo sát chất lượng dữ liệu NYC Yellow Taxi 2024–2025, tháng 11/2026.')
+    # ==========================================================================
+    # KẾT LUẬN & TÀI LIỆU THAM KHẢO
+    # ==========================================================================
+    add_h(doc, "Kết luận và Kế hoạch Giai đoạn 3", 1)
+    add_body(
+        doc,
+        "Giai đoạn 2 của Nhóm 08 đã hoàn thành đầy đủ và đồng bộ từ phân tích yêu cầu nghiệp vụ, kiến trúc kho dữ liệu "
+        "4 tầng (etl, stage, dds, olap), mô hình hình sao Star Schema, thiết kế 3 OLAP Cube, luồng tự động hóa ETL "
+        "Mage.ai + dbt, khung kiểm thử tự động đến wireframe 4 trang Power BI. Toàn bộ mã nguồn SQL DDL, OLAP Cube "
+        "và bộ kiểm thử đã được xác minh chạy thành công 100% trên DuckDB 2.0.0."
+    )
+    add_body(
+        doc,
+        "Trong Giai đoạn 3, nhóm sẽ kích hoạt trực tiếp pipeline Mage.ai và dự án dbt-duckdb từ bản thiết kế này để nạp "
+        "toàn bộ 89.892.322 bản ghi 2024–2025, chạy kiểm chứng toàn tập, xuất bộ tệp Parquet/GeoJSON và hoàn thiện "
+        "Dashboard tương tác cùng báo cáo phân tích chuyên sâu trên Power BI Desktop."
+    )
 
-# ==============================================================================
-# PHỤ LỤC A & B
-# ==============================================================================
-add_heading1(doc, 'Phụ lục A: Danh mục Kịch bản SQL và Tài liệu Kỹ thuật')
-headers_app_a = ['Đường dẫn tệp trong Kho mã nguồn', 'Loại tệp', 'Mô tả Chức năng Kỹ thuật']
-rows_app_a = [
-    ['docs/design/BUSINESS_REQUIREMENTS.md', 'Markdown', 'Đặc tả chi tiết 11 yêu cầu phân tích kinh doanh'],
-    ['docs/architecture/THREE_TIER_ARCHITECTURE.md', 'Markdown', 'Đặc tả kiến trúc 3 tầng: Source -> Staging -> DDS'],
-    ['docs/design/DDS_STAR_SCHEMA_DESIGN.md', 'Markdown', 'Đặc tả thiết kế chi tiết Fact và 7 Dimension'],
-    ['docs/diagrams/star_schema.md', 'Mermaid ERD', 'Sơ đồ hình sao Star Schema biểu diễn quan hệ thực thể'],
-    ['docs/diagrams/three_tier_architecture.md', 'Mermaid Flow', 'Sơ đồ luồng dữ liệu kiến trúc 3 tầng'],
-    ['sql/database/01_create_database.sql', 'SQL DDL', 'Khởi tạo Database NYC_Taxi_DW và 2 schema stg, dds'],
-    ['sql/staging/01_stg_yellow_tripdata.sql', 'SQL DDL', 'Tạo bảng Staging cuốc xe prepared (89,88 triệu dòng)'],
-    ['sql/staging/02_stg_quarantine_tripdata.sql', 'SQL DDL', 'Tạo bảng Staging cuốc xe cách ly (3.874 dòng)'],
-    ['sql/staging/03_stg_taxi_zone_lookup.sql', 'SQL DDL', 'Tạo bảng Staging danh mục 265 vùng taxi'],
-    ['sql/staging/04_stg_batch_run.sql', 'SQL DDL', 'Tạo bảng quản lý tiến trình và audit log các mẻ nạp ETL'],
-    ['sql/dds/dimensions/01_dim_date.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_Date và sinh tự động 731 ngày 2024-2025'],
-    ['sql/dds/dimensions/02_dim_time.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_Time và sinh 1.440 phút trong ngày'],
-    ['sql/dds/dimensions/03_dim_location.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_Location nạp 265 vùng taxi NYC'],
-    ['sql/dds/dimensions/04_dim_vendor.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_Vendor nạp 4 đối tác CMT, Curb/VTS, Myle, Helix'],
-    ['sql/dds/dimensions/05_dim_payment_type.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_PaymentType nạp 7 hình thức thanh toán'],
-    ['sql/dds/dimensions/06_dim_rate_code.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_RateCode nạp các biểu cước TLC'],
-    ['sql/dds/dimensions/07_dim_passenger_group.sql', 'SQL DDL & Seed', 'Tạo bảng Dim_PassengerGroup phân nhóm số lượng khách'],
-    ['sql/dds/facts/01_fact_taxi_trip.sql', 'SQL DDL', 'Tạo bảng Fact Fact_Taxi_Trip và 10 ràng buộc khóa ngoại'],
-    ['sql/indexes/01_create_indexes.sql', 'SQL Index', 'Khởi tạo chỉ mục Nonclustered và Columnstore trên Fact'],
-    ['metadata/source-to-target/STTM_PARQUET_TO_STAGING.md', 'STTM Spec', 'Quy tắc ánh xạ tệp Parquet vào tầng Staging'],
-    ['metadata/source-to-target/STTM_STAGING_TO_DDS.md', 'STTM Spec', 'Quy tắc ánh xạ và công thức chuyển đổi sang DDS'],
-    ['metadata/data-quality/DATA_CLEANSING_RULES_PHASE2.md', 'Quality Spec', 'Bộ quy tắc làm sạch dữ liệu và bộ lọc KPI'],
-    ['tests/data-quality/verify_dds_integrity.sql', 'SQL Test Suite', 'Kịch bản kiểm thử toàn vẹn tham chiếu 10 khóa ngoại'],
-    ['tests/reconciliation/reconcile_staging_to_dds.sql', 'SQL Reconcile', 'Kịch bản đối soát số dòng và tổng tiền Staging vs DDS']
-]
-create_styled_table(doc, headers_app_a, rows_app_a, [6.5, 3.2, 7.8], 'Bảng 5. Danh mục Sản phẩm Kỹ thuật Giai đoạn 2 đã Hiện thực hóa')
+    add_h(doc, "Tài liệu Tham khảo", 1)
+    add_body(doc, "[1] Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM. Đề cương Đồ án Thực hành CSC12107 – Information Systems for Business Intelligence (2026_DATH).")
+    add_body(doc, "[2] Tài liệu Seminar Thực hành môn BI: Topic 1 (Hướng dẫn cài đặt DuckDB, dbt, Mage.ai và đổ cơ bản), Topic 2 (ETL Source → Stage → DDS), Topic 3 (Tạo OLAP Cube trên DuckDB và khai thác Power BI).")
+    add_body(doc, "[3] Ralph Kimball, Margy Ross. The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling, 3rd Edition, Wiley, 2013.")
+    add_body(doc, "[4] NYC Taxi and Limousine Commission (TLC). Yellow Taxi Trip Records Data Dictionary (18/03/2025). https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page")
+    add_body(doc, "[5] Nhóm 08. Báo cáo Giai đoạn 1: Mô tả nguồn dữ liệu và Khảo sát chất lượng dữ liệu NYC Yellow Taxi 2024–2025, tháng 11/2026.")
 
-add_heading1(doc, 'Phụ lục B: Phân công Công việc và Đánh giá Thành viên')
-add_body_p(doc, 'Bảng phân công trách nhiệm và tự đánh giá mức độ hoàn thành nhiệm vụ của các thành viên trong Nhóm 08 trong Giai đoạn 2:')
+    # ==========================================================================
+    # PHỤ LỤC: DANH MỤC SẢN PHẨM KỸ THUẬT GIAI ĐOẠN 2
+    # ==========================================================================
+    add_h(doc, "Phụ lục: Danh mục Sản phẩm Kỹ thuật Giai đoạn 2 trong Repository", 1)
+    add_table(
+        doc,
+        ["Đường dẫn tệp trong Repository", "Loại tệp", "Mô tả Chức năng Kỹ thuật"],
+        [
+            ["docs/architecture/THREE_TIER_ARCHITECTURE.md", "Đặc tả Kiến trúc", "Kiến trúc DuckDB + dbt + Mage.ai + OLAP + Export Parquet."],
+            ["docs/design/BUSINESS_REQUIREMENTS.md", "Đặc tả Nghiệp vụ", "Phân tích 8 mục cơ bản và 5 mục nâng cao, KPI và ma trận ánh xạ."],
+            ["docs/design/DDS_STAR_SCHEMA_DESIGN.md", "Đặc tả DDS & OLAP", "Chi tiết Fact_Taxi_Trip, 7 Dimensions và 3 OLAP Cube."],
+            ["docs/design/ETL_WORKFLOW_DESIGN.md", "Thiết kế ETL", "Luồng DAG 8 bước Mage.ai + dbt, chống OOM và lịch CRON."],
+            ["dashboards/design/DASHBOARD_UI_DESIGN.md", "Thiết kế UI BI", "Wireframe chi tiết 4 trang Power BI và kết nối Parquet/GeoJSON."],
+            ["docs/diagrams/three_tier_architecture.md\ndocs/diagrams/star_schema.md\ndocs/diagrams/etl_pipeline_dag.md", "Mermaid Source", "Mã nguồn sơ đồ kiến trúc, Star Schema và ETL Pipeline DAG."],
+            ["metadata/data-quality/DATA_CLEANSING_RULES_PHASE2.md", "Quality Rules", "Phân cấp làm sạch 3 lớp và ma trận lọc KPI chuẩn."],
+            ["metadata/source-to-target/STTM_PARQUET_TO_STAGING.md", "STTM Spec", "Ánh xạ trực tiếp 30 tệp nguồn gốc data/ → DuckDB stage.*."],
+            ["metadata/source-to-target/STTM_STAGING_TO_DDS.md", "STTM & dbt Spec", "Công thức DuckDB SQL và mẫu model dbt cho Fact_Taxi_Trip."],
+            ["sql/database/01_create_database.sql", "DuckDB DDL", "Cấu hình memory_limit/temp_directory, 4 schema và etl.metadata."],
+            ["sql/staging/01..04_stg_*.sql", "DuckDB DDL", "Bảng stage.yellow_tripdata, quarantine, zone_lookup/boundary, etl.batch_run."],
+            ["sql/dds/dimensions/01..07_dim_*.sql", "DuckDB DDL & Seed", "Tạo và nạp 7 Dimensions (Dim_Date tới 2026-01-31, đủ sentinel -1)."],
+            ["sql/dds/facts/01_fact_taxi_trip.sql\nsql/indexes/01_create_indexes.sql", "DuckDB DDL", "Fact_Taxi_Trip (SHA-256 PK, 10 FK, DOUBLE/BIGINT) và chiến lược ART/Zone Map."],
+            ["olap/models/01_olap_cubes.sql\nolap/queries/01_olap_operations_demo.sql", "DuckDB OLAP", "3 bảng OLAP Cube + 2 bảng Agg và 7 truy vấn cho 5 phép toán OLAP."],
+            ["tests/data-quality/verify_dds_integrity.sql\ntests/data-quality/dbt_schema_tests_spec.yml\ntests/data-quality/verify_phase2_duckdb.py", "Test Suite", "15 kiểm tra toàn vẹn (10 FK), dbt schema.yml và script kiểm chứng tự động."],
+            ["tests/reconciliation/reconcile_staging_to_dds.sql", "Reconciliation", "8 kiểm tra đối soát Stage ↔ DDS Fact ↔ OLAP Cube (<= 0,01 USD)."],
+        ],
+        [6.3, 2.8, 6.8],
+        "Bảng 8. Danh mục đầy đủ tài liệu, mã nguồn DuckDB SQL, OLAP và kiểm thử Giai đoạn 2",
+        font_size=10.5,
+    )
 
-headers_app_b = ['MSSV', 'Họ và Tên', 'Nhiệm vụ Phân công trong Giai đoạn 2', 'Đóng góp (%)', 'Đánh giá']
-rows_app_b = [
-    ['22127107', 'Nguyễn Thế Hiển', 'Phân tích 11 yêu cầu nghiệp vụ, thiết kế kiến trúc 3 tầng, đặc tả STTM Staging sang DDS.', '25%', 'Hoàn thành xuất sắc'],
-    ['23127182', 'Nguyễn Trường Duy', 'Thiết kế mô hình Star Schema, xây dựng DDL bảng Fact và các Dimension trong DDS.', '25%', 'Hoàn thành xuất sắc'],
-    ['23127192', 'Nguyễn Văn Hộp', 'Thiết kế DDL tầng Staging, đặc tả STTM Parquet sang Staging, thiết lập chiến lược chỉ mục.', '25%', 'Hoàn thành xuất sắc'],
-    ['23127328', 'Nguyễn Quốc Bảo', 'Thiết kế kịch bản kiểm thử toàn vẹn dữ liệu, đối soát doanh thu và tổng hợp báo cáo.', '25%', 'Hoàn thành xuất sắc']
-]
-create_styled_table(doc, headers_app_b, rows_app_b, [2.5, 4.0, 6.5, 2.2, 3.2], 'Bảng 6. Bảng Phân công và Đánh giá Mức độ Đóng góp của Thành viên')
+    # Populate Danh mục Bảng & Danh mục Hình dynamically (black Times New Roman)
+    for idx, cap in enumerate(TABLE_CAPTIONS):
+        r = p_lot_slot.add_run(cap + ("\n" if idx < len(TABLE_CAPTIONS) - 1 else ""))
+        set_run_font(r, size=12, bold=False, italic=False)
+    for idx, cap in enumerate(FIGURE_CAPTIONS):
+        r = p_lof_slot.add_run(cap + ("\n" if idx < len(FIGURE_CAPTIONS) - 1 else ""))
+        set_run_font(r, size=12, bold=False, italic=False)
 
-headers_group = ['Nội dung Đánh giá Toàn nhóm', 'Kết quả Thực hiện']
-rows_group = [
-    ['Kết quả thực hiện mục tiêu', 'Hoàn thành 100% các mục tiêu thiết kế kiến trúc, mô hình Star Schema, script SQL và kiểm thử.'],
-    ['Phối hợp và tiến độ', 'Các thành viên phối hợp chặt chẽ, hoàn thành đúng hạn các mốc commit trên Git.'],
-    ['Độ hoàn thiện kỹ thuật', 'Toàn bộ script SQL được viết chuẩn T-SQL, có cơ chế xử lý lỗi Unknown (-1) và đối soát sai số <= 0.01 USD.']
-]
-create_styled_table(doc, headers_group, rows_group, [5.0, 12.5], 'Bảng 7. Đánh giá Chung về Hiệu quả Hoạt động của Nhóm 08')
+    doc.save(TARGET)
+    print(f"Successfully generated clean black-on-white Phase 2 report: {TARGET}")
+    print(f"Tables: {len(TABLE_CAPTIONS)}, Figures: {len(FIGURE_CAPTIONS)}")
 
-# Save document
-doc.save(TARGET)
-print(f'Successfully generated Phase 2 report at: {TARGET}')
+
+if __name__ == "__main__":
+    build()

@@ -1,87 +1,90 @@
 -- ==============================================================================
--- Script: reconcile_staging_to_dds.sql
--- Mô tả: Kịch bản đối soát dữ liệu (Data Reconciliation Script) giữa tầng Staging
---        (stg.yellow_tripdata) và tầng kho dữ liệu DDS (dds.Fact_Taxi_Trip).
--- Mục tiêu: Đảm bảo không thất thoát dòng và bảo toàn 100% doanh thu (sai số <= 0.01 USD).
--- Thư mục: tests/reconciliation/
+-- Script: reconcile_staging_to_dds.sql (DuckDB)
+-- Mô tả: Đối soát toàn diện giữa 3 tầng:
+--        • stage.yellow_tripdata  <->  dds.Fact_Taxi_Trip  (Số dòng & 5 khoản tiền)
+--        • dds.Fact_Taxi_Trip     <->  olap.cube_trip_revenue (Grand Total)
+--        Đã sửa triệt để lỗi CROSS JOIN + SUM bằng các CTE tổng hợp độc lập.
+--        Ngưỡng sai số tiền tệ cho phép: <= 0.01 USD (sai số số thực IEEE-754).
 -- ==============================================================================
 
-USE NYC_Taxi_DW;
-GO
+WITH stg AS (
+    SELECT
+        COUNT(*)                           AS row_count,
+        COALESCE(SUM(total_amount_usd), 0) AS total_amount_sum,
+        COALESCE(SUM(fare_amount_usd), 0)  AS fare_amount_sum,
+        COALESCE(SUM(tip_amount_usd), 0)   AS tip_amount_sum,
+        COALESCE(SUM(tolls_amount_usd), 0) AS tolls_amount_sum,
+        COALESCE(SUM(cbd_congestion_fee_usd), 0) AS cbd_fee_sum
+    FROM stage.yellow_tripdata
+),
+dds_fact AS (
+    SELECT
+        COUNT(*)                           AS row_count,
+        COALESCE(SUM(total_amount_usd), 0) AS total_amount_sum,
+        COALESCE(SUM(fare_amount_usd), 0)  AS fare_amount_sum,
+        COALESCE(SUM(tip_amount_usd), 0)   AS tip_amount_sum,
+        COALESCE(SUM(tolls_amount_usd), 0) AS tolls_amount_sum,
+        COALESCE(SUM(cbd_congestion_fee_usd), 0) AS cbd_fee_sum
+    FROM dds.Fact_Taxi_Trip
+),
+olap_grand AS (
+    SELECT
+        COALESCE(SUM(trip_count), 0)       AS row_count,
+        COALESCE(SUM(total_amount_sum), 0) AS total_amount_sum
+    FROM olap.cube_trip_revenue
+    WHERE date_level = 'All'
+      AND location_level = 'All'
+      AND vendor_abbr = 'ALL'
+      AND payment_type_name = 'ALL'
+),
+metrics AS (
+    SELECT 'R01' AS check_id, 'Row count (Stage vs DDS Fact)'          AS metric,
+           CAST(stg.row_count AS DOUBLE) AS left_val, CAST(dds_fact.row_count AS DOUBLE) AS right_val,
+           0.0 AS tolerance
+    FROM stg, dds_fact
 
-PRINT '==============================================================================';
-PRINT 'BẮT ĐẦU ĐỐI SOÁT DỮ LIỆU TẦNG STAGING VÀ TẦNG KHO DỮ LIỆU DDS';
-PRINT '==============================================================================';
+    UNION ALL
+    SELECT 'R02', 'Total Amount USD (Stage vs DDS Fact)',
+           stg.total_amount_sum, dds_fact.total_amount_sum, 0.01
+    FROM stg, dds_fact
 
--- 1. ĐỐI SOÁT TỔNG SỐ LƯỢNG DÒNG (ROW COUNT RECONCILIATION)
-DECLARE @StgRows BIGINT, @DdsRows BIGINT, @RowDelta BIGINT;
+    UNION ALL
+    SELECT 'R03', 'Fare Amount USD (Stage vs DDS Fact)',
+           stg.fare_amount_sum, dds_fact.fare_amount_sum, 0.01
+    FROM stg, dds_fact
 
-SELECT @StgRows = COUNT(*) FROM stg.yellow_tripdata;
-SELECT @DdsRows = COUNT(*) FROM dds.Fact_Taxi_Trip;
-SET @RowDelta = @StgRows - @DdsRows;
+    UNION ALL
+    SELECT 'R04', 'Tip Amount USD (Stage vs DDS Fact)',
+           stg.tip_amount_sum, dds_fact.tip_amount_sum, 0.01
+    FROM stg, dds_fact
 
-PRINT 'Tổng số dòng trong stg.yellow_tripdata : ' + FORMAT(@StgRows, 'N0');
-PRINT 'Tổng số dòng trong dds.Fact_Taxi_Trip   : ' + FORMAT(@DdsRows, 'N0');
-PRINT 'Chênh lệch số dòng (Delta)              : ' + FORMAT(@RowDelta, 'N0');
+    UNION ALL
+    SELECT 'R05', 'Tolls Amount USD (Stage vs DDS Fact)',
+           stg.tolls_amount_sum, dds_fact.tolls_amount_sum, 0.01
+    FROM stg, dds_fact
 
-IF @RowDelta = 0
-    PRINT '[PASS] Đối soát số dòng: Hoàn toàn khớp nhau (100% bảo toàn).';
-ELSE
-    PRINT '[FAIL] Đối soát số dòng: Phát hiện chênh lệch dòng giữa Staging và DDS!';
+    UNION ALL
+    SELECT 'R06', 'CBD Congestion Fee USD (Stage vs DDS Fact)',
+           stg.cbd_fee_sum, dds_fact.cbd_fee_sum, 0.01
+    FROM stg, dds_fact
 
-PRINT '------------------------------------------------------------------------------';
+    UNION ALL
+    SELECT 'R07', 'Row count (DDS Fact vs OLAP Cube Grand Total)',
+           CAST(dds_fact.row_count AS DOUBLE), CAST(olap_grand.row_count AS DOUBLE), 0.0
+    FROM dds_fact, olap_grand
 
--- 2. ĐỐI SOÁT TỔNG DOANH THU TOÀN BỘ (TOTAL AMOUNT RECONCILIATION)
-DECLARE @StgTotal FLOAT, @DdsTotal FLOAT, @AmountDelta FLOAT;
-
-SELECT @StgTotal = SUM(total_amount_usd) FROM stg.yellow_tripdata;
-SELECT @DdsTotal = SUM(CAST(total_amount_usd AS FLOAT)) FROM dds.Fact_Taxi_Trip;
-SET @AmountDelta = ABS(@StgTotal - @DdsTotal);
-
-PRINT 'Tổng tiền Total Amount trong Staging : ' + FORMAT(@StgTotal, 'C', 'en-US');
-PRINT 'Tổng tiền Total Amount trong DDS     : ' + FORMAT(@DdsTotal, 'C', 'en-US');
-PRINT 'Sai lệch tổng tiền (Delta)           : ' + FORMAT(@AmountDelta, 'N4') + ' USD';
-
-IF @AmountDelta <= 0.0100
-    PRINT '[PASS] Đối soát doanh thu: Sai lệch nằm trong ngưỡng cho phép (<= 0.01 USD).';
-ELSE
-    PRINT '[FAIL] Đối soát doanh thu: Sai lệch vượt quá 0.01 USD!';
-
-PRINT '------------------------------------------------------------------------------';
-
--- 3. ĐỐI SOÁT CHI TIẾT TỪNG KHOẢN TIỀN THÀNH PHẦN (COMPONENT RECONCILIATION)
-SELECT 
-    'fare_amount' AS Component,
-    SUM(s.fare_amount_usd) AS Staging_Sum,
-    SUM(CAST(d.fare_amount_usd AS FLOAT)) AS DDS_Sum,
-    ABS(SUM(s.fare_amount_usd) - SUM(CAST(d.fare_amount_usd AS FLOAT))) AS Delta
-FROM stg.yellow_tripdata s
-CROSS JOIN (SELECT SUM(CAST(fare_amount_usd AS FLOAT)) AS fare_amount_usd FROM dds.Fact_Taxi_Trip) d
-GROUP BY d.fare_amount_usd
-
-UNION ALL
-
-SELECT 
-    'tip_amount' AS Component,
-    SUM(s.tip_amount_usd) AS Staging_Sum,
-    SUM(CAST(d.tip_amount_usd AS FLOAT)) AS DDS_Sum,
-    ABS(SUM(s.tip_amount_usd) - SUM(CAST(d.tip_amount_usd AS FLOAT))) AS Delta
-FROM stg.yellow_tripdata s
-CROSS JOIN (SELECT SUM(CAST(tip_amount_usd AS FLOAT)) AS tip_amount_usd FROM dds.Fact_Taxi_Trip) d
-GROUP BY d.tip_amount_usd
-
-UNION ALL
-
-SELECT 
-    'tolls_amount' AS Component,
-    SUM(s.tolls_amount_usd) AS Staging_Sum,
-    SUM(CAST(d.tolls_amount_usd AS FLOAT)) AS DDS_Sum,
-    ABS(SUM(s.tolls_amount_usd) - SUM(CAST(d.tolls_amount_usd AS FLOAT))) AS Delta
-FROM stg.yellow_tripdata s
-CROSS JOIN (SELECT SUM(CAST(tolls_amount_usd AS FLOAT)) AS tolls_amount_usd FROM dds.Fact_Taxi_Trip) d
-GROUP BY d.tolls_amount_usd;
-
-PRINT '==============================================================================';
-PRINT 'HOÀN THÀNH QUY TRÌNH ĐỐI SOÁT.';
-PRINT '==============================================================================';
-GO
+    UNION ALL
+    SELECT 'R08', 'Total Amount USD (DDS Fact vs OLAP Cube Grand Total)',
+           dds_fact.total_amount_sum, olap_grand.total_amount_sum, 0.01
+    FROM dds_fact, olap_grand
+)
+SELECT
+    check_id,
+    metric,
+    ROUND(left_val, 4)                  AS left_value,
+    ROUND(right_val, 4)                 AS right_value,
+    ROUND(ABS(left_val - right_val), 6) AS abs_delta,
+    tolerance,
+    CASE WHEN ABS(left_val - right_val) <= tolerance THEN 'PASS' ELSE 'FAIL' END AS status
+FROM metrics
+ORDER BY check_id;
