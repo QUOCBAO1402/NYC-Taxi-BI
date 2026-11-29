@@ -2,6 +2,8 @@
 -- Script: 02_dim_time.sql (DuckDB)
 -- Mô tả: Tạo bảng Chiều Thời gian trong ngày (dds.Dim_Time) gồm 1.440 phút
 --        (00:00 đến 23:59) + 1 bản ghi Unknown (-1) = 1.441 dòng.
+--        Bản ghi Unknown (-1) dùng Hour = -1, Minute = -1 để KHÔNG trộn nhầm
+--        vào khung 00:00 đêm (Hour = 0) khi nhóm theo giờ.
 -- Schema: dds
 -- ==============================================================================
 
@@ -11,17 +13,17 @@ DROP TABLE IF EXISTS dds.Dim_Time;
 
 CREATE TABLE dds.Dim_Time (
     TimeKey                             INTEGER         PRIMARY KEY, -- HH*100 + MM (0..2359) hoặc -1
-    TimeValue                           TIME            NOT NULL,
-    Hour                                TINYINT         NOT NULL,    -- 0..23
-    Minute                              TINYINT         NOT NULL,    -- 0..59
-    TimeLabel                           VARCHAR(5)      NOT NULL,    -- 'HH:MM'
-    TimeOfDay                           VARCHAR(30)     NOT NULL,    -- 5 khung giờ
+    TimeValue                           TIME            NULL,        -- NULL cho dòng Unknown (-1)
+    Hour                                TINYINT         NOT NULL,    -- 0..23, hoặc -1 cho Unknown
+    Minute                              TINYINT         NOT NULL,    -- 0..59, hoặc -1 cho Unknown
+    TimeLabel                           VARCHAR(7)      NOT NULL,    -- 'HH:MM' hoặc 'Unknown'
+    TimeOfDay                           VARCHAR(30)     NOT NULL,    -- 5 khung giờ + 'Unknown'
     IsRushHour                          BOOLEAN         NOT NULL     -- 06:00-09:59 và 16:00-19:59
 );
 
--- Bản ghi mặc định Unknown (-1)
+-- Bản ghi mặc định Unknown (-1): tách biệt hoàn toàn với Hour = 0 (00:00 đêm)
 INSERT INTO dds.Dim_Time
-VALUES (-1, TIME '00:00:00', 0, 0, 'UNKN', 'Unknown', FALSE);
+VALUES (-1, NULL, -1, -1, 'Unknown', 'Unknown', FALSE);
 
 -- Sinh 1.440 phút trong ngày bằng range(0, 1440) của DuckDB
 WITH minutes AS (

@@ -3,6 +3,8 @@
 -- Mô tả: Tạo bảng Chiều Địa lý Vùng Taxi NYC (dds.Dim_Location) gồm 265 vùng
 --        từ stage.taxi_zone_lookup kết nối hình học từ stage.taxi_zone_boundary
 --        cùng bản ghi Unknown (-1) = tổng 266 dòng.
+--        HasPolygonGeometry chỉ TRUE khi GeometryGeoJSON thực sự khác NULL
+--        (đảm bảo nhất quán 100%, không báo sai khi thiếu dữ liệu hình học).
 -- Schema: dds
 -- ==============================================================================
 
@@ -16,7 +18,7 @@ CREATE TABLE dds.Dim_Location (
     Borough                             VARCHAR(50)     NOT NULL,
     Zone                                VARCHAR(100)    NOT NULL,
     ServiceZone                         VARCHAR(50)     NOT NULL,
-    HasPolygonGeometry                  BOOLEAN         NOT NULL,    -- FALSE cho 264, 265, -1
+    HasPolygonGeometry                  BOOLEAN         NOT NULL,    -- TRUE <=> GeometryGeoJSON IS NOT NULL
     GeometryGeoJSON                     VARCHAR         NULL         -- WGS84 (EPSG:4326) GeoJSON
 );
 
@@ -32,11 +34,7 @@ SELECT
     COALESCE(NULLIF(TRIM(l.borough), ''), 'Unknown')                     AS Borough,
     COALESCE(NULLIF(TRIM(l.zone), ''), 'Unknown')                        AS Zone,
     COALESCE(NULLIF(TRIM(l.service_zone), ''), 'N/A')                    AS ServiceZone,
-    CASE
-        WHEN b.geometry_geojson IS NOT NULL THEN TRUE
-        WHEN l.location_id IN (264, 265)    THEN FALSE
-        ELSE TRUE
-    END                                                                  AS HasPolygonGeometry,
+    (b.geometry_geojson IS NOT NULL)                                     AS HasPolygonGeometry,
     b.geometry_geojson                                                   AS GeometryGeoJSON
 FROM stage.taxi_zone_lookup l
 LEFT JOIN stage.taxi_zone_boundary b

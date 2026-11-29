@@ -1,4 +1,4 @@
-﻿# NYC-Taxi-BI
+# NYC-Taxi-BI
 
 Đồ án môn **CSC12107 – Information Systems for Business Intelligence**, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. Nhóm 08 khảo sát dữ liệu Yellow Taxi tại New York trong hai năm **2024 và 2025** để chuẩn bị xây dựng hệ thống Business Intelligence.
 
@@ -46,13 +46,21 @@ Dữ liệu được công bố bởi [NYC Taxi and Limousine Commission](https:
 
 Một repository dùng chung cho cả ba giai đoạn. Báo cáo được chia theo lần nộp; mã nguồn dùng chung theo chức năng. Xem [cấu trúc dự án](docs/PROJECT_STRUCTURE.md) và [biên bản khởi tạo](docs/SETUP_REVIEW.md) để biết thiết kế ban đầu; các tài liệu này ghi nhận thời điểm khởi tạo, trước khi thực hiện profiling.
 
+## Kết quả giai đoạn 2 (Phân tích yêu cầu & Thiết kế DDS + OLAP)
+
+- [Báo cáo Word giai đoạn 2](docs/reports/phase-02-dds-design/Nhom08_22127107_23127182_23127192_22127328.docx)
+- [Kiến trúc tổng thể DuckDB + dbt + Mage.ai + OLAP](docs/architecture/THREE_TIER_ARCHITECTURE.md)
+- [Phân tích yêu cầu nghiệp vụ](docs/design/BUSINESS_REQUIREMENTS.md) & [Đặc tả DDS + OLAP Cube](docs/design/DDS_STAR_SCHEMA_DESIGN.md)
+- [Thiết kế luồng ETL tự động](docs/design/ETL_WORKFLOW_DESIGN.md) & [Wireframe Dashboard Power BI](dashboards/design/DASHBOARD_UI_DESIGN.md)
+- [DDL DuckDB](sql/), [Mô hình & truy vấn 5 phép toán OLAP](olap/) và [Kịch bản kiểm chứng tự động](tests/data-quality/verify_phase2_duckdb.py)
+
+Toàn bộ thiết kế Giai đoạn 2 tuân thủ bộ công nghệ chuẩn Seminar (**DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI**), đọc trực tiếp 30 tệp nguồn gốc từ `data/` và đã kiểm chứng đạt **100% PASS** trên DuckDB 2.0.0 (`16/16` kiểm tra toàn vẹn DDS + `8/8` đối soát Stage ↔ DDS ↔ OLAP + `9/9` truy vấn OLAP).
+
 ## Chạy lại và phát triển tiếp
 
-Xem [REPRODUCING.md](docs/reports/phase-01-profiling/REPRODUCING.md) để chuẩn bị Python và chạy lại các phép kiểm tra. Báo cáo được tạo thành file riêng; bìa gốc `report.docx` vẫn được giữ nguyên. Phần phân công và đánh giá thành viên trong báo cáo để trống để nhóm bổ sung.
+Xem [REPRODUCING.md](docs/reports/phase-01-profiling/REPRODUCING.md) để chạy lại khảo sát Giai đoạn 1, hoặc chạy `python tests/data-quality/verify_phase2_duckdb.py` để kiểm chứng toàn bộ DDL, OLAP Cube và bộ kiểm thử Giai đoạn 2 trên DuckDB.
 
-Giai đoạn 2 sẽ xác định yêu cầu phân tích, định nghĩa chỉ tiêu và thiết kế DDS. Giai đoạn 3 sẽ triển khai kho dữ liệu, ETL, OLAP và dashboard. Hiện chưa tạo database, nạp SQL Server hoặc chạy SSIS.
+Giai đoạn 3 sẽ triển khai hoàn chỉnh dự án dbt + pipeline Mage.ai trên toàn bộ 89,89 triệu dòng, xuất bộ tệp Parquet/GeoJSON vào `data/exports/parquet/` và xây dựng 4 trang Dashboard trên Power BI Desktop. Dùng [config/.env.example](config/.env.example) làm mẫu cấu hình đường dẫn DuckDB/dbt/Mage.ai.
 
-Khi cần cấu hình kết nối ở giai đoạn triển khai, dùng [config/.env.example](config/.env.example) làm mẫu; các script profiling hiện tại không cần kết nối database.
-
-Dữ liệu nguồn, dữ liệu trung gian lớn, thư mục tạm và bí mật đã được quy định trong `.gitignore`. Quy tắc này không xóa file trên máy. Dự án chưa được khởi tạo Git hay kết nối GitHub.
+Dữ liệu nguồn, dữ liệu trung gian lớn, thư mục tạm và bí mật được loại trừ khỏi Git qua `.gitignore`.
 

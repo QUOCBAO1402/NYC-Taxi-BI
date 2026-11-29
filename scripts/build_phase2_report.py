@@ -194,10 +194,8 @@ def add_bullet(doc: Document, text: str, bold_prefix: str = ""):
     base_normal = get_base_normal_style(doc)
     p = doc.add_paragraph(style=base_normal)
     style_para(p, before=0, after=4, line_spacing=1.25, align=WD_ALIGN_PARAGRAPH.LEFT)
-    p.paragraph_format.left_indent = Cm(0.65)
-    p.paragraph_format.first_line_indent = Cm(-0.35)
-    rb = p.add_run("– ")
-    set_run_font(rb, size=13, bold=False)
+    p.paragraph_format.left_indent = Cm(0.5)
+    p.paragraph_format.first_line_indent = Cm(0)
     if bold_prefix:
         rp = p.add_run(clean_single_spaces(bold_prefix) + " ")
         set_run_font(rp, size=13, bold=True)
@@ -450,7 +448,7 @@ def build():
             ["23127182", "Nguyễn Trường Duy", "Thiết kế Star Schema DDS (Fact_Taxi_Trip và 7 Dimensions); chuyển đổi DDL sang DuckDB SQL; thiết kế 3 OLAP Cube và 5 phép toán OLAP.", "25%", "Hoàn thành 100%, đúng tiến độ"],
             ["23127192", "Nguyễn Văn Hộp", "Thiết kế tầng Staging và etl.metadata (lset/cet); đặc tả STTM nguồn gốc → Staging; thiết kế luồng ETL Pipeline Mage.ai và tối ưu DuckDB.", "25%", "Hoàn thành 100%, đúng tiến độ"],
             ["22127328", "Nguyễn Quốc Bảo", "Thiết kế khung kiểm thử toàn vẹn 10 khóa ngoại và đối soát (DuckDB SQL + dbt schema.yml); thiết kế wireframe 4 trang Power BI; chạy kiểm chứng và tổng hợp báo cáo.", "25%", "Hoàn thành 100%, đúng tiến độ"],
-            ["Cả nhóm", "Nhóm 08\n(4 thành viên)", "Họp rà soát chéo thiết kế theo 3 tài liệu Seminar, chạy kiểm chứng thực tế trên DuckDB 2.0.0 và thống nhất bản nộp cuối cùng.", "100%", "Đạt 100% mục tiêu Giai đoạn 2"],
+            ["Cả nhóm", "Nhóm 08\n(4 thành viên)", "Họp rà soát chéo thiết kế theo yêu cầu đồ án, chạy kiểm chứng thực tế trên DuckDB 2.0.0 và thống nhất bản nộp cuối cùng.", "100%", "Đạt 100% mục tiêu Giai đoạn 2"],
         ],
         [2.1, 3.2, 6.2, 1.6, 2.8],
         "Bảng 1. Phân công nhiệm vụ và đánh giá mức độ hoàn thành từng thành viên Nhóm 08",
@@ -461,13 +459,13 @@ def build():
         doc,
         ["Tiêu chí Đánh giá Toàn nhóm", "Kết quả Tự đánh giá"],
         [
-            ["Mức độ đáp ứng đề bài và Seminar", "Hoàn thành 100% các hạng mục Design Requirements (mô hình DDS, kiến trúc 3 tầng mở rộng OLAP, luồng ETL tự động, bộ kiểm thử, wireframe dashboard) và chuẩn hóa đồng bộ theo 3 tài liệu Seminar (DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI)."],
-            ["Chất lượng kỹ thuật và kiểm chứng", "Toàn bộ 14 kịch bản DDL, 3 OLAP Cube, 7 truy vấn cho 5 phép toán OLAP, 15 bài kiểm thử toàn vẹn (đủ 10 khóa ngoại) và 8 phép đối soát đã được chạy thực tế trên DuckDB 2.0.0 với dữ liệu thật 2024–2025 và đạt PASS 100% (chênh lệch = 0,0)."],
-            ["Phối hợp nhóm và tiến độ", "Các thành viên phối hợp nhịp nhàng, rà soát chéo kỹ lưỡng, quản lý mã nguồn tập trung qua Git/GitHub và hoàn thành đúng tiến độ."],
+            ["Mức độ đáp ứng yêu cầu", "Hoàn thành 100% các hạng mục Design Requirements (DDS, kiến trúc 3 tầng mở rộng OLAP, ETL tự động, khung kiểm thử, wireframe Dashboard) trên nền tảng DuckDB + dbt + Mage.ai + OLAP Cube + Parquet → Power BI."],
+            ["Chất lượng kỹ thuật", "14 DDL, 3 OLAP Cube + 4 bảng tổng hợp, 9 truy vấn OLAP/BR-02, 16 test toàn vẹn và 8 đối soát chạy thật trên DuckDB 2.0.0 đạt PASS 100% (chênh lệch = 0,0)."],
+            ["Phối hợp và tiến độ", "Các thành viên phối hợp nhịp nhàng, rà soát chéo kỹ lưỡng, quản lý mã nguồn qua Git/GitHub và hoàn thành đúng tiến độ."],
         ],
         [4.6, 11.3],
         "Bảng 2. Đánh giá tổng thể hiệu quả làm việc của toàn Nhóm 08",
-        font_size=11.5,
+        font_size=11.0,
     )
 
     doc.add_page_break()
@@ -513,33 +511,32 @@ def build():
     add_body(
         doc,
         "Tiếp nối kết quả Giai đoạn 1 khảo sát toàn bộ 89.892.322 bản ghi của 24 tệp Yellow Taxi Parquet (2024–2025), "
-        "265 vùng lookup và 263 polygon Shapefile, Giai đoạn 2 của Nhóm 08 hoàn thiện toàn diện bản thiết kế kỹ thuật "
-        "cho hệ thống Kho dữ liệu và Trí tuệ kinh doanh theo đúng kiến trúc chuẩn của 3 buổi Seminar thực hành "
-        "(DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI):"
+        "265 vùng lookup và 263 polygon Shapefile, Giai đoạn 2 của Nhóm 08 hoàn thiện bản thiết kế kỹ thuật "
+        "cho hệ thống Kho dữ liệu và Trí tuệ kinh doanh theo kiến trúc DuckDB + dbt + Mage.ai + OLAP Cube + Export Parquet → Power BI:"
     )
     add_bullet(doc, "Đặc tả trọn vẹn 8 mục Yêu cầu Cơ bản (80%) và 5 Yêu cầu Phân tích Nâng cao (15%), ánh xạ rõ Grain, KPI, phân cấp chiều và điều kiện lọc chất lượng dữ liệu.", "1. Phân tích yêu cầu nghiệp vụ: ")
     add_bullet(doc, "Thiết kế 4 schema trên DuckDB (etl, stage, dds, olap), đọc trực tiếp 30 tệp nguồn gốc từ thư mục data/, quản lý watermark (etl.metadata: lset, cet) và cách ly 3.874 dòng vi phạm cứng.", "2. Kiến trúc tổng thể và tầng Staging: ")
     add_bullet(doc, "Thiết kế Star Schema gồm 1 bảng Fact giao dịch (dds.Fact_Taxi_Trip với khóa chính xác định SHA-256 và 10 khóa ngoại NOT NULL) liên kết 7 Conformed Dimensions (sentinel Unknown = -1, Dim_Date kéo dài đến 31/01/2026).", "3. Mô hình đa chiều DDS: ")
-    add_bullet(doc, "Thiết kế 3 bảng OLAP Cube chuyên đề (ROLLUP, CUBE, GROUPING SETS) và 2 bảng tổng hợp tuyến/không gian, sẵn sàng thực thi đủ 5 phép toán OLAP (Roll-up, Drill-down, Slice, Dice, Pivot).", "4. Tầng OLAP Cube: ")
-    add_bullet(doc, "Thiết kế DAG tự động hóa trên Mage.ai + dbt (chống tràn RAM cho ~90 triệu dòng), khung kiểm thử 15 tiêu chí toàn vẹn cùng 8 tiêu chí đối soát (đã kiểm chứng PASS 100% trên DuckDB 2.0.0) và wireframe 4 trang Dashboard Power BI.", "5. ETL Pipeline, Kiểm thử và Dashboard: ")
+    add_bullet(doc, "Thiết kế 3 bảng OLAP Cube chuyên đề (ROLLUP, CUBE, GROUPING SETS, lưu đủ mẫu số hợp lệ cho phép tính trung bình) và 4 bảng tổng hợp chuyên dụng (gồm doanh thu theo Giờ/Ngày × Khu vực × Vendor, tuyến Top N và bản đồ GIS), sẵn sàng thực thi đủ 5 phép toán OLAP.", "4. Tầng OLAP Cube: ")
+    add_bullet(doc, "Thiết kế DAG tự động hóa trên Mage.ai + dbt (chống tràn RAM cho ~90 triệu dòng), khung kiểm thử 16 tiêu chí toàn vẹn cùng 8 tiêu chí đối soát (đã kiểm chứng PASS 100% trên DuckDB 2.0.0) và wireframe 4 trang Dashboard Power BI.", "5. ETL Pipeline, Kiểm thử và Dashboard: ")
 
     # ==========================================================================
     # CHƯƠNG 1: GIỚI THIỆU & PHƯƠNG PHÁP LUẬN
     # ==========================================================================
-    add_h(doc, "1. Giới thiệu và Phương pháp luận Thiết kế", 1)
+    add_h(doc, "1. Giới thiệu và Định hướng Thiết kế", 1)
     add_h(doc, "1.1. Mục tiêu và Phạm vi Giai đoạn 2", 2)
     add_body(
         doc,
-        "Giai đoạn 2 (chiếm 15% tổng điểm đồ án CSC12107) chuyển hóa các phát hiện chất lượng dữ liệu từ Giai đoạn 1 "
+        "Giai đoạn 2 chuyển hóa các phát hiện về chất lượng dữ liệu từ Giai đoạn 1 "
         "thành đặc tả kiến trúc, mô hình đa chiều DDS, tầng OLAP Cube, luồng ETL tự động, khung kiểm thử và thiết kế "
         "giao diện Dashboard. Phạm vi bao trùm 24 tháng dữ liệu năm 2024–2025: 89.892.322 bản ghi gốc được phân tách "
         "thành 89.888.448 bản ghi hợp lệ nạp vào DDS (99,9957%) và 3.874 bản ghi cách ly tại Staging (0,0043%)."
     )
-    add_h(doc, "1.2. Phương pháp luận Kimball và Lựa chọn Công nghệ theo Seminar", 2)
+    add_h(doc, "1.2. Quy trình Thiết kế Kimball và Nền tảng Công nghệ", 2)
     add_body(
         doc,
-        "Nhóm áp dụng quy trình 4 bước của Ralph Kimball (Chọn quy trình nghiệp vụ → Xác định Grain → Xác định Dimensions → "
-        "Xác định Facts/Measures) kết hợp trực tiếp bộ công nghệ chuẩn của 3 buổi Seminar thực hành:"
+        "Nhóm áp dụng quy trình thiết kế 4 bước của Ralph Kimball (Chọn quy trình nghiệp vụ → Xác định Grain → Xác định Dimensions → "
+        "Xác định Facts/Measures), kết hợp với bộ công nghệ triển khai kho dữ liệu gồm:"
     )
     add_bullet(doc, "Hệ quản trị CSDL phân tích nhúng lưu trữ dạng cột (In-process Columnar OLAP), đọc trực tiếp tệp Parquet, CSV và Shapefile (extension spatial), thực thi vector hóa (SIMD) và hỗ trợ tràn đĩa an toàn (SET memory_limit, SET temp_directory) mà không cần cài đặt máy chủ cơ sở dữ liệu nặng.", "DuckDB: ")
     add_bullet(doc, "Khung chuyển đổi dữ liệu theo tư duy mô hình hóa phần mềm (SQL + Jinja), quản lý đồ thị phụ thuộc DAG, hỗ trợ chiến lược Table / Incremental (SCD Type 1) / Snapshot (SCD Type 2) và tự động hóa kiểm thử chất lượng dữ liệu (unique, not_null, accepted_values, relationships).", "dbt (dbt-core và dbt-duckdb): ")
@@ -570,7 +567,7 @@ def build():
         ["Mã YC", "Nội dung Nghiệp vụ", "Bảng DDS / OLAP", "Chiều chính", "Độ đo Cốt lõi"],
         [
             ["BR-01", "Chuyến và Khách theo Ngày → Tháng → Năm", "Fact_Taxi_Trip\ncube_pickup_dropoff_time", "Dim_Date", "Trip_Count,\nTotal_Passengers,\nMissing_Rate"],
-            ["BR-02", "Doanh thu theo Vùng, Vendor, Thời gian", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_Location, Dim_Vendor,\nDim_Date, Dim_Time", "Total_Revenue,\nGross_Revenue,\nAvg_RPT"],
+            ["BR-02", "Doanh thu theo Vùng, Vendor, Thời gian", "Fact_Taxi_Trip\ncube_trip_revenue\nagg_revenue_hourly/daily", "Dim_Location, Dim_Vendor,\nDim_Date, Dim_Time", "Total_Revenue,\nGross_Revenue,\nAvg_RPT"],
             ["BR-03", "Chuyến theo Thanh toán, Vùng, Tháng", "Fact_Taxi_Trip\ncube_trip_revenue", "Dim_PaymentType,\nDim_Location, Dim_Date", "Trip_Count,\nPayment_Share%"],
             ["BR-04", "Lượt Đón và Trả theo Khung giờ/Thứ/Tháng", "Fact_Taxi_Trip\ncube_pickup_dropoff_time", "Dim_Time, Dim_Date\n(Pickup và Dropoff)", "Pickup_Count,\nDropoff_Count"],
             ["BR-05", "Nhóm khách theo Loại cước và Cự ly", "Fact_Taxi_Trip\ncube_passenger_rate", "Dim_PassengerGroup,\nDim_RateCode, Bucket", "Trip_Count,\nAvg_Trip_Distance"],
@@ -607,7 +604,7 @@ def build():
             ["Control:\netl", "etl.metadata (lset, cet),\netl.batch_run", "Mage.ai Custom\nvà Data Loader", "Quản lý watermark nạp incremental và nhật ký kiểm toán từng tệp."],
             ["Tier 2:\nstage", "stage.yellow_tripdata,\nstage.quarantine_tripdata,\nstage.taxi_zone_lookup,\nstage.taxi_zone_boundary", "Mage.ai + DuckDB SQL\n(read_parquet, ST_Read)", "Hợp nhất lệch schema 19/20 cột, tách 3.874 dòng cách ly cứng, chuyển GeoJSON EPSG:4326."],
             ["Tier 3:\ndds", "dds.Fact_Taxi_Trip và\n7 Conformed Dimensions", "dbt-duckdb\n(table / incremental / snapshot)", "Mô hình Star Schema chuẩn Kimball, khóa SHA-256, 10 khóa ngoại NOT NULL."],
-            ["Tier 4:\nolap", "3 OLAP Cube chuyên đề và\n2 bảng tổng hợp tuyến/GIS", "dbt-duckdb\n(ROLLUP / CUBE / GROUPING SETS)", "Tổng hợp sẵn đa chiều, phục vụ 5 phép toán OLAP và truy vấn tốc độ cao."],
+            ["Tier 4:\nolap", "3 OLAP Cube chuyên đề và\n4 bảng tổng hợp chuyên dụng", "dbt-duckdb\n(ROLLUP / CUBE / GROUPING SETS)", "Tổng hợp sẵn đa chiều, phục vụ 5 phép toán OLAP và truy vấn tốc độ cao."],
             ["BI Export", "data/exports/parquet/*.parquet\n+ taxi_zones_wgs84.geojson", "Mage.ai Data Exporter\n(COPY TO PARQUET ZSTD)", "Cầu nối siêu nhẹ cho Power BI Desktop, tránh xung đột lock DuckDB."],
         ],
         [2.2, 4.7, 3.8, 5.2],
@@ -632,21 +629,21 @@ def build():
     add_h(doc, "4.2. Đặc tả Bảng Fact Trung tâm và 7 Bảng Dimension", 2)
     add_body(
         doc,
-        "So với thiết kế truyền thống, thiết kế trên DuckDB giải quyết triệt để 3 rủi ro thực tế phát hiện ở Giai đoạn 1: "
-        "(1) Khóa chính TripKey dùng hàm băm SHA-256 xác định (bảo đảm idempotent khi nạp lại); "
-        "(2) Kiểu số dùng BIGINT và DOUBLE giúp không bao giờ tràn số (Arithmetic Overflow) khi gặp quãng đường ~398.608 mile "
-        "hoặc tốc độ ảo > 1 tỷ mph; "
-        "(3) Dim_Date sinh từ 2024-01-01 đến 2026-01-31 (763 dòng gồm Unknown -1) để các chuyến đón đêm 31/12/2025 trả khách "
-        "rạng sáng 01/01/2026 không bị rơi vào khóa Unknown."
+        "Thiết kế bảng Fact và các bảng Dimension trên DuckDB xử lý triệt để 3 rủi ro thực tế phát hiện ở Giai đoạn 1: "
+        "(1) Khóa chính TripKey dùng hàm băm SHA-256 xác định giúp bảo đảm tính nhất quán (idempotent) khi nạp lại; "
+        "(2) Kiểu số dùng BIGINT và DOUBLE giúp tránh lỗi tràn số (Arithmetic Overflow) khi gặp quãng đường ngoại lệ ~398.608 mile "
+        "hoặc tốc độ bất thường; "
+        "(3) Dim_Date sinh từ 2024-01-01 đến 2026-01-31 (763 dòng gồm bản ghi Unknown -1) để 774 chuyến đón cuối năm 2025 trả khách "
+        "đầu tháng 01/2026 không bị rơi vào khóa Unknown."
     )
     add_table(
         doc,
         ["Bảng DDS", "Khóa Chính / Tự nhiên", "Số dòng", "Thuộc tính, Phân cấp và Chiến lược dbt"],
         [
             ["dds.Fact_Taxi_Trip", "PK: TripKey VARCHAR(64)\n10 FK INTEGER NOT NULL", "89.888.448", "12 Base Measures (BIGINT/DOUBLE), trip_distance_bucket, 3 Derived Measures, 4 cờ nghiệp vụ, Lineage. Sắp xếp theo (PickupDateKey, PickupLocationKey)."],
-            ["dds.Dim_Date", "PK: DateKey (YYYYMMDD, -1)\nAK: FullDate", "763", "2024-01-01 → 2026-01-31. Phân cấp: Year → Quarter → Month → FullDate; DayOfWeekISO, IsWeekend, IsHoliday (dbt table)."],
-            ["dds.Dim_Time", "PK: TimeKey (HHMM, -1)", "1.441", "1.440 phút (00:00–23:59) + Unknown. TimeOfDay (5 khung giờ) → Hour → Minute; IsRushHour (dbt table)."],
-            ["dds.Dim_Location", "PK: LocationKey (-1, 1..265)\nAK: LocationID", "266", "Borough → Zone; ServiceZone; HasPolygonGeometry (FALSE cho 264/265); GeometryGeoJSON EPSG:4326 (SCD1 / sẵn sàng SCD2 snapshot)."],
+            ["dds.Dim_Date", "PK: DateKey (YYYYMMDD, -1)\nAK: FullDate", "763", "2024-01-01 → 2026-01-31 (bảo toàn 774 chuyến trả đầu 01/2026). Phân cấp: Year → Quarter → Month → FullDate; DayOfWeekISO, IsWeekend, IsHoliday (đủ lễ cố định và động Mỹ gồm Memorial Day)."],
+            ["dds.Dim_Time", "PK: TimeKey (HHMM, -1)", "1.441", "1.440 phút (00:00–23:59) + Unknown (-1 có Hour = -1 để không trộn vào 00h). TimeOfDay (5 khung giờ) → Hour → Minute; IsRushHour."],
+            ["dds.Dim_Location", "PK: LocationKey (-1, 1..265)\nAK: LocationID", "266", "Borough → Zone; ServiceZone; HasPolygonGeometry = (GeometryGeoJSON IS NOT NULL) (263 TRUE, 3 FALSE); GeometryGeoJSON EPSG:4326."],
             ["dds.Dim_Vendor", "PK: VendorKey (-1, 1..4)\nAK: VendorID (1, 2, 6, 7)", "5", "Chuẩn TLC 18/03/2025: CMT (1), Curb Mobility/VTS (2), Myle (6), Helix (7) (SCD1)."],
             ["dds.Dim_PaymentType", "PK: PaymentTypeKey (-1, 1..7)\nAK: PaymentTypeID (0..6)", "8", "0: Flex Fare, 1: Credit card, 2: Cash, 3: No charge, 4: Dispute, 5: Unknown, 6: Voided; IsDigitalPayment (SCD1)."],
             ["dds.Dim_RateCode", "PK: RateCodeKey (-1, 1..7)\nAK: RateCodeID (1..6, 99)", "8", "1: Standard, 2: JFK Flat, 3: Newark, 4: Nassau/Westchester, 5: Negotiated, 6: Group ride, 99: Null/Unknown; IsFlatRate (SCD1)."],
@@ -658,21 +655,21 @@ def build():
         center_cols={2},
     )
 
-    add_h(doc, "4.3. Thiết kế Tầng OLAP Cube và 5 Phép toán OLAP (Seminar Topic 3)", 2)
+    add_h(doc, "4.3. Thiết kế Tầng OLAP Cube và 5 Phép toán OLAP", 2)
     add_body(
         doc,
-        "Theo hướng dẫn Seminar Topic 3 bản DuckDB, nhóm xây dựng schema olap bằng dbt SQL OLAP (ROLLUP, CUBE, "
+        "Nhóm xây dựng schema olap trên DuckDB bằng dbt SQL OLAP (ROLLUP, CUBE, "
         "GROUPING SETS, GROUPING(), GROUPING_ID()). Để tránh bùng nổ tổ hợp trên gần 90 triệu dòng, hệ thống tách "
-        "thành 3 Cube chuyên đề cùng 2 bảng tổng hợp tuyến/không gian:"
+        "thành 3 bảng OLAP Cube chuyên đề cùng 4 bảng tổng hợp chuyên dụng:"
     )
     add_table(
         doc,
         ["Bảng OLAP", "Toán tử GROUP BY (DuckDB)", "Phép toán OLAP và Yêu cầu phục vụ"],
         [
-            ["olap.cube_trip_revenue", "ROLLUP(year, quarter, month),\nROLLUP(pickup_borough, pickup_zone),\nCUBE(vendor_abbr, payment_type_name)", "ROLL-UP (Tháng → Quý → Năm), SLICE (1 Quận), DICE (đa chiều), PIVOT (Borough × Tháng/Quý); phục vụ BR-02, BR-03, AR-02, AR-03, AR-04, AR-05b."],
-            ["olap.cube_pickup_dropoff_time", "event_role,\nROLLUP(year, quarter, month, full_date),\nGROUPING SETS((time_of_day, hour, is_weekend), ...)", "ROLL-UP / DRILL-DOWN (Năm ↔ Quý ↔ Tháng ↔ Ngày ↔ Giờ) cho cả Pickup và Dropoff; phục vụ BR-01, BR-04, AR-05b."],
-            ["olap.cube_passenger_rate", "ROLLUP(year, month),\nCUBE(passenger_group_name,\nrate_code_name, trip_distance_bucket)", "SLICE / DICE theo Nhóm khách × Loại cước × Cự ly; tính chính xác % Tip và Tốc độ từ tổng tử/mẫu số; phục vụ BR-05, AR-01."],
-            ["olap.agg_routes_monthly\nvà olap.agg_zone_spatial", "GROUP BY theo tuyến (PU → DO)\nvà theo LocationID × Tháng", "Xếp hạng Top N tuyến (DENSE_RANK) và mật độ Pickup/Dropoff cho bản đồ GIS 263 polygon; phục vụ BR-06, AR-05a."],
+            ["olap.cube_trip_revenue", "ROLLUP(year, quarter, month),\nROLLUP(pickup_borough, (pickup_location_id, pickup_zone)),\nCUBE(vendor_abbr, payment_type_name)", "Giữ pickup_location_id (không gộp Corona 56/57, Governor's Island 103/104/105) và lưu đủ mẫu số non-NULL cho AVG. Phục vụ ROLL-UP, SLICE, DICE, PIVOT, BR-02, BR-03, AR-02–AR-05b."],
+            ["olap.cube_pickup_dropoff_time", "event_role,\nROLLUP(year, quarter, month, full_date),\nGROUPING SETS((time_of_day, hour, is_weekend), (time_of_day, day_of_week_iso, day_name), ...)", "Đủ 7 Thứ trong tuần (DayOfWeekISO) và 24 Giờ cho Heatmap Trang 2, BR-01, BR-04, AR-05b. Lọc year IN (2024, 2025) khi báo cáo năm cho Dropoff."],
+            ["olap.cube_passenger_rate", "ROLLUP(year, month),\nCUBE(passenger_group_name,\nrate_code_name, trip_distance_bucket)", "Lưu đủ mẫu số (tip_eligible, speed_eligible, distance_valid, total_nonnull) để tính AVG chuẩn không lệch NULL; phục vụ BR-05, AR-01."],
+            ["4 bảng tổng hợp Power BI:\nagg_revenue_location_vendor_hourly,\nagg_revenue_daily_borough_vendor,\nagg_routes_monthly, agg_zone_spatial", "GROUP BY chuyên biệt theo Giờ/Ngày × Vùng × Vendor, Tuyến (PU → DO) và LocationID × Tháng", "Trả lời trực tiếp BR-02 theo Giờ/Ngày × Vùng × Vendor, Top N tuyến (DENSE_RANK) và bản đồ GIS 263 polygon (BR-06, AR-05a)."],
         ],
         [4.1, 5.7, 6.1],
         "Bảng 6. Thiết kế các bảng OLAP Cube chuyên đề trong schema olap",
@@ -694,19 +691,19 @@ def build():
     add_body(
         doc,
         "Pipeline ETL được điều phối theo đồ thị có hướng (DAG) gồm 8 bước trên Mage.ai (hỗ trợ cả môi trường .venv "
-        "Python 3.11 và Docker Compose). Điểm tối ưu sống còn cho dữ liệu 89,89 triệu dòng là khối Data Loader gọi "
+        "Python 3.11 và Docker Compose). Điểm tối ưu quan trọng cho tập dữ liệu 89,89 triệu dòng là khối Data Loader gọi "
         "trực tiếp SQL của DuckDB (read_parquet(..., union_by_name=true)) với cấu hình SET memory_limit = '4GB' và "
-        "SET temp_directory = './tmp/duckdb_spill', tuyệt đối không đưa toàn bộ 90 triệu dòng vào Pandas DataFrame."
+        "SET temp_directory = './tmp/duckdb_spill', không nạp toàn bộ gần 90 triệu dòng vào Pandas DataFrame để tránh tràn RAM."
     )
     add_figure(doc, "03_etl_pipeline_dag.png", "Hình 3. Sơ đồ DAG tự động hóa ETL Pipeline trên Mage.ai + dbt + DuckDB", 15.5)
 
     add_h(doc, "5.2. Quy tắc Cách ly 3 Lớp và Bộ lọc Nghiệp vụ KPI", 2)
     add_body(
         doc,
-        "Hệ thống áp dụng cơ chế phòng vệ chất lượng 3 lớp: (1) Cách ly vật lý 3.874 dòng vi phạm 3 quy tắc cứng "
+        "Hệ thống áp dụng cơ chế kiểm soát chất lượng 3 lớp: (1) Cách ly vật lý 3.874 dòng vi phạm 3 quy tắc cứng "
         "vào stage.quarantine_tripdata (pickup ngoài 2024–2025: 59 dòng; dropoff < pickup: 3.810 dòng; dòng dư trùng 100%: 5 dòng); "
-        "(2) Giữ nguyên số liệu tiền tệ/NULL gốc kèm cờ cảnh báo quality_flags và source_has_cbd_column trong Fact; "
-        "(3) Áp dụng bộ lọc cờ chuẩn hóa (is_tip_eligible, is_speed_eligible, is_valid_for_kpi) thống nhất từ DDS sang OLAP và DAX."
+        "(2) Giữ nguyên số liệu tiền tệ và giá trị NULL gốc kèm cờ cảnh báo quality_flags và source_has_cbd_column trong Fact; "
+        "(3) Áp dụng bộ cờ lọc chuẩn hóa (is_tip_eligible, is_speed_eligible, is_valid_for_kpi) thống nhất từ DDS sang OLAP và DAX."
     )
     add_table(
         doc,
@@ -730,19 +727,20 @@ def build():
     add_h(doc, "6. Thiết kế Khung Kiểm thử và Kết quả Kiểm chứng trên DuckDB", 1)
     add_body(
         doc,
-        "Khung kiểm thử được tổ chức thành 3 lớp tự động hóa (làm cổng chặn Fail-Fast ở Bước 6 của Pipeline trước khi "
-        "tạo OLAP Cube và xuất Parquet sang Power BI):"
+        "Khung kiểm thử được tổ chức thành 3 lớp tự động hóa, đóng vai trò bước kiểm soát chất lượng (Fail-Fast Gate) ở Bước 6 "
+        "của Pipeline trước khi xây dựng tầng OLAP Cube và xuất dữ liệu Parquet sang Power BI:"
     )
-    add_bullet(doc, "Khai báo trong tests/data-quality/dbt_schema_tests_spec.yml gồm unique, not_null, accepted_values và relationships trên toàn bộ 7 bảng Dimension, 10 khóa ngoại của Fact_Taxi_Trip và các bảng OLAP Cube.", "1. dbt Schema Tests (.yml): ")
-    add_bullet(doc, "Tệp tests/data-quality/verify_dds_integrity.sql kiểm tra 15 tiêu chí: tính duy nhất và NOT NULL của TripKey (T01), không có dòng mồ côi trên ĐẦY ĐỦ 10 khóa ngoại gồm cả PickupTimeKey và DropoffTimeKey (T02.1–T02.10), đủ 7 dòng sentinel Unknown -1 (T03) và logic 3 cờ KPI (T04.1–T04.3).", "2. Kiểm thử Toàn vẹn (15 Checks): ")
+    add_bullet(doc, "Khai báo trong tests/data-quality/dbt_schema_tests_spec.yml gồm unique, not_null, accepted_values (có quote: false cho cột số nguyên) và relationships trên toàn bộ 7 bảng Dimension, 10 khóa ngoại của Fact_Taxi_Trip và các bảng OLAP.", "1. dbt Schema Tests (.yml): ")
+    add_bullet(doc, "Tệp tests/data-quality/verify_dds_integrity.sql kiểm tra 16 tiêu chí: tính duy nhất và NOT NULL của TripKey (T01), không có dòng mồ côi trên đầy đủ 10 khóa ngoại (T02.1–T02.10), đủ 7 dòng sentinel Unknown -1 gồm Hour = -1 ở Dim_Time (T03), logic 3 cờ KPI (T04.1–T04.3) và tính nhất quán HasPolygonGeometry <=> GeometryGeoJSON IS NOT NULL (T05).", "2. Kiểm thử Toàn vẹn (16 Checks): ")
     add_bullet(doc, "Tệp tests/reconciliation/reconcile_staging_to_dds.sql dùng các CTE tổng hợp độc lập đối soát 8 chỉ tiêu (R01–R08): số dòng và 5 khoản tiền (total_amount, fare, tip, tolls, cbd_congestion_fee) giữa Stage ↔ DDS Fact, cùng số dòng và tổng tiền giữa DDS Fact ↔ OLAP Cube Grand Total (ngưỡng sai số <= 0,01 USD).", "3. Đối soát 3 Tầng (8 Checks): ")
 
     add_body(
         doc,
-        "Nhóm đã viết và chạy thực tế kịch bản tests/data-quality/verify_phase2_duckdb.py trên DuckDB 2.0.0 với dữ liệu "
-        "thật trích từ 2024-01.parquet (19 cột), 2025-05.parquet (20 cột), 2025-12.parquet và 265 vùng trong taxi+_zone_lookup.csv "
-        "(60.000 dòng mẫu kết hợp). Kết quả: 7/7 bảng Dimension đúng số dòng thiết kế, 5/5 bảng tầng olap dựng thành công, "
-        "7/7 truy vấn 5 phép toán OLAP chạy sạch, 15/15 bài test toàn vẹn PASS (0 vi phạm) và 8/8 đối soát PASS (abs_delta = 0,0).",
+        "Nhóm đã xây dựng và thực thi kịch bản tests/data-quality/verify_phase2_duckdb.py trên DuckDB 2.0.0 với dữ liệu "
+        "thật trích từ 2024-01.parquet (19 cột), 2025-05.parquet (20 cột), 2025-12.parquet, 265 vùng trong taxi+_zone_lookup.csv "
+        "và 263 vùng hình học trong taxi_zones.dbf (60.000 dòng mẫu kết hợp). Kết quả: 7/7 bảng Dimension đúng số dòng thiết kế "
+        "(chạy lại Dimension sau khi đã có Fact thành công, 263 TRUE / 3 FALSE ở HasPolygonGeometry), 7/7 bảng tầng olap dựng thành công, "
+        "9/9 truy vấn OLAP và BR-02 theo giờ thực thi thành công, 16/16 bài kiểm thử toàn vẹn PASS (0 vi phạm) và 8/8 phép đối soát PASS (chênh lệch = 0,0).",
         bold_prefix="Kết quả chạy kiểm chứng thực tế Giai đoạn 2: ",
     )
 
@@ -766,9 +764,9 @@ def build():
     add_body(
         doc,
         "Giai đoạn 2 của Nhóm 08 đã hoàn thành đầy đủ và đồng bộ từ phân tích yêu cầu nghiệp vụ, kiến trúc kho dữ liệu "
-        "4 tầng (etl, stage, dds, olap), mô hình hình sao Star Schema, thiết kế 3 OLAP Cube, luồng tự động hóa ETL "
+        "4 tầng (etl, stage, dds, olap), mô hình hình sao Star Schema, thiết kế 3 OLAP Cube cùng 4 bảng tổng hợp chuyên dụng, luồng tự động hóa ETL "
         "Mage.ai + dbt, khung kiểm thử tự động đến wireframe 4 trang Power BI. Toàn bộ mã nguồn SQL DDL, OLAP Cube "
-        "và bộ kiểm thử đã được xác minh chạy thành công 100% trên DuckDB 2.0.0."
+        "và bộ kiểm thử đã được xác minh thực thi thành công 100% trên DuckDB 2.0.0."
     )
     add_body(
         doc,
@@ -779,7 +777,7 @@ def build():
 
     add_h(doc, "Tài liệu Tham khảo", 1)
     add_body(doc, "[1] Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM. Đề cương Đồ án Thực hành CSC12107 – Information Systems for Business Intelligence (2026_DATH).")
-    add_body(doc, "[2] Tài liệu Seminar Thực hành môn BI: Topic 1 (Hướng dẫn cài đặt DuckDB, dbt, Mage.ai và đổ cơ bản), Topic 2 (ETL Source → Stage → DDS), Topic 3 (Tạo OLAP Cube trên DuckDB và khai thác Power BI).")
+    add_body(doc, "[2] Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM. Tài liệu hướng dẫn thực hành môn CSC12107: Cài đặt và vận hành DuckDB, dbt, Mage.ai, xây dựng OLAP Cube và khai thác Power BI, 2026.")
     add_body(doc, "[3] Ralph Kimball, Margy Ross. The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling, 3rd Edition, Wiley, 2013.")
     add_body(doc, "[4] NYC Taxi and Limousine Commission (TLC). Yellow Taxi Trip Records Data Dictionary (18/03/2025). https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page")
     add_body(doc, "[5] Nhóm 08. Báo cáo Giai đoạn 1: Mô tả nguồn dữ liệu và Khảo sát chất lượng dữ liệu NYC Yellow Taxi 2024–2025, tháng 11/2026.")
@@ -805,8 +803,8 @@ def build():
             ["sql/staging/01..04_stg_*.sql", "DuckDB DDL", "Bảng stage.yellow_tripdata, quarantine, zone_lookup/boundary, etl.batch_run."],
             ["sql/dds/dimensions/01..07_dim_*.sql", "DuckDB DDL & Seed", "Tạo và nạp 7 Dimensions (Dim_Date tới 2026-01-31, đủ sentinel -1)."],
             ["sql/dds/facts/01_fact_taxi_trip.sql\nsql/indexes/01_create_indexes.sql", "DuckDB DDL", "Fact_Taxi_Trip (SHA-256 PK, 10 FK, DOUBLE/BIGINT) và chiến lược ART/Zone Map."],
-            ["olap/models/01_olap_cubes.sql\nolap/queries/01_olap_operations_demo.sql", "DuckDB OLAP", "3 bảng OLAP Cube + 2 bảng Agg và 7 truy vấn cho 5 phép toán OLAP."],
-            ["tests/data-quality/verify_dds_integrity.sql\ntests/data-quality/dbt_schema_tests_spec.yml\ntests/data-quality/verify_phase2_duckdb.py", "Test Suite", "15 kiểm tra toàn vẹn (10 FK), dbt schema.yml và script kiểm chứng tự động."],
+            ["olap/models/01_olap_cubes.sql\nolap/queries/01_olap_operations_demo.sql", "DuckDB OLAP", "3 bảng OLAP Cube + 4 bảng Agg và 9 truy vấn cho 5 phép toán OLAP + BR-02 theo giờ."],
+            ["tests/data-quality/verify_dds_integrity.sql\ntests/data-quality/dbt_schema_tests_spec.yml\ntests/data-quality/verify_phase2_duckdb.py", "Test Suite", "16 kiểm tra toàn vẹn (10 FK + GeoJSON), dbt schema.yml và script kiểm chứng tự động."],
             ["tests/reconciliation/reconcile_staging_to_dds.sql", "Reconciliation", "8 kiểm tra đối soát Stage ↔ DDS Fact ↔ OLAP Cube (<= 0,01 USD)."],
         ],
         [6.3, 2.8, 6.8],

@@ -3,9 +3,18 @@
 -- Mô tả: Xây dựng tầng OLAP Cube (schema: olap) từ kho dữ liệu DDS bằng các
 --        toán tử SQL OLAP của DuckDB: ROLLUP(), CUBE(), GROUPING SETS(),
 --        GROUPING() và GROUPING_ID().
---        Thiết kế tách thành 3 Cube chuyên đề + 2 bảng tổng hợp tuyến/không gian
---        để phục vụ đủ 11 yêu cầu phân tích và 5 phép toán OLAP trên ~90M dòng
---        mà không gây bùng nổ tổ hợp.
+--        Bao gồm:
+--          • 3 OLAP Cube chuyên đề:
+--              1. olap.cube_trip_revenue        (giữ pickup_location_id tránh gộp
+--                 vùng trùng tên Corona/Governor's Island; đủ mẫu số tính AVG)
+--              2. olap.cube_pickup_dropoff_time (đủ DayOfWeekISO/DayName cho BR-04
+--                 & Heatmap Thứ x Khung giờ; đủ mẫu số)
+--              3. olap.cube_passenger_rate      (đủ mẫu số tip, speed, distance, total)
+--          • 4 bảng tổng hợp chuyên dụng cho Power BI:
+--              4. olap.agg_revenue_location_vendor_hourly  (BR-02 theo Giờ x Vùng x Vendor)
+--              5. olap.agg_revenue_daily_borough_vendor    (BR-02 theo Ngày x Quận x Vendor)
+--              6. olap.agg_routes_monthly                  (BR-06 Top N tuyến)
+--              7. olap.agg_zone_spatial                    (AR-05a Bản đồ GIS)
 -- ==============================================================================
 
 CREATE SCHEMA IF NOT EXISTS olap;
@@ -14,6 +23,9 @@ CREATE SCHEMA IF NOT EXISTS olap;
 -- CUBE 1: olap.cube_trip_revenue
 -- Phục vụ: BR-02, BR-03, AR-02 (T5 vs T6), AR-03 (Thành phần doanh thu/chuyến),
 --          AR-04 (MoM/YoY), AR-05b (Ma trận Borough x Tháng) & 5 phép toán OLAP.
+-- Lưu ý: Dùng cặp (pickup_location_id, pickup_zone) trong ROLLUP để không gộp
+--        nhầm các LocationID trùng tên (Corona: 56/57; Governor's Island: 103/104/105).
+--        Lưu đủ cột đếm mẫu số (nonnull/valid) để tính AVG chuẩn (6/2, không 6/3).
 -- ------------------------------------------------------------------------------
 CREATE OR REPLACE TABLE olap.cube_trip_revenue AS
 WITH base AS (
@@ -22,6 +34,7 @@ WITH base AS (
         d.Quarter                           AS quarter,
         d.Month                             AS month,
         l.Borough                           AS pickup_borough,
+        l.LocationID                        AS pickup_location_id,
         l.Zone                              AS pickup_zone,
         v.VendorAbbreviation                AS vendor_abbr,
         p.PaymentTypeName                   AS payment_type_name,
@@ -56,19 +69,30 @@ SELECT
     quarter,
     month,
     CASE
-        WHEN GROUPING(pickup_zone)    = 0 THEN 'Zone'
-        WHEN GROUPING(pickup_borough) = 0 THEN 'Borough'
+        WHEN GROUPING(pickup_location_id) = 0 THEN 'Zone'
+        WHEN GROUPING(pickup_borough)     = 0 THEN 'Borough'
         ELSE 'All'
     END                                     AS location_level,
-    CASE WHEN GROUPING(pickup_borough) = 1 THEN 'ALL' ELSE COALESCE(pickup_borough, 'Unknown') END AS pickup_borough,
-    CASE WHEN GROUPING(pickup_zone)    = 1 THEN 'ALL' ELSE COALESCE(pickup_zone, 'Unknown')    END AS pickup_zone,
-    CASE WHEN GROUPING(vendor_abbr)       = 1 THEN 'ALL' ELSE COALESCE(vendor_abbr, 'Unknown')       END AS vendor_abbr,
-    CASE WHEN GROUPING(payment_type_name) = 1 THEN 'ALL' ELSE COALESCE(payment_type_name, 'Unknown') END AS payment_type_name,
-    GROUPING_ID(year, quarter, month, pickup_borough, pickup_zone, vendor_abbr, payment_type_name) AS grouping_id,
+    CASE WHEN GROUPING(pickup_borough)     = 1 THEN 'ALL' ELSE COALESCE(pickup_borough, 'Unknown') END AS pickup_borough,
+    pickup_location_id,
+    CASE WHEN GROUPING(pickup_location_id) = 1 THEN 'ALL' ELSE COALESCE(pickup_zone, 'Unknown')    END AS pickup_zone,
+    CASE WHEN GROUPING(vendor_abbr)        = 1 THEN 'ALL' ELSE COALESCE(vendor_abbr, 'Unknown')    END AS vendor_abbr,
+    CASE WHEN GROUPING(payment_type_name)  = 1 THEN 'ALL' ELSE COALESCE(payment_type_name, 'Unknown') END AS payment_type_name,
+    GROUPING_ID(year, quarter, month, pickup_borough, pickup_location_id, vendor_abbr, payment_type_name) AS grouping_id,
+    -- Số đếm tổng & mẫu số hợp lệ (chống lệch trung bình khi có NULL)
     COUNT(*)                                                                AS trip_count,
     COUNT(*) FILTER (WHERE is_valid_for_kpi)                                AS valid_kpi_trips,
+    COUNT(*) FILTER (WHERE passenger_count >= 0)                            AS passenger_valid_trips,
     COALESCE(SUM(passenger_count) FILTER (WHERE passenger_count >= 0), 0)   AS recorded_passengers,
     COUNT(*) FILTER (WHERE passenger_count IS NULL)                         AS missing_passenger_trips,
+    COUNT(total_amount_usd)                                                 AS total_amount_nonnull_trips,
+    COUNT(fare_amount_usd)                                                  AS fare_amount_nonnull_trips,
+    COUNT(congestion_surcharge_usd)                                         AS congestion_nonnull_trips,
+    COUNT(airport_fee_usd)                                                  AS airport_fee_nonnull_trips,
+    COUNT(cbd_congestion_fee_usd)                                           AS cbd_nonnull_trips,
+    COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                        AS distance_valid_trips,
+    COUNT(*) FILTER (WHERE duration_minutes >= 0)                           AS duration_valid_trips,
+    -- Tổng độ đo
     SUM(total_amount_usd)                                                   AS total_amount_sum,
     COALESCE(SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0), 0)  AS gross_total_amount_sum,
     SUM(fare_amount_usd)                                                    AS fare_amount_sum,
@@ -85,20 +109,22 @@ SELECT
 FROM base
 GROUP BY
     ROLLUP (year, quarter, month),
-    ROLLUP (pickup_borough, pickup_zone),
+    ROLLUP (pickup_borough, (pickup_location_id, pickup_zone)),
     CUBE (vendor_abbr, payment_type_name);
 
 -- ------------------------------------------------------------------------------
 -- CUBE 2: olap.cube_pickup_dropoff_time
 -- Phục vụ: BR-01 (Ngày -> Tháng -> Năm), BR-04 (Lượt đón/trả theo khung giờ,
---          thứ, tháng), AR-05b (Xu hướng theo giờ Weekday vs Weekend).
+--          thứ trong tuần DayOfWeekISO, tháng), AR-05b (Xu hướng 24 giờ & Heatmap).
+-- Lưu ý: Vai trò Dropoff có 774 lượt trả sang đầu 01/2026; khi báo cáo 2 năm
+--        2024–2025 lọc thêm WHERE year IN (2024, 2025).
 -- ------------------------------------------------------------------------------
 CREATE OR REPLACE TABLE olap.cube_pickup_dropoff_time AS
 WITH events AS (
     SELECT
         'Pickup' AS event_role,
         d.Year AS year, d.Quarter AS quarter, d.Month AS month, d.FullDate AS full_date,
-        d.IsWeekend AS is_weekend,
+        d.DayOfWeekISO AS day_of_week_iso, d.DayName AS day_name, d.IsWeekend AS is_weekend,
         t.TimeOfDay AS time_of_day, t.Hour AS hour,
         f.passenger_count, f.total_amount_usd
     FROM dds.Fact_Taxi_Trip f
@@ -108,7 +134,7 @@ WITH events AS (
     SELECT
         'Dropoff' AS event_role,
         d.Year AS year, d.Quarter AS quarter, d.Month AS month, d.FullDate AS full_date,
-        d.IsWeekend AS is_weekend,
+        d.DayOfWeekISO AS day_of_week_iso, d.DayName AS day_name, d.IsWeekend AS is_weekend,
         t.TimeOfDay AS time_of_day, t.Hour AS hour,
         f.passenger_count, f.total_amount_usd
     FROM dds.Fact_Taxi_Trip f
@@ -125,13 +151,17 @@ SELECT
         ELSE 'All'
     END AS date_level,
     year, quarter, month, full_date,
-    CASE WHEN GROUPING(is_weekend)  = 1 THEN 'ALL' ELSE CASE WHEN is_weekend THEN 'Weekend' ELSE 'Weekday' END END AS day_type,
-    CASE WHEN GROUPING(time_of_day) = 1 THEN 'ALL' ELSE time_of_day END AS time_of_day,
+    day_of_week_iso,
+    CASE WHEN GROUPING(day_of_week_iso) = 1 THEN 'ALL' ELSE day_name END AS day_name,
+    CASE WHEN GROUPING(is_weekend)      = 1 THEN 'ALL' ELSE CASE WHEN is_weekend THEN 'Weekend' ELSE 'Weekday' END END AS day_type,
+    CASE WHEN GROUPING(time_of_day)     = 1 THEN 'ALL' ELSE time_of_day END AS time_of_day,
     hour,
-    GROUPING_ID(year, quarter, month, full_date, time_of_day, hour, is_weekend) AS grouping_id,
+    GROUPING_ID(year, quarter, month, full_date, day_of_week_iso, time_of_day, hour, is_weekend) AS grouping_id,
     COUNT(*)                                                                AS event_count,
+    COUNT(*) FILTER (WHERE passenger_count >= 0)                            AS passenger_valid_events,
     COALESCE(SUM(passenger_count) FILTER (WHERE passenger_count >= 0), 0)   AS recorded_passengers,
     COUNT(*) FILTER (WHERE passenger_count IS NULL)                         AS missing_passenger_events,
+    COUNT(total_amount_usd)                                                 AS total_amount_nonnull_events,
     SUM(total_amount_usd)                                                   AS total_amount_sum
 FROM events
 GROUP BY
@@ -139,8 +169,10 @@ GROUP BY
     ROLLUP (year, quarter, month, full_date),
     GROUPING SETS (
         (time_of_day, hour, is_weekend),
+        (time_of_day, day_of_week_iso, day_name),
         (time_of_day, is_weekend),
         (hour, is_weekend),
+        (day_of_week_iso, day_name),
         ()
     );
 
@@ -180,17 +212,64 @@ SELECT
     CASE WHEN GROUPING(rate_code_name)       = 1 THEN 'ALL' ELSE rate_code_name       END AS rate_code_name,
     CASE WHEN GROUPING(trip_distance_bucket) = 1 THEN 'ALL' ELSE trip_distance_bucket END AS trip_distance_bucket,
     GROUPING_ID(year, month, passenger_group_name, rate_code_name, trip_distance_bucket)  AS grouping_id,
-    COUNT(*)                                                AS trip_count,
-    COUNT(*) FILTER (WHERE is_tip_eligible)                 AS tip_eligible_trips,
-    SUM(tip_pct) FILTER (WHERE is_tip_eligible)             AS tip_pct_sum,
-    COUNT(*) FILTER (WHERE is_speed_eligible)               AS speed_eligible_trips,
-    SUM(speed_mph) FILTER (WHERE is_speed_eligible)         AS speed_mph_sum,
+    COUNT(*)                                                        AS trip_count,
+    COUNT(*) FILTER (WHERE is_tip_eligible)                         AS tip_eligible_trips,
+    SUM(tip_pct) FILTER (WHERE is_tip_eligible)                     AS tip_pct_sum,
+    COUNT(*) FILTER (WHERE is_speed_eligible)                       AS speed_eligible_trips,
+    SUM(speed_mph) FILTER (WHERE is_speed_eligible)                 AS speed_mph_sum,
+    COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                AS distance_valid_trips,
     SUM(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0) AS trip_distance_sum,
-    SUM(total_amount_usd)                                   AS total_amount_sum
+    COUNT(total_amount_usd)                                         AS total_amount_nonnull_trips,
+    SUM(total_amount_usd)                                           AS total_amount_sum
 FROM base
 GROUP BY
     ROLLUP (year, month),
     CUBE (passenger_group_name, rate_code_name, trip_distance_bucket);
+
+-- ------------------------------------------------------------------------------
+-- BẢNG TỔNG HỢP CHUYÊN DỤNG CHO BR-02 (Giờ & Ngày x Khu vực x Vendor)
+-- ------------------------------------------------------------------------------
+-- 4a. Doanh thu theo Tháng x Khu vực (Borough/Zone) x Vendor x Giờ trong ngày
+CREATE OR REPLACE TABLE olap.agg_revenue_location_vendor_hourly AS
+SELECT
+    d.Year                                                  AS year,
+    d.Month                                                 AS month,
+    l.Borough                                               AS pickup_borough,
+    l.LocationID                                            AS pickup_location_id,
+    l.Zone                                                  AS pickup_zone,
+    v.VendorAbbreviation                                    AS vendor_abbr,
+    t.TimeOfDay                                             AS time_of_day,
+    t.Hour                                                  AS hour,
+    COUNT(*)                                                AS trip_count,
+    COUNT(f.total_amount_usd)                               AS total_amount_nonnull_trips,
+    SUM(f.total_amount_usd)                                 AS total_amount_sum,
+    COALESCE(SUM(f.total_amount_usd) FILTER (WHERE f.total_amount_usd > 0), 0) AS gross_total_amount_sum,
+    SUM(f.fare_amount_usd)                                  AS fare_amount_sum
+FROM dds.Fact_Taxi_Trip f
+JOIN dds.Dim_Date     d ON f.PickupDateKey     = d.DateKey
+JOIN dds.Dim_Time     t ON f.PickupTimeKey     = t.TimeKey
+JOIN dds.Dim_Location l ON f.PickupLocationKey = l.LocationKey
+JOIN dds.Dim_Vendor   v ON f.VendorKey         = v.VendorKey
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8;
+
+-- 4b. Doanh thu theo từng Ngày cụ thể x Quận (Borough) x Vendor
+CREATE OR REPLACE TABLE olap.agg_revenue_daily_borough_vendor AS
+SELECT
+    d.Year                                                  AS year,
+    d.Month                                                 AS month,
+    d.FullDate                                              AS full_date,
+    l.Borough                                               AS pickup_borough,
+    v.VendorAbbreviation                                    AS vendor_abbr,
+    COUNT(*)                                                AS trip_count,
+    COUNT(f.total_amount_usd)                               AS total_amount_nonnull_trips,
+    SUM(f.total_amount_usd)                                 AS total_amount_sum,
+    COALESCE(SUM(f.total_amount_usd) FILTER (WHERE f.total_amount_usd > 0), 0) AS gross_total_amount_sum,
+    SUM(f.fare_amount_usd)                                  AS fare_amount_sum
+FROM dds.Fact_Taxi_Trip f
+JOIN dds.Dim_Date     d ON f.PickupDateKey     = d.DateKey
+JOIN dds.Dim_Location l ON f.PickupLocationKey = l.LocationKey
+JOIN dds.Dim_Vendor   v ON f.VendorKey         = v.VendorKey
+GROUP BY 1, 2, 3, 4, 5;
 
 -- ------------------------------------------------------------------------------
 -- BẢNG TỔNG HỢP BỔ TRỢ CHO POWER BI: Tuyến đường Top N & Bản đồ Không gian GIS
@@ -206,7 +285,8 @@ SELECT
     ld.Borough          AS dropoff_borough,
     ld.Zone             AS dropoff_zone,
     COUNT(*)            AS route_trip_count,
-    SUM(f.total_amount_usd) AS route_total_revenue
+    COUNT(f.total_amount_usd) AS total_amount_nonnull_trips,
+    SUM(f.total_amount_usd)   AS route_total_revenue
 FROM dds.Fact_Taxi_Trip f
 JOIN dds.Dim_Date     d  ON f.PickupDateKey      = d.DateKey
 JOIN dds.Dim_Location lp ON f.PickupLocationKey  = lp.LocationKey

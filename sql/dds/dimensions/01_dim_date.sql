@@ -1,8 +1,10 @@
 -- ==============================================================================
 -- Script: 01_dim_date.sql (DuckDB)
 -- Mô tả: Tạo bảng Chiều Ngày (dds.Dim_Date) và sinh dữ liệu từ 2024-01-01 đến
---        2026-01-31 (762 ngày, bảo toàn các chuyến đón 31/12/2025 trả rạng sáng
---        01/01/2026) cùng bản ghi mặc định Unknown (-1) = tổng 763 dòng.
+--        2026-01-31 (762 ngày, bảo toàn 774 chuyến đón cuối 2025 trả sang đầu
+--        tháng 01/2026) cùng bản ghi mặc định Unknown (-1) = tổng 763 dòng.
+--        Đánh dấu đầy đủ cả ngày lễ cố định và ngày lễ động liên bang Hoa Kỳ
+--        (MLK Day, Presidents' Day, Memorial Day, Labor Day, Columbus Day, Thanksgiving).
 -- Schema: dds
 -- ==============================================================================
 
@@ -45,6 +47,18 @@ SELECT
     CAST(EXTRACT(ISODOW FROM d) AS TINYINT)                             AS DayOfWeekISO,
     strftime(d, '%A')                                                   AS DayName,
     EXTRACT(ISODOW FROM d) IN (6, 7)                                    AS IsWeekend,
-    -- Các ngày lễ liên bang cố định phổ biến tại NYC (có thể mở rộng danh mục lễ động)
-    (strftime(d, '%m-%d') IN ('01-01', '06-19', '07-04', '11-11', '12-25')) AS IsHoliday
+    -- Đầy đủ ngày lễ liên bang Hoa Kỳ (cố định + động) năm 2024–01/2026 tại NYC
+    (
+        strftime(d, '%m-%d') IN ('01-01', '06-19', '07-04', '11-11', '12-25')
+        OR CAST(d AS DATE) IN (
+            -- 2024 floating federal holidays: MLK, Presidents', Memorial, Labor, Columbus, Thanksgiving
+            DATE '2024-01-15', DATE '2024-02-19', DATE '2024-05-27',
+            DATE '2024-09-02', DATE '2024-10-14', DATE '2024-11-28',
+            -- 2025 floating federal holidays
+            DATE '2025-01-20', DATE '2025-02-17', DATE '2025-05-26',
+            DATE '2025-09-01', DATE '2025-10-13', DATE '2025-11-27',
+            -- 2026-01 floating federal holiday (MLK Day)
+            DATE '2026-01-19'
+        )
+    )                                                                   AS IsHoliday
 FROM generate_series(DATE '2024-01-01', DATE '2026-01-31', INTERVAL 1 DAY) AS t(d);

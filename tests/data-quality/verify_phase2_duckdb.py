@@ -1,8 +1,10 @@
 """Verify all Phase 2 DuckDB DDL, OLAP Cube models, 5 OLAP operations,
-and integrity/reconciliation test suites against real local sample rows
-(2024 + 2025 Parquet + Taxi Zone Lookup CSV).
+re-run idempotency, HasPolygonGeometry consistency, duplicate-zone separation,
+and integrity/reconciliation test suites against real local sample data
+(2024 + 2025 Parquet + Taxi Zone Lookup CSV + Taxi Zone Boundary DBF).
 """
 from __future__ import annotations
+import struct
 import sys
 from pathlib import Path
 
@@ -19,22 +21,48 @@ def run_sql_file(con: duckdb.DuckDBPyConnection, rel_path: str) -> None:
     con.execute(sql_text)
 
 
+def read_boundary_location_ids_from_dbf(dbf_path: Path) -> list[int]:
+    """Read unique LocationIDs directly from the real taxi_zones.dbf without external GIS libs."""
+    raw = dbf_path.read_bytes()
+    num_records = struct.unpack("<I", raw[4:8])[0]
+    header_len = struct.unpack("<H", raw[8:10])[0]
+    rec_len = struct.unpack("<H", raw[10:12])[0]
+    fields = []
+    pos = 32
+    while raw[pos] != 0x0D:
+        name = raw[pos : pos + 11].split(b"\x00", 1)[0].decode("ascii", errors="ignore")
+        flen = raw[pos + 16]
+        fields.append((name, flen))
+        pos += 32
+    ids: set[int] = set()
+    for i in range(num_records):
+        rec = raw[header_len + i * rec_len : header_len + (i + 1) * rec_len]
+        if rec[:1] == b"*":
+            continue
+        offset = 1
+        for name, flen in fields:
+            val = rec[offset : offset + flen].decode("utf-8", errors="ignore").strip()
+            offset += flen
+            if name == "LocationID" and val:
+                ids.add(int(float(val)))
+    return sorted(ids)
+
+
 def main() -> int:
     (ROOT / "tmp" / "duckdb_spill").mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(":memory:")
 
-    # 1. Execute database, staging, dimensions, fact, indexes DDL
-    ddl_files = [
+    # 1. Execute database & staging DDL
+    for f in [
         "sql/database/01_create_database.sql",
         "sql/staging/01_stg_yellow_tripdata.sql",
         "sql/staging/02_stg_quarantine_tripdata.sql",
         "sql/staging/03_stg_taxi_zone_lookup.sql",
         "sql/staging/04_stg_batch_run.sql",
-    ]
-    for f in ddl_files:
+    ]:
         run_sql_file(con, f)
 
-    # Load real Taxi Zones Lookup CSV (265 rows) into stage.taxi_zone_lookup
+    # Load real Taxi Zones Lookup CSV (265 rows)
     lookup_csv = (ROOT / "data/Taxi Zones Lookup/taxi+_zone_lookup.csv").as_posix()
     con.execute(f"""
         INSERT INTO stage.taxi_zone_lookup (location_id, borough, zone, service_zone)
@@ -42,8 +70,18 @@ def main() -> int:
         FROM read_csv_auto('{lookup_csv}', header=true);
     """)
 
-    # Execute 7 Dimension DDLs + Fact DDL + Indexes
-    dds_files = [
+    # Load real 263 LocationIDs from taxi_zones.dbf into stage.taxi_zone_boundary
+    boundary_ids = read_boundary_location_ids_from_dbf(
+        ROOT / "data/Taxi Zones Boundary/taxi_zones/taxi_zones.dbf"
+    )
+    assert len(boundary_ids) == 263, f"Expected 263 boundary IDs, got {len(boundary_ids)}"
+    con.executemany(
+        "INSERT INTO stage.taxi_zone_boundary (location_id, geometry_geojson) VALUES (?, ?)",
+        [(lid, f'{{"type":"Polygon","location_id":{lid}}}') for lid in boundary_ids],
+    )
+
+    # 2. Execute 7 Dimension DDLs + Fact DDL + Indexes
+    for f in [
         "sql/dds/dimensions/01_dim_date.sql",
         "sql/dds/dimensions/02_dim_time.sql",
         "sql/dds/dimensions/03_dim_location.sql",
@@ -53,11 +91,16 @@ def main() -> int:
         "sql/dds/dimensions/07_dim_passenger_group.sql",
         "sql/dds/facts/01_fact_taxi_trip.sql",
         "sql/indexes/01_create_indexes.sql",
-    ]
-    for f in dds_files:
+    ]:
         run_sql_file(con, f)
 
-    # Verify Dimension row counts
+    # Verify re-run idempotency: re-running Dim_Date & Dim_Location AFTER Fact exists must succeed!
+    run_sql_file(con, "sql/dds/dimensions/01_dim_date.sql")
+    run_sql_file(con, "sql/dds/dimensions/03_dim_location.sql")
+    print("=== RE-RUN IDEMPOTENCY ===")
+    print("  [PASS] Re-running Dim_Date and Dim_Location after Fact exists succeeded cleanly.")
+
+    # Verify Dimension row counts & HasPolygonGeometry exact split (263 TRUE, 3 FALSE: -1, 264, 265)
     expected_dims = {
         "dds.Dim_Date": 763,
         "dds.Dim_Time": 1441,
@@ -67,13 +110,25 @@ def main() -> int:
         "dds.Dim_RateCode": 8,
         "dds.Dim_PassengerGroup": 7,
     }
-    print("=== DIMENSION ROW COUNTS ===")
+    print("\n=== DIMENSION ROW COUNTS & SPECIAL CHECKS ===")
     for tbl, exp in expected_dims.items():
         cnt = con.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
         assert cnt == exp, f"{tbl}: expected {exp}, got {cnt}"
         print(f"  [PASS] {tbl}: {cnt} rows")
 
-    # 2. Load real sample from 2024-01 (19 cols), 2025-05 (20 cols), and 2025-12 (midnight rollover)
+    geo_true, geo_false = con.execute(
+        "SELECT COUNT(*) FILTER (WHERE HasPolygonGeometry), COUNT(*) FILTER (WHERE NOT HasPolygonGeometry) FROM dds.Dim_Location"
+    ).fetchone()
+    assert (geo_true, geo_false) == (263, 3), f"Expected (263, 3), got {(geo_true, geo_false)}"
+    print(f"  [PASS] dds.Dim_Location HasPolygonGeometry: {geo_true} TRUE, {geo_false} FALSE (-1, 264, 265)")
+
+    holidays_may = con.execute(
+        "SELECT COUNT(*) FROM dds.Dim_Date WHERE Month = 5 AND IsHoliday"
+    ).fetchone()[0]
+    assert holidays_may == 2, f"Expected 2 Memorial Days in May 2024/2025, got {holidays_may}"
+    print(f"  [PASS] dds.Dim_Date May floating holidays (Memorial Day 2024 & 2025): {holidays_may}")
+
+    # 3. Load real sample from 2024-01 (19 cols), 2025-05 (20 cols), and 2025-12
     samples = [
         ("data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-01.parquet", 2024, 1, False),
         ("data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-05.parquet", 2025, 5, True),
@@ -111,7 +166,7 @@ def main() -> int:
             LIMIT 20000;
         """)
 
-    # 3. Transform Stage -> dds.Fact_Taxi_Trip using the STTM logic
+    # 4. Transform Stage -> dds.Fact_Taxi_Trip
     con.execute("""
         WITH staged AS (
             SELECT
@@ -183,13 +238,15 @@ def main() -> int:
         ORDER BY 2, 6;
     """)
 
-    # 4. Build OLAP Cubes
+    # 5. Build OLAP Cubes & Agg tables
     run_sql_file(con, "olap/models/01_olap_cubes.sql")
-    print("\n=== OLAP CUBE ROW COUNTS ===")
+    print("\n=== OLAP CUBE & AGG TABLE ROW COUNTS ===")
     for tbl in [
         "olap.cube_trip_revenue",
         "olap.cube_pickup_dropoff_time",
         "olap.cube_passenger_rate",
+        "olap.agg_revenue_location_vendor_hourly",
+        "olap.agg_revenue_daily_borough_vendor",
         "olap.agg_routes_monthly",
         "olap.agg_zone_spatial",
     ]:
@@ -197,24 +254,29 @@ def main() -> int:
         assert cnt > 0, f"{tbl} is empty!"
         print(f"  [PASS] {tbl}: {cnt} rows")
 
-    # 5. Execute all 5 OLAP operations demo queries
+    # 6. Execute all OLAP demo queries (5 OLAP ops + DayOfWeek + BR-02 Hourly)
     olap_sql = (ROOT / "olap/queries/01_olap_operations_demo.sql").read_text(encoding="utf-8")
-    stmts = [s.strip() for s in olap_sql.split(";") if s.strip() and not all(ln.strip().startswith("--") or not ln.strip() for ln in s.strip().splitlines())]
-    print(f"\n=== 5 OLAP OPERATIONS ({len(stmts)} queries) ===")
+    no_comments = "\n".join(ln for ln in olap_sql.splitlines() if not ln.lstrip().startswith("--"))
+    stmts = [s.strip() for s in no_comments.split(";") if s.strip()]
+    print(f"\n=== OLAP OPERATIONS & BR-02 HOURLY ({len(stmts)} queries) ===")
     for idx, stmt in enumerate(stmts, 1):
         rows = con.execute(stmt).fetchall()
         print(f"  [PASS] OLAP Query #{idx}: returned {len(rows)} rows")
 
-    # 6. Execute verify_dds_integrity.sql
+    # 7. Execute verify_dds_integrity.sql (16 checks)
     print("\n=== DDS INTEGRITY TEST SUITE ===")
-    integrity_rows = con.execute((ROOT / "tests/data-quality/verify_dds_integrity.sql").read_text(encoding="utf-8")).fetchall()
+    integrity_rows = con.execute(
+        (ROOT / "tests/data-quality/verify_dds_integrity.sql").read_text(encoding="utf-8")
+    ).fetchall()
     for tid, name, viol, status in integrity_rows:
         print(f"  [{status}] {tid}: {name} (violations={viol})")
         assert status == "PASS", f"Integrity test {tid} failed!"
 
-    # 7. Execute reconcile_staging_to_dds.sql
+    # 8. Execute reconcile_staging_to_dds.sql (8 checks)
     print("\n=== STAGING <-> DDS <-> OLAP RECONCILIATION ===")
-    reconcile_rows = con.execute((ROOT / "tests/reconciliation/reconcile_staging_to_dds.sql").read_text(encoding="utf-8")).fetchall()
+    reconcile_rows = con.execute(
+        (ROOT / "tests/reconciliation/reconcile_staging_to_dds.sql").read_text(encoding="utf-8")
+    ).fetchall()
     for cid, metric, lval, rval, delta, tol, status in reconcile_rows:
         print(f"  [{status}] {cid}: {metric} | left={lval} right={rval} delta={delta}")
         assert status == "PASS", f"Reconciliation {cid} failed!"

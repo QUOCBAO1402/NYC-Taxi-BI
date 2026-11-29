@@ -34,7 +34,7 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
 | | `PassengerGroupKey` | `INTEGER` | `NOT NULL`, FK `Dim_PassengerGroup` | Surrogate key phân nhóm hành khách |
 | **Base Measures** | `passenger_count` | `BIGINT` | `NULL` | Giữ nguyên nguồn (`NULL` ở Flex Fare, không điền 1) |
 | | `trip_distance_miles` | `DOUBLE` | `NULL` | Quãng đường (mile) |
-| | `trip_distance_bucket` | `VARCHAR` | `NOT NULL` | 6 phân khúc cự ly phục vụ BR-05 (`Invalid/Zero`, `<1`, `1-3`, `3-5`, `5-10`, `>10 mi`) |
+| | `trip_distance_bucket` | `VARCHAR` | `NOT NULL` | 6 phân khúc cự ly chuẩn BR-05: `Invalid/Zero`, `< 1 mile`, `1-3 miles`, `3-5 miles`, `5-10 miles`, `> 10 miles` |
 | | `fare_amount_usd` | `DOUBLE` | `NULL` | Tiền cước đồng hồ (USD; giữ số âm để tính Net) |
 | | `extra_usd` | `DOUBLE` | `NULL` | Phụ phí giờ cao điểm / đêm (USD) |
 | | `mta_tax_usd` | `DOUBLE` | `NULL` | Thuế MTA (USD) |
@@ -64,9 +64,9 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
 
 | Bảng Dimension | PK / NK | Số dòng | Thuộc tính & Phân cấp chính | Chiến lược nạp dbt |
 | :--- | :--- | :---: | :--- | :--- |
-| **`dds.Dim_Date`** | PK `DateKey (INT)`<br>AK `FullDate (DATE)` | **763** | `2024-01-01` → **`2026-01-31`** (bảo toàn chuyến trả rạng sáng 01/01/2026) + `-1` Unknown. Phân cấp: `Year → Quarter → Month → FullDate`; `DayOfWeekISO (1–7)`, `DayName`, `IsWeekend`, `IsHoliday`. | `table` (sinh bằng `generate_series`) |
-| **`dds.Dim_Time`** | PK `TimeKey (INT)`<br>`0..2359`, `-1` | **1.441** | `TimeValue (TIME)`, `Hour (0–23)`, `Minute (0–59)`, `TimeLabel ('HH:MM')`, `TimeOfDay` (5 khung giờ), `IsRushHour (BOOLEAN)`. | `table` (sinh bằng `range(0, 1440)`) |
-| **`dds.Dim_Location`** | PK `LocationKey (INT)`<br>AK `LocationID (INT)` | **266** | 265 mã vùng TLC + `-1`. Phân cấp: `Borough → Zone`, `ServiceZone`, `HasPolygonGeometry (BOOLEAN: FALSE cho 264/265)`, `GeometryGeoJSON (VARCHAR, EPSG:4326)`. | SCD Type 1 (`incremental`), hỗ trợ `dbt snapshot` SCD2 |
+| **`dds.Dim_Date`** | PK `DateKey (INT)`<br>AK `FullDate (DATE)` | **763** | `2024-01-01` → **`2026-01-31`** (bảo toàn 774 chuyến trả đầu tháng 01/2026) + `-1` Unknown. Phân cấp: `Year → Quarter → Month → FullDate`; `DayOfWeekISO (1–7)`, `DayName`, `IsWeekend`, `IsHoliday` (đủ ngày lễ cố định & động liên bang Mỹ gồm Memorial Day). | `table` (sinh bằng `generate_series`) |
+| **`dds.Dim_Time`** | PK `TimeKey (INT)`<br>`0..2359`, `-1` | **1.441** | `TimeValue (TIME, NULL ở -1)`, `Hour (0–23, -1 cho Unknown để không trộn vào 00h)`, `Minute (0–59, -1)`, `TimeLabel ('HH:MM')`, `TimeOfDay` (5 khung giờ), `IsRushHour (BOOLEAN)`. | `table` (sinh bằng `range(0, 1440)`) |
+| **`dds.Dim_Location`** | PK `LocationKey (INT)`<br>AK `LocationID (INT)` | **266** | 265 mã vùng TLC + `-1`. Phân cấp: `Borough → Zone`, `ServiceZone`, `HasPolygonGeometry` (`GeometryGeoJSON IS NOT NULL` — `TRUE` cho 263 vùng có hình, `FALSE` cho `-1, 264, 265`), `GeometryGeoJSON (VARCHAR, EPSG:4326)`. | SCD Type 1 (`incremental`), hỗ trợ `dbt snapshot` SCD2 |
 | **`dds.Dim_Vendor`** | PK `VendorKey (INT)`<br>AK `VendorID (INT)` | **5** | `1 = Creative Mobile Technologies, LLC (CMT)`, `2 = Curb Mobility, LLC (VTS / Curb)`, `6 = Myle Technologies Inc (Myle)`, `7 = Helix (Helix)`, `-1 = Unknown`. | SCD Type 1 (`table`/`incremental`) |
 | **`dds.Dim_PaymentType`** | PK `PaymentTypeKey (INT)`<br>AK `PaymentTypeID (INT)` | **8** | Chuẩn TLC 18/03/2025: `0 = Flex Fare trip`, `1 = Credit card`, `2 = Cash`, `3 = No charge`, `4 = Dispute`, `5 = Unknown`, `6 = Voided trip`, `-1 = Unknown`; cờ `IsDigitalPayment`. | SCD Type 1 (`table`/`incremental`) |
 | **`dds.Dim_RateCode`** | PK `RateCodeKey (INT)`<br>AK `RateCodeID (INT)` | **8** | Chuẩn TLC 18/03/2025: `1 = Standard rate`, `2 = JFK (Flat Rate)`, `3 = Newark`, `4 = Nassau or Westchester`, `5 = Negotiated fare`, `6 = Group ride`, `99 = Null or Unknown rate`, `-1 = Unknown`; cờ `IsFlatRate`. | SCD Type 1 (`table`/`incremental`) |
@@ -83,26 +83,33 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
   ```sql
   GROUP BY
       ROLLUP (year, quarter, month),
-      ROLLUP (pickup_borough, pickup_zone),
+      ROLLUP (pickup_borough, (pickup_location_id, pickup_zone)),
       CUBE (vendor_abbr, payment_type_name)
   ```
+  *(Dùng cặp `(pickup_location_id, pickup_zone)` để không gộp nhầm các vùng trùng tên `Corona` [56, 57] và `Governor's Island...` [103, 104, 105]).*
 - **Gắn nhãn mức tổng hợp (`GROUPING()`):**
   - `date_level`: `'Month' / 'Quarter' / 'Year' / 'All'`
   - `location_level`: `'Zone' / 'Borough' / 'All'`
-  - `vendor_abbr`: `'ALL'` khi `GROUPING(vendor_abbr) = 1`
-  - `payment_type_name`: `'ALL'` khi `GROUPING(payment_type_name) = 1`
-  - `grouping_id`: `GROUPING_ID(year, quarter, month, pickup_borough, pickup_zone, vendor_abbr, payment_type_name)`
-- **Độ đo lưu sẵn:** `trip_count`, `valid_kpi_trips`, `recorded_passengers`, `missing_passenger_trips`, `total_amount_sum`, `gross_total_amount_sum`, `fare_amount_sum`, `tip_amount_sum`, `tolls_amount_sum`, `extra_sum`, `congestion_surcharge_sum`, `airport_fee_sum`, `cbd_congestion_fee_sum`, `trip_distance_sum`, `duration_minutes_sum`.
+  - `vendor_abbr`, `payment_type_name`: `'ALL'` khi `GROUPING(...) = 1`
+  - `grouping_id`: `GROUPING_ID(year, quarter, month, pickup_borough, pickup_location_id, vendor_abbr, payment_type_name)`
+- **Độ đo & Mẫu số chuẩn (tránh lệch AVG khi có NULL):** Lưu đầy đủ cả tổng (`*_sum`) lẫn số dòng hợp lệ (`passenger_valid_trips`, `total_amount_nonnull_trips`, `fare_amount_nonnull_trips`, `congestion_nonnull_trips`, `airport_fee_nonnull_trips`, `cbd_nonnull_trips`, `distance_valid_trips`, `duration_valid_trips`) để phép chia trung bình luôn đúng theo đúng số dòng có dữ liệu.
 
 ### 4.2. `olap.cube_pickup_dropoff_time` (Phục vụ BR-01, BR-04, AR-05a, AR-05b)
-- **Mệnh đề OLAP:** Thực hiện tổng hợp song song cho cả vai trò **Pickup** (`event_role = 'Pickup'`) và **Dropoff** (`event_role = 'Dropoff'`):
+- **Mệnh đề OLAP:** Thực hiện tổng hợp song song cho cả vai trò **Pickup** (`event_role = 'Pickup'`) và **Dropoff** (`event_role = 'Dropoff'`), bổ sung đầy đủ **`day_of_week_iso` / `day_name`** cho BR-04 & Heatmap Thứ × Khung giờ:
   ```sql
   GROUP BY
       event_role,
       ROLLUP (year, quarter, month, full_date),
-      GROUPING SETS ((time_of_day, hour, is_weekend), (time_of_day, is_weekend), (hour, is_weekend), ())
+      GROUPING SETS (
+          (time_of_day, hour, is_weekend),
+          (time_of_day, day_of_week_iso, day_name),
+          (time_of_day, is_weekend),
+          (hour, is_weekend),
+          (day_of_week_iso, day_name),
+          ()
+      )
   ```
-- **Công dụng:** Cho phép **ROLL-UP** mượt từ `Day → Month → Quarter → Year` và **DRILL-DOWN** từ `Year → Quarter → Month → Day` hoặc vào từng khung giờ 0–23h phân tách `Weekday / Weekend`.
+- **Công dụng:** Cho phép **ROLL-UP / DRILL-DOWN** mượt giữa `Year ↔ Quarter ↔ Month ↔ Day`, phân tích theo 7 thứ trong tuần và 24 giờ (`Weekday / Weekend`). *(Với vai trò `Dropoff`, lọc `year IN (2024, 2025)` khi trình bày báo cáo 2 năm để tách riêng 774 lượt trả đầu 01/2026).*
 
 ### 4.3. `olap.cube_passenger_rate` (Phục vụ BR-05 & AR-01)
 - **Mệnh đề OLAP:**
@@ -111,11 +118,13 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
       ROLLUP (year, month),
       CUBE (passenger_group_name, rate_code_name, trip_distance_bucket)
   ```
-- **Độ đo lưu sẵn:** `trip_count`, `tip_eligible_trips`, `tip_pct_sum` (để tính `AVG = tip_pct_sum / NULLIF(tip_eligible_trips, 0)` không bị sai số trung bình của trung bình), `speed_eligible_trips`, `speed_mph_sum`, `distance_valid_trips`, `trip_distance_sum`, `total_amount_sum`.
+- **Độ đo & Mẫu số chuẩn:** `trip_count`, `tip_eligible_trips`, `tip_pct_sum`, `speed_eligible_trips`, `speed_mph_sum`, `distance_valid_trips`, `trip_distance_sum`, `total_amount_nonnull_trips`, `total_amount_sum`.
 
-### 4.4. `olap.agg_routes_monthly` & `olap.agg_zone_spatial` (Phục vụ BR-06 & AR-05a)
-- `olap.agg_routes_monthly`: Gom theo `(year, month, pickup_location_id, dropoff_location_id, pickup_borough, pickup_zone, dropoff_borough, dropoff_zone)` để xếp hạng **Top N tuyến** bằng `DENSE_RANK()` siêu nhanh trên Power BI.
-- `olap.agg_zone_spatial`: Gom lượt đón (`pickup_count`), lượt trả (`dropoff_count`) và doanh thu theo `(year, month, location_id, borough, zone, has_polygon_geometry)` để vẽ bản đồ GIS 263 polygon và thẻ cảnh báo mã 264/265.
+### 4.4. 4 Bảng Tổng hợp Chuyên dụng cho Power BI (BR-02, BR-06 & AR-05a)
+- `olap.agg_revenue_location_vendor_hourly`: Gom theo `(year, month, pickup_borough, pickup_location_id, pickup_zone, vendor_abbr, time_of_day, hour)` — trả lời trực tiếp BR-02 *"doanh thu tại khu vực X của hãng Y lúc 8 giờ sáng"* mà không làm phình `cube_trip_revenue`.
+- `olap.agg_revenue_daily_borough_vendor`: Gom theo `(year, month, full_date, pickup_borough, vendor_abbr)` — phục vụ doanh thu theo từng ngày cụ thể × quận × hãng xe (BR-02).
+- `olap.agg_routes_monthly`: Gom theo `(year, month, pickup_location_id, dropoff_location_id, ...)` để xếp hạng **Top N tuyến** bằng `DENSE_RANK()`.
+- `olap.agg_zone_spatial`: Gom lượt đón (`pickup_count`), lượt trả (`dropoff_count`) và doanh thu theo `(year, month, location_id, borough, zone, has_polygon_geometry)` cho bản đồ GIS 263 polygon và thẻ cảnh báo mã 264/265.
 
 ---
 

@@ -297,11 +297,11 @@ def make_etl_dag():
              fc=FACT_FILL, ec=NAVY, title_size=8.3, body_size=7.2, header_h=0.05)
 
     draw_box(ax, 0.275, 0.11, 0.22, 0.26, "6. DBT TEST (Gate)",
-             "Quality & Reconcile\n──────────────\n15 Integrity checks\n8 Reconcile (<=0.01$)\nFail-fast nếu lỗi",
+             "Quality & Reconcile\n──────────────\n16 Integrity checks\n8 Reconcile (<=0.01$)\nFail-fast nếu lỗi",
              fc="#FDEDEC", ec="#C0392B", title_size=8.3, body_size=7.2, header_h=0.05)
 
     draw_box(ax, 0.53, 0.11, 0.22, 0.26, "7. DBT OLAP CUBES",
-             "Schema: olap\n──────────────\n3 Cubes (ROLLUP/CUBE)\n+ agg_routes_monthly\n+ agg_zone_spatial",
+             "Schema: olap\n──────────────\n3 Cubes (ROLLUP/CUBE)\n+ agg_hourly/daily\n+ agg_routes & spatial",
              fc=PURPLE_FILL, ec=PURPLE_EDGE, title_size=8.3, body_size=7.2, header_h=0.05)
 
     draw_box(ax, 0.785, 0.11, 0.195, 0.26, "8. DATA EXPORTER",

@@ -8,7 +8,7 @@ Tài liệu này đáp ứng yêu cầu *"Design dashboard user interfaces"* (tr
 
 - **Nguồn dữ liệu:** Kết nối trực tiếp vào thư mục `data/exports/parquet/` bằng **Get Data → File → Parquet** (theo Seminar Topic 3 bản DuckDB):
   - 7 bảng Dimension: `dim_date.parquet`, `dim_time.parquet`, `dim_location.parquet`, `dim_vendor.parquet`, `dim_payment_type.parquet`, `dim_rate_code.parquet`, `dim_passenger_group.parquet`.
-  - Các bảng tổng hợp & OLAP Cube: `cube_trip_revenue.parquet`, `cube_pickup_dropoff_time.parquet`, `cube_passenger_rate.parquet`, `agg_routes_monthly.parquet`, `agg_zone_spatial.parquet`.
+  - Các bảng tổng hợp & OLAP Cube: `cube_trip_revenue.parquet`, `cube_pickup_dropoff_time.parquet`, `cube_passenger_rate.parquet`, `agg_revenue_location_vendor_hourly.parquet`, `agg_revenue_daily_borough_vendor.parquet`, `agg_routes_monthly.parquet`, `agg_zone_spatial.parquet`.
   - Tệp bản đồ hình học: `taxi_zones_wgs84.geojson` (263 polygon chuẩn `EPSG:4326`) dùng cho Shape Map / Azure Map / Icon Map nối qua `LocationID`.
 - **Bộ lọc toàn cục (Global Slicers đồng bộ trên đầu mọi trang):** `Năm (2024 / 2025)`, `Tháng (1–12)`, `Borough`, `Vendor (CMT / Curb-VTS / Myle / Helix)`, `Payment Type`.
 

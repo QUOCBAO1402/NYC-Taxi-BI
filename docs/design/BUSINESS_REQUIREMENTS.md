@@ -43,7 +43,7 @@ Tài liệu này đặc tả đầy đủ các yêu cầu phân tích nghiệp v
 - **Mục tiêu:** Xác định khung giờ cao điểm/thấp điểm, ngày trong tuần và tháng trong năm cho cả chiều đón khách lẫn trả khách.
 - **Độ đo (KPI):**
   - `Pickup_Count = COUNT(*)` lọc theo `PickupDateKey`, `PickupTimeKey`
-  - `Dropoff_Count = COUNT(*)` lọc theo `DropoffDateKey`, `DropoffTimeKey` (chú ý các chuyến đón tối 31/12/2025 trả khách rạng sáng 01/01/2026 được bảo toàn nhờ `Dim_Date` kéo dài đến `2026-01-31`)
+  - `Dropoff_Count = COUNT(*)` lọc theo `DropoffDateKey`, `DropoffTimeKey` (774 chuyến đón cuối 2025 trả khách đầu tháng `01/2026` được bảo toàn nhờ `Dim_Date` kéo dài đến `2026-01-31`; khi trình bày báo cáo năm 2024–2025 lọc `Year IN (2024, 2025)`)
 - **Chiều & Phân cấp:** `Dim_Time` (`TimeOfDay → Hour → Minute`), `Dim_Date` (`Year → Month`, `DayOfWeekISO`, `IsWeekend`).
 - **Phân chia 5 khung giờ (`TimeOfDay`):** `Early Morning (00:00-05:59)`, `Morning Rush (06:00-09:59)`, `Midday (10:00-15:59)`, `Evening Rush (16:00-19:59)`, `Night (20:00-23:59)`.
 
@@ -51,9 +51,9 @@ Tài liệu này đặc tả đầy đủ các yêu cầu phân tích nghiệp v
 - **Mục tiêu:** Hiểu hành vi đi đơn lẻ hay theo nhóm gắn với biểu giá cước và phân khúc cự ly di chuyển.
 - **Độ đo (KPI):** `Trip_Count`, `Avg_Trip_Distance = AVG(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0)`.
 - **Chiều & Phân khúc:**
-  - `Dim_PassengerGroup`: `solo` (1), `group_2_4` (2–4), `group_5_plus` (5–6), `out_of_range` (>6 hoặc <0), `zero_or_unspecified` (0), `missing` (NULL).
+  - `Dim_PassengerGroup`: `solo` (1), `group_2_4` (2–4), `group_5_plus` (5–6), `out_of_range` (>6 hoặc <0 — gồm 430 chuyến `>6` khách tách riêng để phản ánh giới hạn chỗ ngồi taxi vàng NYC; có thể gộp cùng `group_5_plus` khi yêu cầu nhóm `>= 5` thuần), `zero_or_unspecified` (0), `missing` (NULL).
   - `Dim_RateCode`: `1 = Standard rate`, `2 = JFK (Flat Rate)`, `3 = Newark`, `4 = Nassau or Westchester`, `5 = Negotiated fare`, `6 = Group ride`, `99 = Null/Unknown`.
-  - Thuộc tính phân nhóm cự ly ngay trong Fact (`trip_distance_bucket`): `Invalid/Zero (<=0)`, `Ultra Short (<1 mi)`, `Short (1-3 mi)`, `Medium (3-5 mi)`, `Long (5-10 mi)`, `Very Long (>10 mi)`.
+  - Thuộc tính phân nhóm cự ly chuẩn hóa thống nhất ngay trong Fact (`trip_distance_bucket`): `Invalid/Zero`, `< 1 mile`, `1-3 miles`, `3-5 miles`, `5-10 miles`, `> 10 miles`.
 
 ### BR-06 (Cơ bản 6, 7 & 8): Dashboard hiệu suất theo Borough/Zone, Top N tuyến phổ biến & Tổng doanh thu
 - **Mục tiêu:** Cung cấp trang tổng quan điều hành cho từng Borough/Zone gồm tổng doanh thu, sản lượng chuyến, lượng khách và bảng xếp hạng **Top N tuyến có hướng** (`PickupZone → DropoffZone`).
@@ -111,7 +111,7 @@ Tài liệu này đặc tả đầy đủ các yêu cầu phân tích nghiệp v
 | Mã YC | Đề bài | Bảng DDS & OLAP Cube phục vụ | Chiều phân tích chính | Độ đo cốt lõi |
 | :--- | :--- | :--- | :--- | :--- |
 | **BR-01** | Cơ bản 1 | `Fact_Taxi_Trip`, `olap.cube_pickup_dropoff_time` | `Dim_Date` | `Trip_Count`, `Total_Passengers`, `Missing_Passenger_Rate` |
-| **BR-02** | Cơ bản 2 | `Fact_Taxi_Trip`, `olap.cube_trip_revenue` | `Dim_Location`, `Dim_Vendor`, `Dim_Date`, `Dim_Time` | `Total_Revenue`, `Gross_Revenue`, `Base_Fare_Revenue`, `Avg_Rev_Per_Trip` |
+| **BR-02** | Cơ bản 2 | `Fact_Taxi_Trip`, `olap.cube_trip_revenue`, `olap.agg_revenue_location_vendor_hourly`, `olap.agg_revenue_daily_borough_vendor` | `Dim_Location`, `Dim_Vendor`, `Dim_Date`, `Dim_Time` | `Total_Revenue`, `Gross_Revenue`, `Base_Fare_Revenue`, `Avg_Rev_Per_Trip` |
 | **BR-03** | Cơ bản 3 | `Fact_Taxi_Trip`, `olap.cube_trip_revenue` | `Dim_PaymentType`, `Dim_Location`, `Dim_Date` | `Trip_Count`, `Payment_Share_%` |
 | **BR-04** | Cơ bản 4 | `Fact_Taxi_Trip`, `olap.cube_pickup_dropoff_time` | `Dim_Time`, `Dim_Date`, `Dim_Location` (Pickup & Dropoff) | `Pickup_Count`, `Dropoff_Count` |
 | **BR-05** | Cơ bản 5 | `Fact_Taxi_Trip`, `olap.cube_passenger_rate` | `Dim_PassengerGroup`, `Dim_RateCode`, `trip_distance_bucket` | `Trip_Count`, `Avg_Trip_Distance` |

@@ -1,12 +1,12 @@
 -- ==============================================================================
 -- Script: verify_dds_integrity.sql (DuckDB)
--- Mô tả: Bộ kiểm thử toàn vẹn dữ liệu tầng DDS (15 bài test tự động):
+-- Mô tả: Bộ kiểm thử toàn vẹn dữ liệu tầng DDS (16 bài test tự động):
 --        • Test 1      : TripKey duy nhất & không NULL
---        • Test 2.1–2.10: Toàn vẹn tham chiếu ĐẦY ĐỦ 10 Khóa ngoại (gồm cả
---                        PickupTimeKey & DropoffTimeKey)
+--        • Test 2.1–2.10: Toàn vẹn tham chiếu ĐẦY ĐỦ 10 Khóa ngoại
 --        • Test 3      : Đầy đủ bản ghi mặc định Unknown (-1) trên cả 7 Dim
 --        • Test 4.1–4.3: Tính nhất quán logic của is_valid_for_kpi,
 --                        is_tip_eligible, is_speed_eligible
+--        • Test 5      : Nhất quán HasPolygonGeometry <=> GeometryGeoJSON IS NOT NULL
 -- Đầu ra: Bảng kết quả (test_id, test_name, violation_count, status).
 -- ==============================================================================
 
@@ -95,7 +95,7 @@ WITH checks AS (
         'All 7 Dimensions contain Unknown (-1) sentinel',
         7 - (
             (SELECT COUNT(*) FROM dds.Dim_Date           WHERE DateKey = -1) +
-            (SELECT COUNT(*) FROM dds.Dim_Time           WHERE TimeKey = -1) +
+            (SELECT COUNT(*) FROM dds.Dim_Time           WHERE TimeKey = -1 AND Hour = -1) +
             (SELECT COUNT(*) FROM dds.Dim_Location       WHERE LocationKey = -1) +
             (SELECT COUNT(*) FROM dds.Dim_Vendor         WHERE VendorKey = -1) +
             (SELECT COUNT(*) FROM dds.Dim_PaymentType    WHERE PaymentTypeKey = -1) +
@@ -133,6 +133,12 @@ WITH checks AS (
           OR duration_seconds IS NULL OR duration_seconds <= 0
           OR speed_mph IS NULL OR speed_mph > 80.0
       )
+
+    UNION ALL
+    -- Test 5: Nhất quán giữa cờ HasPolygonGeometry và cột GeometryGeoJSON trong Dim_Location
+    SELECT 'T05', 'Dim_Location HasPolygonGeometry matches GeometryGeoJSON IS NOT NULL', COUNT(*)
+    FROM dds.Dim_Location
+    WHERE HasPolygonGeometry <> (GeometryGeoJSON IS NOT NULL)
 )
 SELECT
     test_id,

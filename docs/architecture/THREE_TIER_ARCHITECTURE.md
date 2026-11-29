@@ -113,7 +113,7 @@ Triển khai ngay trong dự án **dbt** (`models/olap/*.sql`, `materialized='ta
 Do DuckDB sử dụng cơ chế **Single-Writer Lock** (cảnh báo mục 5, Seminar Topic 1) và Power BI Desktop hỗ trợ đọc tệp Parquet cực nhanh mà không cần cài thêm ODBC driver:
 - Khối cuối cùng trong pipeline **Mage.ai** là **Data Exporter (Python)** chạy lệnh DuckDB:
   `COPY (SELECT * FROM <schema.table>) TO 'data/exports/parquet/<name>.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);`
-- Xuất toàn bộ 7 bảng `dds.Dim_*`, 3 bảng `olap.cube_*`, bảng tổng hợp tuyến đường `olap.agg_routes_monthly` và tệp `taxi_zones_wgs84.geojson`.
+- Xuất toàn bộ 7 bảng `dds.Dim_*`, 3 bảng `olap.cube_*`, 4 bảng tổng hợp chuyên dụng (`olap.agg_revenue_location_vendor_hourly`, `olap.agg_revenue_daily_borough_vendor`, `olap.agg_routes_monthly`, `olap.agg_zone_spatial`) và tệp `taxi_zones_wgs84.geojson`.
 - **Power BI Desktop** kết nối trực tiếp qua **Get Data → File → Parquet** (chế độ Import siêu nhẹ, nén cột sẵn, không bao giờ xung đột khóa file `.duckdb` khi ETL đang chạy).
 
 ---
