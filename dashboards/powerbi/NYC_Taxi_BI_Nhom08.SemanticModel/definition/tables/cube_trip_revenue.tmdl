@@ -1,0 +1,285 @@
+table cube_trip_revenue
+	lineageTag: 6f196d87-65e7-401a-9d1c-6a8e7c53d30a
+
+	column date_level
+		dataType: string
+		isHidden
+		lineageTag: 4cf755cc-fcac-45a6-a0b9-c53e39de2506
+		summarizeBy: none
+		sourceColumn: date_level
+
+	column Năm
+		dataType: int64
+		isHidden
+		lineageTag: d6f947ac-ad3a-477c-831b-0fdc8a8eaca4
+		summarizeBy: none
+		sourceColumn: year
+
+	column Quý
+		dataType: int64
+		isHidden
+		lineageTag: eb94c4f7-7845-4cf9-8994-2f8fbb2aab85
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column Tháng
+		dataType: int64
+		isHidden
+		lineageTag: f2d9c02f-1b04-444b-b0da-4c3d39b12e79
+		summarizeBy: none
+		sourceColumn: month
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 11ee8f11-f868-45bc-8a89-a608b31ceac1
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column location_level
+		dataType: string
+		isHidden
+		lineageTag: a382b578-d100-4d2d-b479-5378f7caa2e3
+		summarizeBy: none
+		sourceColumn: location_level
+
+	column Quận
+		dataType: string
+		lineageTag: f7cd48ab-58ed-4ef5-88a9-b9d04499c499
+		summarizeBy: none
+		sourceColumn: borough_vi
+
+	column 'Mã khu vực đón'
+		dataType: int64
+		lineageTag: 71bdc9d1-b440-408a-8af3-a8249f725ba0
+		summarizeBy: none
+		sourceColumn: pickup_location_id
+
+	column 'Khu vực đón'
+		dataType: string
+		lineageTag: 1ce86b1d-d229-427f-ae68-885a5181f06e
+		summarizeBy: none
+		sourceColumn: pickup_zone
+
+	column 'Nhà cung cấp'
+		dataType: string
+		lineageTag: 4ccecc31-8e38-4846-b863-a9a8e28a9f9c
+		summarizeBy: none
+		sourceColumn: vendor_abbr
+
+	column 'Hình thức thanh toán'
+		dataType: string
+		lineageTag: 5c7aa56c-e18c-465f-9c6f-fb78221cbf26
+		summarizeBy: none
+		sourceColumn: payment_vi
+
+	column grouping_id
+		dataType: int64
+		isHidden
+		lineageTag: f6f221bb-d62b-40d3-867e-2f954ecad85a
+		summarizeBy: none
+		sourceColumn: grouping_id
+
+	column trip_count
+		dataType: int64
+		isHidden
+		lineageTag: 309d9b2b-80b7-4209-b830-972288199525
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+	column valid_kpi_trips
+		dataType: int64
+		isHidden
+		lineageTag: 236b08b8-b7e6-4a6d-815c-d354e11e40da
+		summarizeBy: sum
+		sourceColumn: valid_kpi_trips
+
+	column passenger_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: aad60e78-7fa3-414a-bcf2-3d9c2c185bc6
+		summarizeBy: sum
+		sourceColumn: passenger_valid_trips
+
+	column recorded_passengers
+		dataType: double
+		isHidden
+		lineageTag: b7c82ee3-1734-43de-a070-4d07a5617bc1
+		summarizeBy: sum
+		sourceColumn: recorded_passengers
+
+	column missing_passenger_trips
+		dataType: int64
+		isHidden
+		lineageTag: 231c56a4-91be-4a50-b915-fc7c47a937b1
+		summarizeBy: sum
+		sourceColumn: missing_passenger_trips
+
+	column total_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: 918dfefb-1621-4ff9-8bc6-c57a619d2e4f
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_trips
+
+	column fare_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: ba817388-9e3c-4551-a491-07be63993a47
+		summarizeBy: sum
+		sourceColumn: fare_amount_nonnull_trips
+
+	column congestion_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: e62134d4-49ad-43ec-a795-34533a79afe2
+		summarizeBy: sum
+		sourceColumn: congestion_nonnull_trips
+
+	column airport_fee_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: 0fce321e-d7b0-4676-a8ad-4db2216dda7e
+		summarizeBy: sum
+		sourceColumn: airport_fee_nonnull_trips
+
+	column cbd_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: 66edf90b-3f29-4565-aa63-8b778bc243ea
+		summarizeBy: sum
+		sourceColumn: cbd_nonnull_trips
+
+	column distance_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: 6aef9122-aa14-4014-a876-3cb341824690
+		summarizeBy: sum
+		sourceColumn: distance_valid_trips
+
+	column duration_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: bc541096-3333-4a33-828b-dc8cb55702c8
+		summarizeBy: sum
+		sourceColumn: duration_valid_trips
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: a1bd7744-31e4-4b9b-8f5d-0173e6dd4fe0
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column gross_total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: 1b2b28b7-81c9-4adb-8939-c3f93027aef5
+		summarizeBy: sum
+		sourceColumn: gross_total_amount_sum
+
+	column fare_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: ce7f9468-129e-4528-923f-0542dc24f265
+		summarizeBy: sum
+		sourceColumn: fare_amount_sum
+
+	column tip_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: c5477a5b-25a1-494b-964b-45932d65f9e7
+		summarizeBy: sum
+		sourceColumn: tip_amount_sum
+
+	column tolls_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: 7ab2e351-91ae-49ec-b2ef-5efa89455a1f
+		summarizeBy: sum
+		sourceColumn: tolls_amount_sum
+
+	column extra_sum
+		dataType: double
+		isHidden
+		lineageTag: 1b291ab1-29e4-4e61-91a3-23a641949142
+		summarizeBy: sum
+		sourceColumn: extra_sum
+
+	column mta_tax_sum
+		dataType: double
+		isHidden
+		lineageTag: b9ce9821-4d9d-428c-bb90-1fe121f6b73b
+		summarizeBy: sum
+		sourceColumn: mta_tax_sum
+
+	column improvement_surcharge_sum
+		dataType: double
+		isHidden
+		lineageTag: 8e9e33c4-41c7-4d43-a157-dcee561a1d0b
+		summarizeBy: sum
+		sourceColumn: improvement_surcharge_sum
+
+	column congestion_surcharge_sum
+		dataType: double
+		isHidden
+		lineageTag: eb53fff4-88f8-4e01-9450-0c779e411dc0
+		summarizeBy: sum
+		sourceColumn: congestion_surcharge_sum
+
+	column airport_fee_sum
+		dataType: double
+		isHidden
+		lineageTag: 755d9c32-e1b8-46e0-aceb-aa8d722bd304
+		summarizeBy: sum
+		sourceColumn: airport_fee_sum
+
+	column cbd_congestion_fee_sum
+		dataType: double
+		isHidden
+		lineageTag: 855ae589-8bdf-4557-93a6-f400bbee1fc1
+		summarizeBy: sum
+		sourceColumn: cbd_congestion_fee_sum
+
+	column trip_distance_sum
+		dataType: double
+		isHidden
+		lineageTag: f13fb494-e8d9-453d-b8be-8a210f75a53a
+		summarizeBy: sum
+		sourceColumn: trip_distance_sum
+
+	column duration_minutes_sum
+		dataType: double
+		isHidden
+		lineageTag: d34ed156-57fc-47f2-940a-fe1afe6c2263
+		summarizeBy: sum
+		sourceColumn: duration_minutes_sum
+
+	column pickup_borough
+		dataType: string
+		lineageTag: 3d4c59ed-bb8c-4d09-b65a-7ba7d99385a4
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type_name
+		dataType: string
+		lineageTag: 70896ab5-27c7-43b8-be8d-575add9b898a
+		summarizeBy: none
+		sourceColumn: payment_type_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cube_trip_revenue = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\cube_trip_revenue.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    FilteredRows = Table.SelectRows(Source, each [date_level] = "Month" and [location_level] = "Zone" and [vendor_abbr] <> "ALL" and [payment_type_name] <> "ALL"),
+				    AddedYM = Table.AddColumn(FilteredRows, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
+				    AddedPayVi = Table.AddColumn(AddedYM, "payment_vi", each if [payment_type_name] = "Credit card" then "Thẻ tín dụng" else if [payment_type_name] = "Cash" then "Tiền mặt" else if [payment_type_name] = "Flex Fare trip" then "Cước linh hoạt" else if [payment_type_name] = "No charge" then "Miễn cước" else if [payment_type_name] = "Dispute" then "Tranh chấp" else if [payment_type_name] = "Voided trip" then "Chuyến đã hủy" else "Chưa rõ", type text),
+				    AddedBoroughVi = Table.AddColumn(AddedPayVi, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text)
+				in
+				    AddedBoroughVi
+

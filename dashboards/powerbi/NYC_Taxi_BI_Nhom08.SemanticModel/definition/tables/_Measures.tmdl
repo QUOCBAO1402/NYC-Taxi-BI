@@ -1,0 +1,333 @@
+table _Measures
+	lineageTag: 2a54e291-28f2-4e1d-8449-019775177d8b
+
+	measure 'Số chuyến' = SUM(cube_trip_revenue[trip_count])
+		formatString: #,0
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 68d2903e-dde5-4a76-af79-0c8752dad105
+
+	measure 'Doanh thu thực (USD)' = SUM(cube_trip_revenue[total_amount_sum])
+		formatString: $#,0.00
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 2cd1a9c0-3029-4920-b823-b9977ce8d514
+
+	measure 'Doanh thu quận (USD)' = SUM(cube_trip_revenue[total_amount_sum])
+		formatString: $#,0
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 694b6ae2-2d32-49ea-92d1-e3e067aee5c8
+
+	measure 'Doanh thu gộp (USD)' = SUM(cube_trip_revenue[gross_total_amount_sum])
+		formatString: $#,0.00
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 60d34a2e-34da-4878-8b99-0ad116162183
+
+	measure 'Lượt hành khách' = SUM(cube_trip_revenue[recorded_passengers])
+		formatString: #,0
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 1a11296e-abcb-4344-9fd5-77d2ec9d846f
+
+	measure 'Chuyến thiếu số khách' = SUM(cube_trip_revenue[missing_passenger_trips])
+		formatString: #,0
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 018ba063-90fd-4149-bfc6-b6d650cf2594
+
+	measure 'Tỷ lệ khuyết hành khách' = DIVIDE([Chuyến thiếu số khách], [Số chuyến], 0)
+		formatString: 0.00%
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 6d42d981-a42f-4c3e-ac5a-34907f53b71f
+
+	measure 'Doanh thu BQ/chuyến' = DIVIDE([Doanh thu thực (USD)], SUM(cube_trip_revenue[total_amount_nonnull_trips]), BLANK())
+		formatString: $#,0.00
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 4ee205e3-47a5-49c6-a824-4b5337adccb3
+
+	measure 'Tỷ trọng thanh toán' = DIVIDE([Số chuyến], CALCULATE([Số chuyến], REMOVEFILTERS(cube_trip_revenue[Hình thức thanh toán])), 0)
+		formatString: 0.00%
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: f25b6e8d-d91f-4e0d-a99c-2542f1cd670f
+
+	measure 'Lượt theo giờ' =
+			VAR _role = SELECTEDVALUE(cube_pickup_dropoff_time[Vai trò], "Đón khách")
+			RETURN CALCULATE(
+			    SUM(cube_pickup_dropoff_time[event_count]),
+			    cube_pickup_dropoff_time[Vai trò] = _role,
+			    KEEPFILTERS(NOT ISBLANK(cube_pickup_dropoff_time[Giờ trong ngày])),
+			    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
+			    KEEPFILTERS(cube_pickup_dropoff_time[Loại ngày] <> "ALL")
+			)
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: cc1d8a90-b36e-4b86-905d-784ade565d62
+
+	measure 'Lượt đón & trả' =
+			VAR _role = SELECTEDVALUE(cube_pickup_dropoff_time[Vai trò], "Đón khách")
+			RETURN CALCULATE(
+			    SUM(cube_pickup_dropoff_time[event_count]),
+			    cube_pickup_dropoff_time[Vai trò] = _role,
+			    KEEPFILTERS(NOT ISBLANK(cube_pickup_dropoff_time[day_of_week_iso])),
+			    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
+			    ISBLANK(cube_pickup_dropoff_time[Giờ trong ngày])
+			)
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 9fa0b2b7-dbc1-4e4c-b418-c1325b71d2a6
+
+	measure 'Doanh thu theo ngày' = SUM(agg_revenue_daily_borough_vendor[total_amount_sum])
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: a9e991e2-f757-4ae7-b75e-4981e2acabe4
+
+	measure 'Số chuyến theo ngày' = SUM(agg_revenue_daily_borough_vendor[trip_count])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: c91e3ede-9c9b-4f95-9a5b-17158c73f85b
+
+	measure 'Doanh thu theo giờ' = SUM(agg_revenue_location_vendor_hourly[total_amount_sum])
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 1aea1988-1203-4d66-97ac-b9a1c958f431
+
+	measure 'Số chuyến theo giờ' = SUM(agg_revenue_location_vendor_hourly[trip_count])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: ef26cf56-2ee4-4dbd-ade8-527768618330
+
+	measure 'DT bình quân theo giờ' = DIVIDE([Doanh thu theo giờ], SUM(agg_revenue_location_vendor_hourly[total_amount_nonnull_trips]), BLANK())
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: b1d35c5c-572b-4918-bbc4-4e847f268cb7
+
+	measure 'Lượt đón khu vực' = SUM(agg_zone_spatial[pickup_count])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 99c91c80-380f-4487-a9fc-1c8c2e9ed275
+
+	measure 'Lượt trả khu vực' = SUM(agg_zone_spatial[dropoff_count])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: b38d81b3-ee30-4727-be52-03bf72cac5a3
+
+	measure 'Doanh thu khu vực' = SUM(agg_zone_spatial[pickup_revenue])
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 5e2faf7e-5459-44fc-baa3-1c8a0cd2db82
+
+	measure 'Lượt đón ngoài bản đồ' = CALCULATE([Lượt đón khu vực], agg_zone_spatial[Có đa giác bản đồ] = FALSE())
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: c3c5f638-7a77-4b32-8c6e-144fa174b50e
+
+	measure 'Lượt di chuyển' = SUM(agg_routes_monthly[route_trip_count])
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 8b238c65-756d-45b6-b4b4-2185ad22b866
+
+	measure 'Doanh thu tuyến' = SUM(agg_routes_monthly[route_total_revenue])
+		formatString: $#,0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 556246fa-bb68-42b3-968c-5ecf9da5abea
+
+	measure 'Bình quân/chuyến' = DIVIDE([Doanh thu tuyến], SUM(agg_routes_monthly[total_amount_nonnull_trips]), BLANK())
+		formatString: $#,0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 1cb2d557-e777-4704-860e-2b784714db28
+
+	measure 'Sản lượng chuyến' = SUM(cube_passenger_rate[trip_count])
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: d892cfe8-41f9-45f9-a597-bd23aa099c09
+
+	measure 'Chuyến tính Tip' = SUM(cube_passenger_rate[tip_eligible_trips])
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 3bb92a3d-8194-460e-988f-7598b08b46e6
+
+	measure 'Tip TB (Thẻ)' = DIVIDE(SUM(cube_passenger_rate[tip_pct_sum]), [Chuyến tính Tip], BLANK()) / 100.0
+		formatString: 0.00%
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: fe4c0ae3-178d-4400-9ba0-cc4e9be4137d
+
+	measure 'Chuyến tính Tốc độ' = SUM(cube_passenger_rate[speed_eligible_trips])
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: ae48b3f4-0792-4069-a8bc-eeaf4e804232
+
+	measure 'Tốc độ TB (mph)' = DIVIDE(SUM(cube_passenger_rate[speed_mph_sum]), [Chuyến tính Tốc độ], BLANK())
+		formatString: 0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: d2f78cc4-7a8f-4082-a8ad-6180aae96a01
+
+	measure 'Doanh thu Tháng 5' = CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month[Tháng], dim_year_month[Tháng–Năm], dim_year_month[Tên tháng], dim_year_month[Tháng ngắn]), dim_year_month[Tháng] = 5)
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 62997af5-602c-4e43-bed1-5403b6b436f3
+
+	measure 'Doanh thu Tháng 6' = CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month[Tháng], dim_year_month[Tháng–Năm], dim_year_month[Tên tháng], dim_year_month[Tháng ngắn]), dim_year_month[Tháng] = 6)
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: efbc5651-a6b4-4892-83d5-49fd5f1c5510
+
+	measure 'Số chuyến Tháng 5' = CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month[Tháng], dim_year_month[Tháng–Năm], dim_year_month[Tên tháng], dim_year_month[Tháng ngắn]), dim_year_month[Tháng] = 5)
+		formatString: #,0
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 810fea11-9f24-4c10-b582-3179905a3293
+
+	measure 'Số chuyến Tháng 6' = CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month[Tháng], dim_year_month[Tháng–Năm], dim_year_month[Tên tháng], dim_year_month[Tháng ngắn]), dim_year_month[Tháng] = 6)
+		formatString: #,0
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 84893240-6c95-4169-8282-b371234c9ec6
+
+	measure 'Mức chênh lệch (T6 − T5)' = [Doanh thu Tháng 6] - [Doanh thu Tháng 5]
+		formatString: $+#,0.00;-$#,0.00;$0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 5ea9dfeb-adf9-4e1d-b4b1-ddf9e7f57b7a
+
+	measure 'Tác động từ lượng chuyến' =
+			VAR _q5 = [Số chuyến Tháng 5]
+			VAR _q6 = [Số chuyến Tháng 6]
+			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
+			RETURN (_q6 - _q5) * _p5
+		formatString: $+#,0.00;-$#,0.00;$0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 135263f1-6378-4f5a-a73c-3364ea1d0179
+
+	measure 'Tác động từ giá bình quân' =
+			VAR _q5 = [Số chuyến Tháng 5]
+			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
+			VAR _p6 = DIVIDE([Doanh thu Tháng 6], [Số chuyến Tháng 6])
+			RETURN _q5 * (_p6 - _p5)
+		formatString: $+#,0.00;-$#,0.00;$0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: c1fe6748-31c0-455c-be1c-e7082fe59184
+
+	measure 'Tác động tương tác' =
+			VAR _q5 = [Số chuyến Tháng 5]
+			VAR _q6 = [Số chuyến Tháng 6]
+			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
+			VAR _p6 = DIVIDE([Doanh thu Tháng 6], _q6)
+			RETURN (_q6 - _q5) * (_p6 - _p5)
+		formatString: $+#,0.00;-$#,0.00;$0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 3ef862a0-1dc8-46ba-be7b-8de5aabd602d
+
+	measure 'Cước cơ bản' = DIVIDE(SUM(cube_trip_revenue[fare_amount_sum]), [Số chuyến])
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: ccda38b3-be24-47c9-a89e-348cd4338323
+
+	measure 'Tiền tip' = DIVIDE(SUM(cube_trip_revenue[tip_amount_sum]), [Số chuyến])
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 3e260e81-90ff-46c5-9ba2-a76597165a53
+
+	measure 'Phụ phí tắc nghẽn NY' = DIVIDE(SUM(cube_trip_revenue[congestion_surcharge_sum]), [Số chuyến])
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 15dca1f3-2d1a-48b5-b776-276788b75b40
+
+	measure 'Phí CBD mới (2025)' = DIVIDE(SUM(cube_trip_revenue[cbd_congestion_fee_sum]), [Số chuyến])
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: c4bb3b7a-17fe-40df-a011-5a6cc992fbdf
+
+	measure 'Phí cầu đường' = DIVIDE(SUM(cube_trip_revenue[tolls_amount_sum]), [Số chuyến])
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 2f178002-ca78-4216-96d4-f9367e3dbb7e
+
+	measure 'Phụ phí khác' = [Doanh thu BQ/chuyến] - [Cước cơ bản] - [Tiền tip] - [Phụ phí tắc nghẽn NY] - [Phí CBD mới (2025)] - [Phí cầu đường]
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: a04a5514-32d5-4c19-927c-c10c70f72fc7
+
+	measure 'Giá trị phân rã (T5 → T6)' =
+			SWITCH(
+			    SELECTEDVALUE(_PhanRa_T5_T6[STT]),
+			    1, [Doanh thu Tháng 5],
+			    2, [Tác động từ lượng chuyến],
+			    3, [Tác động từ giá bình quân],
+			    4, [Tác động tương tác]
+			)
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 83bc54ef-c4b7-464e-961f-0d4c5605a681
+
+	measure 'Chuyến tháng trước' =
+			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+			VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
+			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+		formatString: #,0
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 18390a50-6534-4c2f-a406-6a47368d2f48
+
+	measure 'Chuyến MoM' =
+			VAR _prev = [Chuyến tháng trước]
+			RETURN IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE([Số chuyến] - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+		formatString: @
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: d8276ce8-c584-4c5b-b290-f6b008f13ab5
+
+	measure 'Chuyến cùng kỳ năm trước' =
+			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+			VAR _prevKey = (_yr - 1) * 100 + _mo
+			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+		formatString: #,0
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 3e57f44e-80f6-42fe-aaac-231ed25112dc
+
+	measure 'Chuyến YoY' =
+			VAR _prev = [Chuyến cùng kỳ năm trước]
+			RETURN IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE([Số chuyến] - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+		formatString: @
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 344b4f22-dc2a-454f-9cde-78334a90e129
+
+	measure 'Doanh thu tháng trước' =
+			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+			VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
+			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 51b60678-df48-4600-b088-b2caa9c6c9c3
+
+	measure 'Doanh thu MoM' =
+			VAR _prev = [Doanh thu tháng trước]
+			RETURN IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE([Doanh thu thực (USD)] - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+		formatString: @
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: f7386ddf-322d-4bb6-a142-0f2d18fa587c
+
+	measure 'Doanh thu cùng kỳ năm trước' =
+			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+			VAR _prevKey = (_yr - 1) * 100 + _mo
+			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+		formatString: $#,0.00
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 8c89491b-dc5f-464a-9ca1-5f1cfeb4e946
+
+	measure 'Doanh thu YoY' =
+			VAR _prev = [Doanh thu cùng kỳ năm trước]
+			RETURN IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE([Doanh thu thực (USD)] - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+		formatString: @
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 9746f149-ceaa-41b3-b13f-0f5958c79bf2
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 7c599e2e-e949-4332-849a-e8c4fc675059
+		summarizeBy: none
+		sourceColumn: Dummy
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Dummy"}, {{"1"}})
+				in
+				    Source
+

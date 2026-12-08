@@ -1,0 +1,117 @@
+table agg_routes_monthly
+	lineageTag: a0bfda56-0919-44f1-ad58-7240a776bf0e
+
+	column Năm
+		dataType: int64
+		isHidden
+		lineageTag: 38ba40be-1db7-4f1b-8fc6-4a40ec99d30c
+		summarizeBy: none
+		sourceColumn: year
+
+	column Tháng
+		dataType: int64
+		isHidden
+		lineageTag: bb83ceec-8af0-4849-a563-57d0da941cb6
+		summarizeBy: none
+		sourceColumn: month
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 68c3be3a-7038-4475-bd43-f3b1bd6384f5
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column 'Mã khu vực đón'
+		dataType: int64
+		isHidden
+		lineageTag: 7ede4329-a7a7-4ac2-a67d-88734a07b7ce
+		summarizeBy: none
+		sourceColumn: pickup_location_id
+
+	column 'Quận đón'
+		dataType: string
+		lineageTag: b86b3bb7-a9f2-4650-b684-e4cdfe9dcba6
+		summarizeBy: none
+		sourceColumn: pu_borough_vi
+
+	column 'Khu vực đón'
+		dataType: string
+		lineageTag: fc716536-22f3-41fe-b722-5307148e89d1
+		summarizeBy: none
+		sourceColumn: pickup_zone
+
+	column 'Mã khu vực trả'
+		dataType: int64
+		isHidden
+		lineageTag: 2e0cd254-73b3-446b-a04c-422e0281e259
+		summarizeBy: none
+		sourceColumn: dropoff_location_id
+
+	column 'Quận trả'
+		dataType: string
+		lineageTag: de351ebb-1905-4f50-9ef5-be0340b31b96
+		summarizeBy: none
+		sourceColumn: do_borough_vi
+
+	column 'Khu vực trả'
+		dataType: string
+		lineageTag: 870e463c-bc63-403e-8c92-005048809546
+		summarizeBy: none
+		sourceColumn: dropoff_zone
+
+	column 'Tuyến đường (Đón → Trả)'
+		dataType: string
+		lineageTag: 75fc6b33-f80a-4a04-8398-762fde8b738a
+		summarizeBy: none
+		sourceColumn: route_label
+
+	column route_trip_count
+		dataType: int64
+		isHidden
+		lineageTag: f460708d-083c-4212-a8ec-fb2a2b602b64
+		summarizeBy: sum
+		sourceColumn: route_trip_count
+
+	column total_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: 60d2d65c-76fe-4552-bd2f-a6acfaf765e4
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_trips
+
+	column route_total_revenue
+		dataType: double
+		isHidden
+		lineageTag: bd8dd803-9516-4a3a-a5ce-6eca72199393
+		summarizeBy: sum
+		sourceColumn: route_total_revenue
+
+	column pickup_borough
+		dataType: string
+		lineageTag: 82cc5fe8-646c-45db-ab74-fd28e095a874
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_borough
+		dataType: string
+		lineageTag: e5f530dc-9105-4cc9-a999-dc7df76f74a7
+		summarizeBy: none
+		sourceColumn: dropoff_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_routes_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\agg_routes_monthly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedYM = Table.AddColumn(Source, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
+				    AddedPuBoroVi = Table.AddColumn(AddedYM, "pu_borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text),
+				    AddedDoBoroVi = Table.AddColumn(AddedPuBoroVi, "do_borough_vi", each if [dropoff_borough] = "Unknown" then "Chưa rõ vùng" else if [dropoff_borough] = "N/A" then "Ngoài NYC (N/A)" else if [dropoff_borough] = "EWR" then "Sân bay Newark" else [dropoff_borough], type text),
+				    AddedRoute = Table.AddColumn(AddedDoBoroVi, "route_label", each Text.From([pickup_zone]) & " → " & Text.From([dropoff_zone]), type text)
+				in
+				    AddedRoute
+

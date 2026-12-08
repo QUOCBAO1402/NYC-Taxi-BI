@@ -1,0 +1,1939 @@
+{
+  "br01_yearly": [
+    {
+      "year": 2024,
+      "trip_count": 41168106,
+      "recorded_passengers": 49458737,
+      "missing_passenger_trips": 4090644,
+      "missing_passenger_pct": 9.94,
+      "avg_passengers_recorded": 1.334,
+      "net_revenue_usd": 1145821189.23,
+      "gross_revenue_usd": 1162839592.51,
+      "avg_rev_per_trip": 27.83
+    },
+    {
+      "year": 2025,
+      "trip_count": 48720342,
+      "recorded_passengers": 48075122,
+      "missing_passenger_trips": 11610722,
+      "missing_passenger_pct": 23.83,
+      "avg_passengers_recorded": 1.295,
+      "net_revenue_usd": 1311004390.87,
+      "gross_revenue_usd": 1335813236.28,
+      "avg_rev_per_trip": 26.91
+    }
+  ],
+  "br01_monthly": [
+    {
+      "year": 2024,
+      "month": 1,
+      "trip_count": 2964561,
+      "recorded_passengers": 3782719,
+      "missing_passenger_trips": 140114,
+      "missing_passenger_pct": 4.73,
+      "net_revenue_usd": 79454322.67,
+      "gross_revenue_usd": 80347696.71,
+      "avg_rev_per_trip": 26.8
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "trip_count": 3007525,
+      "recorded_passengers": 3741701,
+      "missing_passenger_trips": 185610,
+      "missing_passenger_pct": 6.17,
+      "net_revenue_usd": 80073590.05,
+      "gross_revenue_usd": 80992817.06,
+      "avg_rev_per_trip": 26.62
+    },
+    {
+      "year": 2024,
+      "month": 3,
+      "trip_count": 3582494,
+      "recorded_passengers": 4222082,
+      "missing_passenger_trips": 426093,
+      "missing_passenger_pct": 11.89,
+      "net_revenue_usd": 97158398.67,
+      "gross_revenue_usd": 98332606.38,
+      "avg_rev_per_trip": 27.12
+    },
+    {
+      "year": 2024,
+      "month": 4,
+      "trip_count": 3514225,
+      "recorded_passengers": 4143461,
+      "missing_passenger_trips": 408516,
+      "missing_passenger_pct": 11.62,
+      "net_revenue_usd": 96617322.51,
+      "gross_revenue_usd": 97806993.58,
+      "avg_rev_per_trip": 27.49
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "trip_count": 3723801,
+      "recorded_passengers": 4392316,
+      "missing_passenger_trips": 404629,
+      "missing_passenger_pct": 10.87,
+      "net_revenue_usd": 105660854.84,
+      "gross_revenue_usd": 107020711.04,
+      "avg_rev_per_trip": 28.37
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "trip_count": 3539162,
+      "recorded_passengers": 4184426,
+      "missing_passenger_trips": 410780,
+      "missing_passenger_pct": 11.61,
+      "net_revenue_usd": 98854092.54,
+      "gross_revenue_usd": 100207343.51,
+      "avg_rev_per_trip": 27.93
+    },
+    {
+      "year": 2024,
+      "month": 7,
+      "trip_count": 3076870,
+      "recorded_passengers": 3789861,
+      "missing_passenger_trips": 278989,
+      "missing_passenger_pct": 9.07,
+      "net_revenue_usd": 86417462.02,
+      "gross_revenue_usd": 87894707.94,
+      "avg_rev_per_trip": 28.09
+    },
+    {
+      "year": 2024,
+      "month": 8,
+      "trip_count": 2979183,
+      "recorded_passengers": 3698594,
+      "missing_passenger_trips": 258667,
+      "missing_passenger_pct": 8.68,
+      "net_revenue_usd": 84225050.71,
+      "gross_revenue_usd": 85808487.78,
+      "avg_rev_per_trip": 28.27
+    },
+    {
+      "year": 2024,
+      "month": 9,
+      "trip_count": 3632980,
+      "recorded_passengers": 4104153,
+      "missing_passenger_trips": 483703,
+      "missing_passenger_pct": 13.31,
+      "net_revenue_usd": 103682059.52,
+      "gross_revenue_usd": 105312025.95,
+      "avg_rev_per_trip": 28.54
+    },
+    {
+      "year": 2024,
+      "month": 10,
+      "trip_count": 3833739,
+      "recorded_passengers": 4500897,
+      "missing_passenger_trips": 393872,
+      "missing_passenger_pct": 10.27,
+      "net_revenue_usd": 108991696.6,
+      "gross_revenue_usd": 110742303.45,
+      "avg_rev_per_trip": 28.43
+    },
+    {
+      "year": 2024,
+      "month": 11,
+      "trip_count": 3645294,
+      "recorded_passengers": 4345143,
+      "missing_passenger_trips": 373465,
+      "missing_passenger_pct": 10.25,
+      "net_revenue_usd": 100799443.95,
+      "gross_revenue_usd": 102493799.71,
+      "avg_rev_per_trip": 27.65
+    },
+    {
+      "year": 2024,
+      "month": 12,
+      "trip_count": 3668272,
+      "recorded_passengers": 4553384,
+      "missing_passenger_trips": 326206,
+      "missing_passenger_pct": 8.89,
+      "net_revenue_usd": 103886895.15,
+      "gross_revenue_usd": 105880099.4,
+      "avg_rev_per_trip": 28.32
+    },
+    {
+      "year": 2025,
+      "month": 1,
+      "trip_count": 3475112,
+      "recorded_passengers": 3809324,
+      "missing_passenger_trips": 540031,
+      "missing_passenger_pct": 15.54,
+      "net_revenue_usd": 89002240.94,
+      "gross_revenue_usd": 90659730.51,
+      "avg_rev_per_trip": 25.61
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "trip_count": 3577450,
+      "recorded_passengers": 3535362,
+      "missing_passenger_trips": 806856,
+      "missing_passenger_pct": 22.55,
+      "net_revenue_usd": 89545317.82,
+      "gross_revenue_usd": 91042355.42,
+      "avg_rev_per_trip": 25.03
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "trip_count": 4145150,
+      "recorded_passengers": 4168437,
+      "missing_passenger_trips": 916590,
+      "missing_passenger_pct": 22.11,
+      "net_revenue_usd": 108876113.27,
+      "gross_revenue_usd": 110810864.56,
+      "avg_rev_per_trip": 26.27
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "trip_count": 3970405,
+      "recorded_passengers": 4219145,
+      "missing_passenger_trips": 745577,
+      "missing_passenger_pct": 18.78,
+      "net_revenue_usd": 105593095.29,
+      "gross_revenue_usd": 107704454.16,
+      "avg_rev_per_trip": 26.6
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "trip_count": 4591743,
+      "recorded_passengers": 4398289,
+      "missing_passenger_trips": 1196082,
+      "missing_passenger_pct": 26.05,
+      "net_revenue_usd": 123427876.82,
+      "gross_revenue_usd": 125945679.39,
+      "avg_rev_per_trip": 26.88
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "trip_count": 4322718,
+      "recorded_passengers": 4037630,
+      "missing_passenger_trips": 1212716,
+      "missing_passenger_pct": 28.05,
+      "net_revenue_usd": 118387668.46,
+      "gross_revenue_usd": 120627072.91,
+      "avg_rev_per_trip": 27.39
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "trip_count": 3898969,
+      "recorded_passengers": 3763783,
+      "missing_passenger_trips": 1038755,
+      "missing_passenger_pct": 26.64,
+      "net_revenue_usd": 104599433.48,
+      "gross_revenue_usd": 106961090.87,
+      "avg_rev_per_trip": 26.83
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "trip_count": 3574078,
+      "recorded_passengers": 3575852,
+      "missing_passenger_trips": 886234,
+      "missing_passenger_pct": 24.8,
+      "net_revenue_usd": 94315327.11,
+      "gross_revenue_usd": 96775017.7,
+      "avg_rev_per_trip": 26.39
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "trip_count": 4251019,
+      "recorded_passengers": 4025088,
+      "missing_passenger_trips": 1067195,
+      "missing_passenger_pct": 25.1,
+      "net_revenue_usd": 117809613.95,
+      "gross_revenue_usd": 120268775.02,
+      "avg_rev_per_trip": 27.71
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "trip_count": 4428706,
+      "recorded_passengers": 4382588,
+      "missing_passenger_trips": 990887,
+      "missing_passenger_pct": 22.37,
+      "net_revenue_usd": 119458113.2,
+      "gross_revenue_usd": 121711862.63,
+      "avg_rev_per_trip": 26.97
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "trip_count": 4179997,
+      "recorded_passengers": 4074463,
+      "missing_passenger_trips": 1014319,
+      "missing_passenger_pct": 24.27,
+      "net_revenue_usd": 107065633.95,
+      "gross_revenue_usd": 108844279.62,
+      "avg_rev_per_trip": 25.61
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "trip_count": 4304995,
+      "recorded_passengers": 4085161,
+      "missing_passenger_trips": 1195480,
+      "missing_passenger_pct": 27.77,
+      "net_revenue_usd": 132923956.58,
+      "gross_revenue_usd": 134462053.49,
+      "avg_rev_per_trip": 30.88
+    }
+  ],
+  "br02_by_borough_year": [
+    {
+      "year": 2024,
+      "pickup_borough": "Manhattan",
+      "trip_count": 36400988,
+      "net_revenue_usd": 850840784.01,
+      "gross_revenue_usd": 861081797.34,
+      "avg_rev_per_trip": 23.37
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "Queens",
+      "trip_count": 3886986,
+      "net_revenue_usd": 265125202.15,
+      "gross_revenue_usd": 271533642.74,
+      "avg_rev_per_trip": 68.21
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "Brooklyn",
+      "trip_count": 599869,
+      "net_revenue_usd": 18810561.75,
+      "gross_revenue_usd": 18987154.78,
+      "avg_rev_per_trip": 31.36
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "Bronx",
+      "trip_count": 126533,
+      "net_revenue_usd": 4480818.83,
+      "gross_revenue_usd": 4512611.1,
+      "avg_rev_per_trip": 35.41
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "Unknown",
+      "trip_count": 122200,
+      "net_revenue_usd": 3685691.17,
+      "gross_revenue_usd": 3712039.93,
+      "avg_rev_per_trip": 30.16
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "N/A",
+      "trip_count": 23759,
+      "net_revenue_usd": 2231294.5,
+      "gross_revenue_usd": 2350151.04,
+      "avg_rev_per_trip": 93.91
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "EWR",
+      "trip_count": 5940,
+      "net_revenue_usd": 563645.7,
+      "gross_revenue_usd": 576580.73,
+      "avg_rev_per_trip": 94.89
+    },
+    {
+      "year": 2024,
+      "pickup_borough": "Staten Island",
+      "trip_count": 1831,
+      "net_revenue_usd": 83191.12,
+      "gross_revenue_usd": 85614.85,
+      "avg_rev_per_trip": 45.43
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Manhattan",
+      "trip_count": 41818613,
+      "net_revenue_usd": 966174085.51,
+      "gross_revenue_usd": 979634916.98,
+      "avg_rev_per_trip": 23.1
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Queens",
+      "trip_count": 4643129,
+      "net_revenue_usd": 280120065.19,
+      "gross_revenue_usd": 290968928.75,
+      "avg_rev_per_trip": 60.33
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Brooklyn",
+      "trip_count": 1766959,
+      "net_revenue_usd": 47969914.19,
+      "gross_revenue_usd": 48259713.56,
+      "avg_rev_per_trip": 27.15
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Bronx",
+      "trip_count": 377816,
+      "net_revenue_usd": 11323324.89,
+      "gross_revenue_usd": 11373597.05,
+      "avg_rev_per_trip": 29.97
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Unknown",
+      "trip_count": 80872,
+      "net_revenue_usd": 2506637.27,
+      "gross_revenue_usd": 2538534.39,
+      "avg_rev_per_trip": 31.0
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "N/A",
+      "trip_count": 22170,
+      "net_revenue_usd": 2127926.88,
+      "gross_revenue_usd": 2238756.11,
+      "avg_rev_per_trip": 95.98
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "EWR",
+      "trip_count": 6056,
+      "net_revenue_usd": 595093.69,
+      "gross_revenue_usd": 608367.34,
+      "avg_rev_per_trip": 98.27
+    },
+    {
+      "year": 2025,
+      "pickup_borough": "Staten Island",
+      "trip_count": 4727,
+      "net_revenue_usd": 187343.25,
+      "gross_revenue_usd": 190422.1,
+      "avg_rev_per_trip": 39.63
+    }
+  ],
+  "br02_by_vendor_year": [
+    {
+      "year": 2024,
+      "vendor_abbr": "VTS / Curb",
+      "trip_count": 31450706,
+      "trip_share_pct": 76.4,
+      "net_revenue_usd": 882519214.27,
+      "rev_share_pct": 77.02,
+      "avg_rev_per_trip": 28.06
+    },
+    {
+      "year": 2024,
+      "vendor_abbr": "CMT",
+      "trip_count": 9715528,
+      "trip_share_pct": 23.6,
+      "net_revenue_usd": 263224924.18,
+      "rev_share_pct": 22.97,
+      "avg_rev_per_trip": 27.09
+    },
+    {
+      "year": 2024,
+      "vendor_abbr": "Myle",
+      "trip_count": 1642,
+      "trip_share_pct": 0.0,
+      "net_revenue_usd": 72081.86,
+      "rev_share_pct": 0.01,
+      "avg_rev_per_trip": 43.9
+    },
+    {
+      "year": 2024,
+      "vendor_abbr": "Helix",
+      "trip_count": 230,
+      "trip_share_pct": 0.0,
+      "net_revenue_usd": 4968.92,
+      "rev_share_pct": 0.0,
+      "avg_rev_per_trip": 21.6
+    },
+    {
+      "year": 2025,
+      "vendor_abbr": "VTS / Curb",
+      "trip_count": 38574709,
+      "trip_share_pct": 79.18,
+      "net_revenue_usd": 1029758069.11,
+      "rev_share_pct": 78.55,
+      "avg_rev_per_trip": 26.7
+    },
+    {
+      "year": 2025,
+      "vendor_abbr": "CMT",
+      "trip_count": 9586500,
+      "trip_share_pct": 19.68,
+      "net_revenue_usd": 266431465.99,
+      "rev_share_pct": 20.32,
+      "avg_rev_per_trip": 27.79
+    },
+    {
+      "year": 2025,
+      "vendor_abbr": "Helix",
+      "trip_count": 535901,
+      "trip_share_pct": 1.1,
+      "net_revenue_usd": 14071314.4,
+      "rev_share_pct": 1.07,
+      "avg_rev_per_trip": 26.26
+    },
+    {
+      "year": 2025,
+      "vendor_abbr": "Myle",
+      "trip_count": 23232,
+      "trip_share_pct": 0.05,
+      "net_revenue_usd": 743541.37,
+      "rev_share_pct": 0.06,
+      "avg_rev_per_trip": 32.01
+    }
+  ],
+  "br02_top10_zones_overall": [
+    {
+      "pickup_location_id": 132,
+      "pickup_borough": "Queens",
+      "pickup_zone": "JFK Airport",
+      "trip_count": 4052392,
+      "net_revenue_usd": 302083854.97,
+      "avg_rev_per_trip": 74.54
+    },
+    {
+      "pickup_location_id": 138,
+      "pickup_borough": "Queens",
+      "pickup_zone": "LaGuardia Airport",
+      "trip_count": 2586835,
+      "net_revenue_usd": 172112769.57,
+      "avg_rev_per_trip": 66.53
+    },
+    {
+      "pickup_location_id": 161,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Midtown Center",
+      "trip_count": 4004326,
+      "net_revenue_usd": 99107243.74,
+      "avg_rev_per_trip": 24.75
+    },
+    {
+      "pickup_location_id": 237,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Upper East Side South",
+      "trip_count": 4040986,
+      "net_revenue_usd": 82749504.36,
+      "avg_rev_per_trip": 20.48
+    },
+    {
+      "pickup_location_id": 230,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Times Sq/Theatre District",
+      "trip_count": 2907489,
+      "net_revenue_usd": 80112306.35,
+      "avg_rev_per_trip": 27.55
+    },
+    {
+      "pickup_location_id": 236,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Upper East Side North",
+      "trip_count": 3604682,
+      "net_revenue_usd": 74844780.07,
+      "avg_rev_per_trip": 20.76
+    },
+    {
+      "pickup_location_id": 186,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Penn Station/Madison Sq West",
+      "trip_count": 2905287,
+      "net_revenue_usd": 71772234.95,
+      "avg_rev_per_trip": 24.7
+    },
+    {
+      "pickup_location_id": 162,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Midtown East",
+      "trip_count": 2926991,
+      "net_revenue_usd": 70439324.68,
+      "avg_rev_per_trip": 24.07
+    },
+    {
+      "pickup_location_id": 68,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "East Chelsea",
+      "trip_count": 2365422,
+      "net_revenue_usd": 59668696.58,
+      "avg_rev_per_trip": 25.23
+    },
+    {
+      "pickup_location_id": 163,
+      "pickup_borough": "Manhattan",
+      "pickup_zone": "Midtown North",
+      "trip_count": 2408397,
+      "net_revenue_usd": 59227288.97,
+      "avg_rev_per_trip": 24.59
+    }
+  ],
+  "br03_payment_yearly": [
+    {
+      "year": 2024,
+      "payment_type_name": "Credit card",
+      "trip_count": 30451248,
+      "trip_share_pct": 73.97,
+      "net_revenue_usd": 910849201.96
+    },
+    {
+      "year": 2024,
+      "payment_type_name": "Cash",
+      "trip_count": 5540010,
+      "trip_share_pct": 13.46,
+      "net_revenue_usd": 129985048.42
+    },
+    {
+      "year": 2024,
+      "payment_type_name": "Flex Fare trip",
+      "trip_count": 4090644,
+      "trip_share_pct": 9.94,
+      "net_revenue_usd": 100667321.62
+    },
+    {
+      "year": 2024,
+      "payment_type_name": "Dispute",
+      "trip_count": 794474,
+      "trip_share_pct": 1.93,
+      "net_revenue_usd": 1617102.11
+    },
+    {
+      "year": 2024,
+      "payment_type_name": "No charge",
+      "trip_count": 291726,
+      "trip_share_pct": 0.71,
+      "net_revenue_usd": 2702453.12
+    },
+    {
+      "year": 2024,
+      "payment_type_name": "Unknown",
+      "trip_count": 4,
+      "trip_share_pct": 0.0,
+      "net_revenue_usd": 62.0
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "Credit card",
+      "trip_count": 31053019,
+      "trip_share_pct": 63.74,
+      "net_revenue_usd": 939157777.5
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "Flex Fare trip",
+      "trip_count": 11610722,
+      "trip_share_pct": 23.83,
+      "net_revenue_usd": 259941268.59
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "Cash",
+      "trip_count": 4654260,
+      "trip_share_pct": 9.55,
+      "net_revenue_usd": 107146966.15
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "Dispute",
+      "trip_count": 1094197,
+      "trip_share_pct": 2.25,
+      "net_revenue_usd": 2410622.79
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "No charge",
+      "trip_count": 308141,
+      "trip_share_pct": 0.63,
+      "net_revenue_usd": 2347683.85
+    },
+    {
+      "year": 2025,
+      "payment_type_name": "Unknown",
+      "trip_count": 3,
+      "trip_share_pct": 0.0,
+      "net_revenue_usd": 71.99
+    }
+  ],
+  "br04_by_timeofday": [
+    {
+      "event_role": "Dropoff",
+      "time_of_day": "Midday (10:00-15:59)",
+      "total_events": 27410302,
+      "share_pct": 30.49
+    },
+    {
+      "event_role": "Dropoff",
+      "time_of_day": "Evening Rush (16:00-19:59)",
+      "total_events": 24031474,
+      "share_pct": 26.74
+    },
+    {
+      "event_role": "Dropoff",
+      "time_of_day": "Night (20:00-23:59)",
+      "total_events": 19852354,
+      "share_pct": 22.09
+    },
+    {
+      "event_role": "Dropoff",
+      "time_of_day": "Morning Rush (06:00-09:59)",
+      "total_events": 10156567,
+      "share_pct": 11.3
+    },
+    {
+      "event_role": "Dropoff",
+      "time_of_day": "Early Morning (00:00-05:59)",
+      "total_events": 8436977,
+      "share_pct": 9.39
+    },
+    {
+      "event_role": "Pickup",
+      "time_of_day": "Midday (10:00-15:59)",
+      "total_events": 28114281,
+      "share_pct": 31.28
+    },
+    {
+      "event_role": "Pickup",
+      "time_of_day": "Evening Rush (16:00-19:59)",
+      "total_events": 23699358,
+      "share_pct": 26.37
+    },
+    {
+      "event_role": "Pickup",
+      "time_of_day": "Night (20:00-23:59)",
+      "total_events": 19336527,
+      "share_pct": 21.51
+    },
+    {
+      "event_role": "Pickup",
+      "time_of_day": "Morning Rush (06:00-09:59)",
+      "total_events": 11001843,
+      "share_pct": 12.24
+    },
+    {
+      "event_role": "Pickup",
+      "time_of_day": "Early Morning (00:00-05:59)",
+      "total_events": 7736439,
+      "share_pct": 8.61
+    }
+  ],
+  "br04_by_dayofweek": [
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 1,
+      "day_name": "Monday",
+      "total_events": 11066403
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 2,
+      "day_name": "Tuesday",
+      "total_events": 12649343
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 3,
+      "day_name": "Wednesday",
+      "total_events": 13391969
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 4,
+      "day_name": "Thursday",
+      "total_events": 13859485
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 5,
+      "day_name": "Friday",
+      "total_events": 13302060
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 6,
+      "day_name": "Saturday",
+      "total_events": 13749710
+    },
+    {
+      "event_role": "Dropoff",
+      "day_of_week_iso": 7,
+      "day_name": "Sunday",
+      "total_events": 11868704
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 1,
+      "day_name": "Monday",
+      "total_events": 11063211
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 2,
+      "day_name": "Tuesday",
+      "total_events": 12660889
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 3,
+      "day_name": "Wednesday",
+      "total_events": 13410101
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 4,
+      "day_name": "Thursday",
+      "total_events": 13905247
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 5,
+      "day_name": "Friday",
+      "total_events": 13357326
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 6,
+      "day_name": "Saturday",
+      "total_events": 13767559
+    },
+    {
+      "event_role": "Pickup",
+      "day_of_week_iso": 7,
+      "day_name": "Sunday",
+      "total_events": 11724115
+    }
+  ],
+  "br05_passenger_group": [
+    {
+      "passenger_group_name": "1 Hành khách (Solo)",
+      "trip_count": 58044533,
+      "share_pct": 64.57,
+      "avg_distance_miles": 3.41,
+      "avg_rev_per_trip": 27.51
+    },
+    {
+      "passenger_group_name": "Khuyết thông tin (NULL)",
+      "trip_count": 15701366,
+      "share_pct": 17.47,
+      "avg_distance_miles": 17.69,
+      "avg_rev_per_trip": 22.97
+    },
+    {
+      "passenger_group_name": "Nhóm 2–4 Hành khách",
+      "trip_count": 14670557,
+      "share_pct": 16.32,
+      "avg_distance_miles": 3.97,
+      "avg_rev_per_trip": 31.37
+    },
+    {
+      "passenger_group_name": "Nhóm 5–6 Hành khách",
+      "trip_count": 810162,
+      "share_pct": 0.9,
+      "avg_distance_miles": 3.16,
+      "avg_rev_per_trip": 27.47
+    },
+    {
+      "passenger_group_name": "Ghi nhận 0 Hành khách",
+      "trip_count": 661400,
+      "share_pct": 0.74,
+      "avg_distance_miles": 2.64,
+      "avg_rev_per_trip": 25.55
+    },
+    {
+      "passenger_group_name": "Ngoài chuẩn (<0 hoặc >6 khách)",
+      "trip_count": 430,
+      "share_pct": 0.0,
+      "avg_distance_miles": 3.66,
+      "avg_rev_per_trip": 88.71
+    }
+  ],
+  "br05_distance_bucket": [
+    {
+      "trip_distance_bucket": "1-3 miles",
+      "trip_count": 42126065,
+      "share_pct": 46.86,
+      "net_revenue_usd": 862043230.63,
+      "avg_rev_per_trip": 20.46
+    },
+    {
+      "trip_distance_bucket": "< 1 mile",
+      "trip_count": 18731253,
+      "share_pct": 20.84,
+      "net_revenue_usd": 270620986.15,
+      "avg_rev_per_trip": 14.45
+    },
+    {
+      "trip_distance_bucket": "3-5 miles",
+      "trip_count": 10859691,
+      "share_pct": 12.08,
+      "net_revenue_usd": 318939059.77,
+      "avg_rev_per_trip": 29.37
+    },
+    {
+      "trip_distance_bucket": "5-10 miles",
+      "trip_count": 8943398,
+      "share_pct": 9.95,
+      "net_revenue_usd": 385010197.68,
+      "avg_rev_per_trip": 43.05
+    },
+    {
+      "trip_distance_bucket": "> 10 miles",
+      "trip_count": 7048795,
+      "share_pct": 7.84,
+      "net_revenue_usd": 560034578.67,
+      "avg_rev_per_trip": 79.45
+    },
+    {
+      "trip_distance_bucket": "Invalid/Zero",
+      "trip_count": 2179246,
+      "share_pct": 2.42,
+      "net_revenue_usd": 60177527.2,
+      "avg_rev_per_trip": 27.61
+    }
+  ],
+  "br06_top15_routes": [
+    {
+      "route_rank": 1,
+      "route_label": "Upper East Side South (Manhattan) -> Upper East Side North (Manhattan)",
+      "total_trips": 582155,
+      "total_revenue_usd": 8993299.37,
+      "avg_rev_per_trip": 15.45
+    },
+    {
+      "route_rank": 2,
+      "route_label": "Upper East Side North (Manhattan) -> Upper East Side South (Manhattan)",
+      "total_trips": 500894,
+      "total_revenue_usd": 7934182.39,
+      "avg_rev_per_trip": 15.84
+    },
+    {
+      "route_rank": 3,
+      "route_label": "Upper East Side South (Manhattan) -> Upper East Side South (Manhattan)",
+      "total_trips": 412662,
+      "total_revenue_usd": 5642717.13,
+      "avg_rev_per_trip": 13.67
+    },
+    {
+      "route_rank": 4,
+      "route_label": "Upper East Side North (Manhattan) -> Upper East Side North (Manhattan)",
+      "total_trips": 389162,
+      "total_revenue_usd": 5062821.45,
+      "avg_rev_per_trip": 13.01
+    },
+    {
+      "route_rank": 5,
+      "route_label": "Midtown Center (Manhattan) -> Upper East Side South (Manhattan)",
+      "total_trips": 274950,
+      "total_revenue_usd": 4835829.55,
+      "avg_rev_per_trip": 17.59
+    },
+    {
+      "route_rank": 6,
+      "route_label": "Upper East Side South (Manhattan) -> Midtown Center (Manhattan)",
+      "total_trips": 250864,
+      "total_revenue_usd": 4410970.95,
+      "avg_rev_per_trip": 17.58
+    },
+    {
+      "route_rank": 7,
+      "route_label": "Midtown Center (Manhattan) -> Upper East Side North (Manhattan)",
+      "total_trips": 225171,
+      "total_revenue_usd": 5033077.95,
+      "avg_rev_per_trip": 22.35
+    },
+    {
+      "route_rank": 8,
+      "route_label": "Upper East Side South (Manhattan) -> Midtown East (Manhattan)",
+      "total_trips": 214794,
+      "total_revenue_usd": 3545153.82,
+      "avg_rev_per_trip": 16.5
+    },
+    {
+      "route_rank": 9,
+      "route_label": "JFK Airport (Queens) -> JFK Airport (Queens)",
+      "total_trips": 211046,
+      "total_revenue_usd": 7622628.04,
+      "avg_rev_per_trip": 36.12
+    },
+    {
+      "route_rank": 10,
+      "route_label": "Lincoln Square East (Manhattan) -> Upper West Side South (Manhattan)",
+      "total_trips": 210643,
+      "total_revenue_usd": 3095747.61,
+      "avg_rev_per_trip": 14.7
+    },
+    {
+      "route_rank": 11,
+      "route_label": "Upper West Side South (Manhattan) -> Lincoln Square East (Manhattan)",
+      "total_trips": 208016,
+      "total_revenue_usd": 2958338.36,
+      "avg_rev_per_trip": 14.22
+    },
+    {
+      "route_rank": 12,
+      "route_label": "Upper West Side South (Manhattan) -> Upper West Side North (Manhattan)",
+      "total_trips": 202831,
+      "total_revenue_usd": 2738024.43,
+      "avg_rev_per_trip": 13.5
+    },
+    {
+      "route_rank": 13,
+      "route_label": "Upper East Side North (Manhattan) -> Midtown Center (Manhattan)",
+      "total_trips": 193112,
+      "total_revenue_usd": 4299701.25,
+      "avg_rev_per_trip": 22.27
+    },
+    {
+      "route_rank": 14,
+      "route_label": "Lenox Hill West (Manhattan) -> Upper East Side North (Manhattan)",
+      "total_trips": 188811,
+      "total_revenue_usd": 2897085.15,
+      "avg_rev_per_trip": 15.34
+    },
+    {
+      "route_rank": 15,
+      "route_label": "Penn Station/Madison Sq West (Manhattan) -> Times Sq/Theatre District (Manhattan)",
+      "total_trips": 182851,
+      "total_revenue_usd": 3700247.53,
+      "avg_rev_per_trip": 20.24
+    }
+  ],
+  "ar01_tip_speed_by_ratecode": [
+    {
+      "rate_code_name": "Standard rate",
+      "trip_count": 68942125,
+      "tip_eligible_trips": 57109508,
+      "avg_tip_pct": 26.02,
+      "speed_eligible_trips": 67863759,
+      "avg_speed_mph": 10.21,
+      "avg_distance_miles": 2.66,
+      "avg_rev_per_trip": 24.65
+    },
+    {
+      "rate_code_name": "Unknown / Missing Rate Code",
+      "trip_count": 15701366,
+      "tip_eligible_trips": 0,
+      "avg_tip_pct": null,
+      "speed_eligible_trips": 14516775,
+      "avg_speed_mph": 11.78,
+      "avg_distance_miles": 3.66,
+      "avg_rev_per_trip": 22.97
+    },
+    {
+      "rate_code_name": "JFK (Flat Rate)",
+      "trip_count": 2704779,
+      "tip_eligible_trips": 2150526,
+      "avg_tip_pct": 20.03,
+      "speed_eligible_trips": 2615173,
+      "avg_speed_mph": 22.19,
+      "avg_distance_miles": 17.69,
+      "avg_rev_per_trip": 87.65
+    },
+    {
+      "rate_code_name": "Null or Unknown rate",
+      "trip_count": 1271194,
+      "tip_eligible_trips": 1267025,
+      "avg_tip_pct": 0.0,
+      "speed_eligible_trips": 1226117,
+      "avg_speed_mph": 10.34,
+      "avg_distance_miles": 8.46,
+      "avg_rev_per_trip": 36.57
+    },
+    {
+      "rate_code_name": "Negotiated fare",
+      "trip_count": 770350,
+      "tip_eligible_trips": 630267,
+      "avg_tip_pct": 136.44,
+      "speed_eligible_trips": 452749,
+      "avg_speed_mph": 21.21,
+      "avg_distance_miles": 9.02,
+      "avg_rev_per_trip": 78.38
+    },
+    {
+      "rate_code_name": "Newark",
+      "trip_count": 280641,
+      "tip_eligible_trips": 190024,
+      "avg_tip_pct": 19.69,
+      "speed_eligible_trips": 262179,
+      "avg_speed_mph": 24.63,
+      "avg_distance_miles": 14.86,
+      "avg_rev_per_trip": 93.51
+    },
+    {
+      "rate_code_name": "Nassau or Westchester",
+      "trip_count": 217866,
+      "tip_eligible_trips": 153894,
+      "avg_tip_pct": 16.21,
+      "speed_eligible_trips": 216130,
+      "avg_speed_mph": 29.53,
+      "avg_distance_miles": 20.92,
+      "avg_rev_per_trip": 123.05
+    },
+    {
+      "rate_code_name": "Group ride",
+      "trip_count": 127,
+      "tip_eligible_trips": 7,
+      "avg_tip_pct": 327.28,
+      "speed_eligible_trips": 34,
+      "avg_speed_mph": 13.98,
+      "avg_distance_miles": 1.16,
+      "avg_rev_per_trip": 75.49
+    }
+  ],
+  "ar02_may_vs_june": [
+    {
+      "year": 2024,
+      "may_trips": 3723801,
+      "june_trips": 3539162,
+      "delta_trips": -184639,
+      "delta_trips_pct": -4.96,
+      "may_revenue_usd": 105660854.84,
+      "june_revenue_usd": 98854092.54,
+      "delta_revenue_usd": -6806762.3,
+      "delta_revenue_pct": -6.44,
+      "may_rpt": 28.3745,
+      "june_rpt": 27.9315,
+      "delta_rpt": -0.443,
+      "volume_effect_usd": -5239032.53,
+      "price_effect_usd": -1649518.64,
+      "interaction_effect_usd": 81788.87,
+      "may_days": 31,
+      "june_days": 30,
+      "may_weekends": 8,
+      "june_weekends": 10,
+      "may_rev_per_day": 3408414.67,
+      "june_rev_per_day": 3295136.42,
+      "rev_per_day_pct_change": -3.32
+    },
+    {
+      "year": 2025,
+      "may_trips": 4591743,
+      "june_trips": 4322718,
+      "delta_trips": -269025,
+      "delta_trips_pct": -5.86,
+      "may_revenue_usd": 123427876.82,
+      "june_revenue_usd": 118387668.46,
+      "delta_revenue_usd": -5040208.36,
+      "delta_revenue_pct": -4.08,
+      "may_rpt": 26.8804,
+      "june_rpt": 27.3873,
+      "delta_rpt": 0.5069,
+      "volume_effect_usd": -7231498.92,
+      "price_effect_usd": 2327665.86,
+      "interaction_effect_usd": -136375.3,
+      "may_days": 31,
+      "june_days": 30,
+      "may_weekends": 9,
+      "june_weekends": 9,
+      "may_rev_per_day": 3981544.41,
+      "june_rev_per_day": 3946255.62,
+      "rev_per_day_pct_change": -0.89
+    }
+  ],
+  "ar03_rpt_components_yearly": [
+    {
+      "year": 2024,
+      "trip_count": 41168106,
+      "rpt_total": 27.8327,
+      "rpt_fare": 19.2684,
+      "rpt_tip": 3.3079,
+      "rpt_tolls": 0.5615,
+      "rpt_extra": 1.386,
+      "rpt_mta_tax": 0.4798,
+      "rpt_improvement": 0.963,
+      "rpt_congestion": 2.0104,
+      "rpt_airport_fee": 0.1324,
+      "rpt_cbd_fee": 0.0,
+      "avg_distance_miles": 4.976,
+      "avg_duration_min": 17.47
+    },
+    {
+      "year": 2025,
+      "trip_count": 48720342,
+      "rpt_total": 26.9088,
+      "rpt_fare": 18.4195,
+      "rpt_tip": 2.8423,
+      "rpt_tolls": 0.4988,
+      "rpt_extra": 1.1644,
+      "rpt_mta_tax": 0.4777,
+      "rpt_improvement": 0.9503,
+      "rpt_congestion": 1.6629,
+      "rpt_airport_fee": 0.1106,
+      "rpt_cbd_fee": 0.5295,
+      "avg_distance_miles": 6.843,
+      "avg_duration_min": 17.36
+    }
+  ],
+  "ar03_rpt_components_monthly": [
+    {
+      "year": 2024,
+      "month": 1,
+      "trip_count": 2964561,
+      "rpt_total": 26.801,
+      "rpt_fare": 18.175,
+      "rpt_tip": 3.336,
+      "rpt_tolls": 0.527,
+      "rpt_extra": 1.452,
+      "rpt_congestion": 2.15,
+      "rpt_airport_fee": 0.134,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "trip_count": 3007525,
+      "rpt_total": 26.624,
+      "rpt_fare": 18.047,
+      "rpt_tip": 3.303,
+      "rpt_tolls": 0.508,
+      "rpt_extra": 1.445,
+      "rpt_congestion": 2.127,
+      "rpt_airport_fee": 0.121,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 3,
+      "trip_count": 3582494,
+      "rpt_total": 27.12,
+      "rpt_fare": 18.682,
+      "rpt_tip": 3.191,
+      "rpt_tolls": 0.542,
+      "rpt_extra": 1.364,
+      "rpt_congestion": 1.984,
+      "rpt_airport_fee": 0.126,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 4,
+      "trip_count": 3514225,
+      "rpt_total": 27.493,
+      "rpt_fare": 18.971,
+      "rpt_tip": 3.23,
+      "rpt_tolls": 0.554,
+      "rpt_extra": 1.401,
+      "rpt_congestion": 1.984,
+      "rpt_airport_fee": 0.13,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "trip_count": 3723801,
+      "rpt_total": 28.374,
+      "rpt_fare": 19.74,
+      "rpt_tip": 3.322,
+      "rpt_tolls": 0.576,
+      "rpt_extra": 1.424,
+      "rpt_congestion": 1.998,
+      "rpt_airport_fee": 0.134,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "trip_count": 3539162,
+      "rpt_total": 27.931,
+      "rpt_fare": 19.423,
+      "rpt_tip": 3.252,
+      "rpt_tolls": 0.564,
+      "rpt_extra": 1.379,
+      "rpt_congestion": 1.979,
+      "rpt_airport_fee": 0.132,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 7,
+      "trip_count": 3076870,
+      "rpt_total": 28.086,
+      "rpt_fare": 19.534,
+      "rpt_tip": 3.264,
+      "rpt_tolls": 0.592,
+      "rpt_extra": 1.401,
+      "rpt_congestion": 1.997,
+      "rpt_airport_fee": 0.153,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 8,
+      "trip_count": 2979183,
+      "rpt_total": 28.271,
+      "rpt_fare": 19.72,
+      "rpt_tip": 3.264,
+      "rpt_tolls": 0.615,
+      "rpt_extra": 1.389,
+      "rpt_congestion": 1.985,
+      "rpt_airport_fee": 0.157,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 9,
+      "trip_count": 3632980,
+      "rpt_total": 28.539,
+      "rpt_fare": 20.004,
+      "rpt_tip": 3.309,
+      "rpt_tolls": 0.577,
+      "rpt_extra": 1.333,
+      "rpt_congestion": 1.924,
+      "rpt_airport_fee": 0.136,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 10,
+      "trip_count": 3833739,
+      "rpt_total": 28.43,
+      "rpt_fare": 19.721,
+      "rpt_tip": 3.425,
+      "rpt_tolls": 0.585,
+      "rpt_extra": 1.401,
+      "rpt_congestion": 2.001,
+      "rpt_airport_fee": 0.135,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 11,
+      "trip_count": 3645294,
+      "rpt_total": 27.652,
+      "rpt_fare": 19.198,
+      "rpt_tip": 3.315,
+      "rpt_tolls": 0.539,
+      "rpt_extra": 1.311,
+      "rpt_congestion": 2.008,
+      "rpt_airport_fee": 0.121,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 12,
+      "trip_count": 3668272,
+      "rpt_total": 28.32,
+      "rpt_fare": 19.662,
+      "rpt_tip": 3.46,
+      "rpt_tolls": 0.557,
+      "rpt_extra": 1.356,
+      "rpt_congestion": 2.024,
+      "rpt_airport_fee": 0.117,
+      "rpt_cbd_fee": 0.0
+    },
+    {
+      "year": 2025,
+      "month": 1,
+      "trip_count": 3475112,
+      "rpt_total": 25.611,
+      "rpt_fare": 17.082,
+      "rpt_tip": 2.96,
+      "rpt_tolls": 0.449,
+      "rpt_extra": 1.318,
+      "rpt_congestion": 1.879,
+      "rpt_airport_fee": 0.105,
+      "rpt_cbd_fee": 0.483
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "trip_count": 3577450,
+      "rpt_total": 25.03,
+      "rpt_fare": 16.749,
+      "rpt_tip": 2.73,
+      "rpt_tolls": 0.405,
+      "rpt_extra": 1.238,
+      "rpt_congestion": 1.728,
+      "rpt_airport_fee": 0.094,
+      "rpt_cbd_fee": 0.537
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "trip_count": 4145150,
+      "rpt_total": 26.266,
+      "rpt_fare": 17.801,
+      "rpt_tip": 2.859,
+      "rpt_tolls": 0.475,
+      "rpt_extra": 1.221,
+      "rpt_congestion": 1.729,
+      "rpt_airport_fee": 0.105,
+      "rpt_cbd_fee": 0.536
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "trip_count": 3970405,
+      "rpt_total": 26.595,
+      "rpt_fare": 17.966,
+      "rpt_tip": 2.98,
+      "rpt_tolls": 0.488,
+      "rpt_extra": 1.281,
+      "rpt_congestion": 1.797,
+      "rpt_airport_fee": 0.11,
+      "rpt_cbd_fee": 0.532
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "trip_count": 4591743,
+      "rpt_total": 26.88,
+      "rpt_fare": 18.358,
+      "rpt_tip": 2.858,
+      "rpt_tolls": 0.511,
+      "rpt_extra": 1.165,
+      "rpt_congestion": 1.625,
+      "rpt_airport_fee": 0.113,
+      "rpt_cbd_fee": 0.528
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "trip_count": 4322718,
+      "rpt_total": 27.387,
+      "rpt_fare": 18.979,
+      "rpt_tip": 2.753,
+      "rpt_tolls": 0.51,
+      "rpt_extra": 1.129,
+      "rpt_congestion": 1.57,
+      "rpt_airport_fee": 0.114,
+      "rpt_cbd_fee": 0.533
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "trip_count": 3898969,
+      "rpt_total": 26.827,
+      "rpt_fare": 18.548,
+      "rpt_tip": 2.686,
+      "rpt_tolls": 0.5,
+      "rpt_extra": 1.107,
+      "rpt_congestion": 1.574,
+      "rpt_airport_fee": 0.116,
+      "rpt_cbd_fee": 0.536
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "trip_count": 3574078,
+      "rpt_total": 26.389,
+      "rpt_fare": 18.095,
+      "rpt_tip": 2.717,
+      "rpt_tolls": 0.548,
+      "rpt_extra": 1.109,
+      "rpt_congestion": 1.577,
+      "rpt_airport_fee": 0.127,
+      "rpt_cbd_fee": 0.529
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "trip_count": 4251019,
+      "rpt_total": 27.713,
+      "rpt_fare": 19.204,
+      "rpt_tip": 2.858,
+      "rpt_tolls": 0.518,
+      "rpt_extra": 1.132,
+      "rpt_congestion": 1.612,
+      "rpt_airport_fee": 0.112,
+      "rpt_cbd_fee": 0.534
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "trip_count": 4428706,
+      "rpt_total": 26.974,
+      "rpt_fare": 18.256,
+      "rpt_tip": 2.991,
+      "rpt_tolls": 0.531,
+      "rpt_extra": 1.176,
+      "rpt_congestion": 1.687,
+      "rpt_airport_fee": 0.114,
+      "rpt_cbd_fee": 0.536
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "trip_count": 4179997,
+      "rpt_total": 25.614,
+      "rpt_fare": 17.117,
+      "rpt_tip": 2.862,
+      "rpt_tolls": 0.518,
+      "rpt_extra": 1.06,
+      "rpt_congestion": 1.655,
+      "rpt_airport_fee": 0.108,
+      "rpt_cbd_fee": 0.535
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "trip_count": 4304995,
+      "rpt_total": 30.877,
+      "rpt_fare": 22.218,
+      "rpt_tip": 2.828,
+      "rpt_tolls": 0.512,
+      "rpt_extra": 1.072,
+      "rpt_congestion": 1.565,
+      "rpt_airport_fee": 0.107,
+      "rpt_cbd_fee": 0.527
+    }
+  ],
+  "ar04_mom_yoy": [
+    {
+      "year": 2024,
+      "month": 1,
+      "trip_count": 2964561,
+      "net_revenue_usd": 79454322.67,
+      "rpt": 26.8,
+      "trips_mom_pct": null,
+      "rev_mom_pct": null,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 2,
+      "trip_count": 3007525,
+      "net_revenue_usd": 80073590.05,
+      "rpt": 26.62,
+      "trips_mom_pct": 1.45,
+      "rev_mom_pct": 0.78,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 3,
+      "trip_count": 3582494,
+      "net_revenue_usd": 97158398.67,
+      "rpt": 27.12,
+      "trips_mom_pct": 19.12,
+      "rev_mom_pct": 21.34,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 4,
+      "trip_count": 3514225,
+      "net_revenue_usd": 96617322.51,
+      "rpt": 27.49,
+      "trips_mom_pct": -1.91,
+      "rev_mom_pct": -0.56,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "trip_count": 3723801,
+      "net_revenue_usd": 105660854.84,
+      "rpt": 28.37,
+      "trips_mom_pct": 5.96,
+      "rev_mom_pct": 9.36,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "trip_count": 3539162,
+      "net_revenue_usd": 98854092.54,
+      "rpt": 27.93,
+      "trips_mom_pct": -4.96,
+      "rev_mom_pct": -6.44,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 7,
+      "trip_count": 3076870,
+      "net_revenue_usd": 86417462.02,
+      "rpt": 28.09,
+      "trips_mom_pct": -13.06,
+      "rev_mom_pct": -12.58,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 8,
+      "trip_count": 2979183,
+      "net_revenue_usd": 84225050.71,
+      "rpt": 28.27,
+      "trips_mom_pct": -3.17,
+      "rev_mom_pct": -2.54,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 9,
+      "trip_count": 3632980,
+      "net_revenue_usd": 103682059.52,
+      "rpt": 28.54,
+      "trips_mom_pct": 21.95,
+      "rev_mom_pct": 23.1,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 10,
+      "trip_count": 3833739,
+      "net_revenue_usd": 108991696.6,
+      "rpt": 28.43,
+      "trips_mom_pct": 5.53,
+      "rev_mom_pct": 5.12,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 11,
+      "trip_count": 3645294,
+      "net_revenue_usd": 100799443.95,
+      "rpt": 27.65,
+      "trips_mom_pct": -4.92,
+      "rev_mom_pct": -7.52,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2024,
+      "month": 12,
+      "trip_count": 3668272,
+      "net_revenue_usd": 103886895.15,
+      "rpt": 28.32,
+      "trips_mom_pct": 0.63,
+      "rev_mom_pct": 3.06,
+      "trips_yoy_pct": null,
+      "rev_yoy_pct": null
+    },
+    {
+      "year": 2025,
+      "month": 1,
+      "trip_count": 3475112,
+      "net_revenue_usd": 89002240.94,
+      "rpt": 25.61,
+      "trips_mom_pct": -5.27,
+      "rev_mom_pct": -14.33,
+      "trips_yoy_pct": 17.22,
+      "rev_yoy_pct": 12.02
+    },
+    {
+      "year": 2025,
+      "month": 2,
+      "trip_count": 3577450,
+      "net_revenue_usd": 89545317.82,
+      "rpt": 25.03,
+      "trips_mom_pct": 2.94,
+      "rev_mom_pct": 0.61,
+      "trips_yoy_pct": 18.95,
+      "rev_yoy_pct": 11.83
+    },
+    {
+      "year": 2025,
+      "month": 3,
+      "trip_count": 4145150,
+      "net_revenue_usd": 108876113.27,
+      "rpt": 26.27,
+      "trips_mom_pct": 15.87,
+      "rev_mom_pct": 21.59,
+      "trips_yoy_pct": 15.71,
+      "rev_yoy_pct": 12.06
+    },
+    {
+      "year": 2025,
+      "month": 4,
+      "trip_count": 3970405,
+      "net_revenue_usd": 105593095.29,
+      "rpt": 26.6,
+      "trips_mom_pct": -4.22,
+      "rev_mom_pct": -3.02,
+      "trips_yoy_pct": 12.98,
+      "rev_yoy_pct": 9.29
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "trip_count": 4591743,
+      "net_revenue_usd": 123427876.82,
+      "rpt": 26.88,
+      "trips_mom_pct": 15.65,
+      "rev_mom_pct": 16.89,
+      "trips_yoy_pct": 23.31,
+      "rev_yoy_pct": 16.82
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "trip_count": 4322718,
+      "net_revenue_usd": 118387668.46,
+      "rpt": 27.39,
+      "trips_mom_pct": -5.86,
+      "rev_mom_pct": -4.08,
+      "trips_yoy_pct": 22.14,
+      "rev_yoy_pct": 19.76
+    },
+    {
+      "year": 2025,
+      "month": 7,
+      "trip_count": 3898969,
+      "net_revenue_usd": 104599433.48,
+      "rpt": 26.83,
+      "trips_mom_pct": -9.8,
+      "rev_mom_pct": -11.65,
+      "trips_yoy_pct": 26.72,
+      "rev_yoy_pct": 21.04
+    },
+    {
+      "year": 2025,
+      "month": 8,
+      "trip_count": 3574078,
+      "net_revenue_usd": 94315327.11,
+      "rpt": 26.39,
+      "trips_mom_pct": -8.33,
+      "rev_mom_pct": -9.83,
+      "trips_yoy_pct": 19.97,
+      "rev_yoy_pct": 11.98
+    },
+    {
+      "year": 2025,
+      "month": 9,
+      "trip_count": 4251019,
+      "net_revenue_usd": 117809613.95,
+      "rpt": 27.71,
+      "trips_mom_pct": 18.94,
+      "rev_mom_pct": 24.91,
+      "trips_yoy_pct": 17.01,
+      "rev_yoy_pct": 13.63
+    },
+    {
+      "year": 2025,
+      "month": 10,
+      "trip_count": 4428706,
+      "net_revenue_usd": 119458113.2,
+      "rpt": 26.97,
+      "trips_mom_pct": 4.18,
+      "rev_mom_pct": 1.4,
+      "trips_yoy_pct": 15.52,
+      "rev_yoy_pct": 9.6
+    },
+    {
+      "year": 2025,
+      "month": 11,
+      "trip_count": 4179997,
+      "net_revenue_usd": 107065633.95,
+      "rpt": 25.61,
+      "trips_mom_pct": -5.62,
+      "rev_mom_pct": -10.37,
+      "trips_yoy_pct": 14.67,
+      "rev_yoy_pct": 6.22
+    },
+    {
+      "year": 2025,
+      "month": 12,
+      "trip_count": 4304995,
+      "net_revenue_usd": 132923956.58,
+      "rpt": 30.88,
+      "trips_mom_pct": 2.99,
+      "rev_mom_pct": 24.15,
+      "trips_yoy_pct": 17.36,
+      "rev_yoy_pct": 27.95
+    }
+  ],
+  "ar05a_spatial_coverage": [
+    {
+      "HasPolygonGeometry": true,
+      "unique_zones": 261,
+      "total_pickups": 89639447,
+      "total_dropoffs": 89193205,
+      "total_pickup_revenue_usd": 2446274030.28
+    },
+    {
+      "HasPolygonGeometry": false,
+      "unique_zones": 2,
+      "total_pickups": 249001,
+      "total_dropoffs": 694469,
+      "total_pickup_revenue_usd": 10551549.82
+    }
+  ],
+  "ar05b_hourly_weekday_vs_weekend": [
+    {
+      "hour": 0,
+      "pickup_weekday": 1279573,
+      "pickup_weekend": 1452610,
+      "dropoff_weekday": 1517678,
+      "dropoff_weekend": 1556060
+    },
+    {
+      "hour": 1,
+      "pickup_weekday": 636370,
+      "pickup_weekend": 1151964,
+      "dropoff_weekday": 763386,
+      "dropoff_weekend": 1247291
+    },
+    {
+      "hour": 2,
+      "pickup_weekday": 352143,
+      "pickup_weekend": 820397,
+      "dropoff_weekday": 407610,
+      "dropoff_weekend": 897291
+    },
+    {
+      "hour": 3,
+      "pickup_weekday": 237537,
+      "pickup_weekend": 551314,
+      "dropoff_weekday": 244816,
+      "dropoff_weekend": 592721
+    },
+    {
+      "hour": 4,
+      "pickup_weekday": 264892,
+      "pickup_weekend": 339818,
+      "dropoff_weekday": 244438,
+      "dropoff_weekend": 391791
+    },
+    {
+      "hour": 5,
+      "pickup_weekday": 477892,
+      "pickup_weekend": 171929,
+      "dropoff_weekday": 393595,
+      "dropoff_weekend": 180300
+    },
+    {
+      "hour": 6,
+      "pickup_weekday": 1104622,
+      "pickup_weekend": 240520,
+      "dropoff_weekday": 892031,
+      "dropoff_weekend": 218947
+    },
+    {
+      "hour": 7,
+      "pickup_weekday": 2181827,
+      "pickup_weekend": 335197,
+      "dropoff_weekday": 1841438,
+      "dropoff_weekend": 311120
+    },
+    {
+      "hour": 8,
+      "pickup_weekday": 2926578,
+      "pickup_weekend": 505233,
+      "dropoff_weekday": 2756238,
+      "dropoff_weekend": 463234
+    },
+    {
+      "hour": 9,
+      "pickup_weekday": 2936046,
+      "pickup_weekend": 771820,
+      "dropoff_weekday": 2970045,
+      "dropoff_weekend": 703514
+    },
+    {
+      "hour": 10,
+      "pickup_weekday": 2898345,
+      "pickup_weekend": 1016391,
+      "dropoff_weekday": 2878041,
+      "dropoff_weekend": 961072
+    },
+    {
+      "hour": 11,
+      "pickup_weekday": 3034258,
+      "pickup_weekend": 1191341,
+      "dropoff_weekday": 2941985,
+      "dropoff_weekend": 1132268
+    },
+    {
+      "hour": 12,
+      "pickup_weekday": 3268160,
+      "pickup_weekend": 1345655,
+      "dropoff_weekday": 3222299,
+      "dropoff_weekend": 1296073
+    },
+    {
+      "hour": 13,
+      "pickup_weekday": 3396192,
+      "pickup_weekend": 1424400,
+      "dropoff_weekday": 3324151,
+      "dropoff_weekend": 1390744
+    },
+    {
+      "hour": 14,
+      "pickup_weekday": 3724505,
+      "pickup_weekend": 1448912,
+      "dropoff_weekday": 3549697,
+      "dropoff_weekend": 1413319
+    },
+    {
+      "hour": 15,
+      "pickup_weekday": 3903335,
+      "pickup_weekend": 1462787,
+      "dropoff_weekday": 3859106,
+      "dropoff_weekend": 1441547
+    },
+    {
+      "hour": 16,
+      "pickup_weekday": 3967507,
+      "pickup_weekend": 1528798,
+      "dropoff_weekday": 3900101,
+      "dropoff_weekend": 1499507
+    },
+    {
+      "hour": 17,
+      "pickup_weekday": 4522162,
+      "pickup_weekend": 1582202,
+      "dropoff_weekday": 4412142,
+      "dropoff_weekend": 1582396
+    },
+    {
+      "hour": 18,
+      "pickup_weekday": 4819039,
+      "pickup_weekend": 1609873,
+      "dropoff_weekday": 4993589,
+      "dropoff_weekend": 1632410
+    },
+    {
+      "hour": 19,
+      "pickup_weekday": 4172198,
+      "pickup_weekend": 1497579,
+      "dropoff_weekday": 4456209,
+      "dropoff_weekend": 1555120
+    },
+    {
+      "hour": 20,
+      "pickup_weekday": 3879472,
+      "pickup_weekend": 1304920,
+      "dropoff_weekday": 3922443,
+      "dropoff_weekend": 1355099
+    },
+    {
+      "hour": 21,
+      "pickup_weekday": 4036729,
+      "pickup_weekend": 1270050,
+      "dropoff_weekday": 4007095,
+      "dropoff_weekend": 1279845
+    },
+    {
+      "hour": 22,
+      "pickup_weekday": 3676061,
+      "pickup_weekend": 1282434,
+      "dropoff_weekday": 3827897,
+      "dropoff_weekend": 1275489
+    },
+    {
+      "hour": 23,
+      "pickup_weekday": 2701331,
+      "pickup_weekend": 1185530,
+      "dropoff_weekday": 2943230,
+      "dropoff_weekend": 1241256
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+-- Singular dbt test: fails if Stage <-> DDS Fact <-> OLAP Cube reconciliation exceeds tolerance (<= 0.01 USD)
+WITH stg AS (
+    SELECT
+        COUNT(*)                                 AS row_count,
+        COALESCE(SUM(total_amount_usd), 0)       AS total_amount_sum,
+        COALESCE(SUM(fare_amount_usd), 0)        AS fare_amount_sum,
+        COALESCE(SUM(tip_amount_usd), 0)         AS tip_amount_sum,
+        COALESCE(SUM(tolls_amount_usd), 0)       AS tolls_amount_sum,
+        COALESCE(SUM(cbd_congestion_fee_usd), 0) AS cbd_fee_sum
+    FROM {{ source('stage', 'yellow_tripdata') }}
+),
+dds_fact AS (
+    SELECT
+        COUNT(*)                                 AS row_count,
+        COALESCE(SUM(total_amount_usd), 0)       AS total_amount_sum,
+        COALESCE(SUM(fare_amount_usd), 0)        AS fare_amount_sum,
+        COALESCE(SUM(tip_amount_usd), 0)         AS tip_amount_sum,
+        COALESCE(SUM(tolls_amount_usd), 0)       AS tolls_amount_sum,
+        COALESCE(SUM(cbd_congestion_fee_usd), 0) AS cbd_fee_sum
+    FROM {{ ref('fact_taxi_trip') }}
+),
+olap_grand AS (
+    SELECT
+        COALESCE(SUM(trip_count), 0)       AS row_count,
+        COALESCE(SUM(total_amount_sum), 0) AS total_amount_sum
+    FROM {{ ref('cube_trip_revenue') }}
+    WHERE date_level = 'All'
+      AND location_level = 'All'
+      AND vendor_abbr = 'ALL'
+      AND payment_type_name = 'ALL'
+),
+metrics AS (
+    SELECT 'R01' AS check_id, CAST(stg.row_count AS DOUBLE) AS left_val, CAST(dds_fact.row_count AS DOUBLE) AS right_val, 0.0 AS tol FROM stg, dds_fact
+    UNION ALL SELECT 'R02', stg.total_amount_sum, dds_fact.total_amount_sum, 0.01 FROM stg, dds_fact
+    UNION ALL SELECT 'R03', stg.fare_amount_sum,  dds_fact.fare_amount_sum,  0.01 FROM stg, dds_fact
+    UNION ALL SELECT 'R04', stg.tip_amount_sum,   dds_fact.tip_amount_sum,   0.01 FROM stg, dds_fact
+    UNION ALL SELECT 'R05', stg.tolls_amount_sum, dds_fact.tolls_amount_sum, 0.01 FROM stg, dds_fact
+    UNION ALL SELECT 'R06', stg.cbd_fee_sum,      dds_fact.cbd_fee_sum,      0.01 FROM stg, dds_fact
+    UNION ALL SELECT 'R07', CAST(dds_fact.row_count AS DOUBLE), CAST(olap_grand.row_count AS DOUBLE), 0.0 FROM dds_fact, olap_grand
+    UNION ALL SELECT 'R08', dds_fact.total_amount_sum, olap_grand.total_amount_sum, 0.01 FROM dds_fact, olap_grand
+)
+SELECT check_id, left_val, right_val, ABS(left_val - right_val) AS abs_delta, tol
+FROM metrics
+WHERE ABS(left_val - right_val) > tol

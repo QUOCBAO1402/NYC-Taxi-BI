@@ -1,0 +1,983 @@
+[
+  {
+    "id": "q01_rollup_quarter",
+    "title": "1a. ROLL-UP: Tháng -> Quý",
+    "elapsed_ms": 7.89,
+    "row_count": 8,
+    "columns": [
+      "year",
+      "quarter",
+      "trip_count",
+      "total_amount_sum",
+      "avg_revenue_per_trip"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q01_rollup_quarter.csv",
+    "sample_rows": [
+      {
+        "year": 2024,
+        "quarter": 1,
+        "trip_count": 9554580,
+        "total_amount_sum": 256686311.3900001,
+        "avg_revenue_per_trip": 26.86526371541189
+      },
+      {
+        "year": 2024,
+        "quarter": 2,
+        "trip_count": 10777188,
+        "total_amount_sum": 301132269.8900001,
+        "avg_revenue_per_trip": 27.94163652800713
+      },
+      {
+        "year": 2024,
+        "quarter": 3,
+        "trip_count": 9689033,
+        "total_amount_sum": 274324572.24999976,
+        "avg_revenue_per_trip": 28.31289482139237
+      },
+      {
+        "year": 2024,
+        "quarter": 4,
+        "trip_count": 11147305,
+        "total_amount_sum": 313678035.70000005,
+        "avg_revenue_per_trip": 28.139360652642054
+      },
+      {
+        "year": 2025,
+        "quarter": 1,
+        "trip_count": 11197712,
+        "total_amount_sum": 287423672.03000015,
+        "avg_revenue_per_trip": 25.6680714801381
+      },
+      {
+        "year": 2025,
+        "quarter": 2,
+        "trip_count": 12884866,
+        "total_amount_sum": 347408640.5700003,
+        "avg_revenue_per_trip": 26.962534229692437
+      },
+      {
+        "year": 2025,
+        "quarter": 3,
+        "trip_count": 11724066,
+        "total_amount_sum": 316724374.5400002,
+        "avg_revenue_per_trip": 27.0148918080127
+      },
+      {
+        "year": 2025,
+        "quarter": 4,
+        "trip_count": 12913698,
+        "total_amount_sum": 359447703.7300004,
+        "avg_revenue_per_trip": 27.83460661152215
+      }
+    ]
+  },
+  {
+    "id": "q02_rollup_year",
+    "title": "1b. ROLL-UP: Quý -> Năm",
+    "elapsed_ms": 2.2,
+    "row_count": 2,
+    "columns": [
+      "year",
+      "trip_count",
+      "total_amount_sum",
+      "avg_distance_miles"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q02_rollup_year.csv",
+    "sample_rows": [
+      {
+        "year": 2024,
+        "trip_count": 41168106,
+        "total_amount_sum": 1145821189.23,
+        "avg_distance_miles": 4.976100575042243
+      },
+      {
+        "year": 2025,
+        "trip_count": 48720342,
+        "total_amount_sum": 1311004390.8700008,
+        "avg_distance_miles": 6.84296656846128
+      }
+    ]
+  },
+  {
+    "id": "q03_drilldown_may2025_daily",
+    "title": "2a. DRILL-DOWN: Tháng 05/2025 -> Từng Ngày",
+    "elapsed_ms": 3.33,
+    "row_count": 31,
+    "columns": [
+      "year",
+      "month",
+      "full_date",
+      "pickup_trips",
+      "total_amount_sum"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q03_drilldown_may2025_daily.csv",
+    "sample_rows": [
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-01",
+        "pickup_trips": 157136,
+        "total_amount_sum": 4399036.939999999
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-02",
+        "pickup_trips": 147083,
+        "total_amount_sum": 3954472.8499999964
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-03",
+        "pickup_trips": 164002,
+        "total_amount_sum": 4070263.700000002
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-04",
+        "pickup_trips": 142681,
+        "total_amount_sum": 3888294.2200000086
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-05",
+        "pickup_trips": 137184,
+        "total_amount_sum": 3812836.889999996
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-06",
+        "pickup_trips": 144915,
+        "total_amount_sum": 3964854.6700000046
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-07",
+        "pickup_trips": 149446,
+        "total_amount_sum": 4157996.5699999942
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-08",
+        "pickup_trips": 165820,
+        "total_amount_sum": 4632072.570000002
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-09",
+        "pickup_trips": 163689,
+        "total_amount_sum": 4473784.230000008
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-10",
+        "pickup_trips": 159384,
+        "total_amount_sum": 4052433.680000005
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-11",
+        "pickup_trips": 147531,
+        "total_amount_sum": 4010153.730000008
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-12",
+        "pickup_trips": 128680,
+        "total_amount_sum": 3687219.520000002
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-13",
+        "pickup_trips": 151491,
+        "total_amount_sum": 4184096.190000007
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-14",
+        "pickup_trips": 162953,
+        "total_amount_sum": 4674985.730000002
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "full_date": "2025-05-15",
+        "pickup_trips": 168801,
+        "total_amount_sum": 4818782.180000002
+      }
+    ]
+  },
+  {
+    "id": "q04_drilldown_dow_timeofday",
+    "title": "2b. DRILL-DOWN: Thứ trong tuần x Khung giờ (BR-04)",
+    "elapsed_ms": 1.95,
+    "row_count": 70,
+    "columns": [
+      "year",
+      "day_of_week_iso",
+      "day_name",
+      "time_of_day",
+      "pickup_trips"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q04_drilldown_dow_timeofday.csv",
+    "sample_rows": [
+      {
+        "year": 2024,
+        "day_of_week_iso": 1,
+        "day_name": "Monday",
+        "time_of_day": "Early Morning (00:00-05:59)",
+        "pickup_trips": 253420
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 1,
+        "day_name": "Monday",
+        "time_of_day": "Evening Rush (16:00-19:59)",
+        "pickup_trips": 1377912
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 1,
+        "day_name": "Monday",
+        "time_of_day": "Midday (10:00-15:59)",
+        "pickup_trips": 1766922
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 1,
+        "day_name": "Monday",
+        "time_of_day": "Morning Rush (06:00-09:59)",
+        "pickup_trips": 768299
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 1,
+        "day_name": "Monday",
+        "time_of_day": "Night (20:00-23:59)",
+        "pickup_trips": 947046
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 2,
+        "day_name": "Tuesday",
+        "time_of_day": "Early Morning (00:00-05:59)",
+        "pickup_trips": 191788
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 2,
+        "day_name": "Tuesday",
+        "time_of_day": "Evening Rush (16:00-19:59)",
+        "pickup_trips": 1618041
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 2,
+        "day_name": "Tuesday",
+        "time_of_day": "Midday (10:00-15:59)",
+        "pickup_trips": 1922107
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 2,
+        "day_name": "Tuesday",
+        "time_of_day": "Morning Rush (06:00-09:59)",
+        "pickup_trips": 871571
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 2,
+        "day_name": "Tuesday",
+        "time_of_day": "Night (20:00-23:59)",
+        "pickup_trips": 1297867
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 3,
+        "day_name": "Wednesday",
+        "time_of_day": "Early Morning (00:00-05:59)",
+        "pickup_trips": 224861
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 3,
+        "day_name": "Wednesday",
+        "time_of_day": "Evening Rush (16:00-19:59)",
+        "pickup_trips": 1680627
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 3,
+        "day_name": "Wednesday",
+        "time_of_day": "Midday (10:00-15:59)",
+        "pickup_trips": 1951039
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 3,
+        "day_name": "Wednesday",
+        "time_of_day": "Morning Rush (06:00-09:59)",
+        "pickup_trips": 884606
+      },
+      {
+        "year": 2024,
+        "day_of_week_iso": 3,
+        "day_name": "Wednesday",
+        "time_of_day": "Night (20:00-23:59)",
+        "pickup_trips": 1376537
+      }
+    ]
+  },
+  {
+    "id": "q05_slice_manhattan_monthly",
+    "title": "3. SLICE: Cố định Quận Manhattan theo 24 tháng",
+    "elapsed_ms": 2.14,
+    "row_count": 24,
+    "columns": [
+      "year",
+      "month",
+      "pickup_borough",
+      "trip_count",
+      "total_amount_sum"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q05_slice_manhattan_monthly.csv",
+    "sample_rows": [
+      {
+        "year": 2024,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "trip_count": 2646941,
+        "total_amount_sum": 59247443.65
+      },
+      {
+        "year": 2024,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "trip_count": 2710788,
+        "total_amount_sum": 61388481.52000002
+      },
+      {
+        "year": 2024,
+        "month": 3,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3199004,
+        "total_amount_sum": 73326417.57999998
+      },
+      {
+        "year": 2024,
+        "month": 4,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3127379,
+        "total_amount_sum": 72563881.59
+      },
+      {
+        "year": 2024,
+        "month": 5,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3296138,
+        "total_amount_sum": 78963570.95000002
+      },
+      {
+        "year": 2024,
+        "month": 6,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3127917,
+        "total_amount_sum": 73509285.80000001
+      },
+      {
+        "year": 2024,
+        "month": 7,
+        "pickup_borough": "Manhattan",
+        "trip_count": 2679342,
+        "total_amount_sum": 61749115.719999984
+      },
+      {
+        "year": 2024,
+        "month": 8,
+        "pickup_borough": "Manhattan",
+        "trip_count": 2573479,
+        "total_amount_sum": 59271650.33
+      },
+      {
+        "year": 2024,
+        "month": 9,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3180152,
+        "total_amount_sum": 75704982.95000002
+      },
+      {
+        "year": 2024,
+        "month": 10,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3377928,
+        "total_amount_sum": 80544297.99000001
+      },
+      {
+        "year": 2024,
+        "month": 11,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3231037,
+        "total_amount_sum": 76004987.28999999
+      },
+      {
+        "year": 2024,
+        "month": 12,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3250883,
+        "total_amount_sum": 78566668.64000002
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3089235,
+        "total_amount_sum": 67089169.74999998
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3158832,
+        "total_amount_sum": 68926394.16999999
+      },
+      {
+        "year": 2025,
+        "month": 3,
+        "pickup_borough": "Manhattan",
+        "trip_count": 3578903,
+        "total_amount_sum": 80995776.29999998
+      }
+    ]
+  },
+  {
+    "id": "q06_dice_4dim_2025",
+    "title": "4a. DICE: 4 chiều (2025, Manhattan/Queens, CMT/VTS, Credit/Cash)",
+    "elapsed_ms": 2.99,
+    "row_count": 96,
+    "columns": [
+      "year",
+      "month",
+      "pickup_borough",
+      "vendor_abbr",
+      "payment_type_name",
+      "trip_count",
+      "total_amount_sum"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q06_dice_4dim_2025.csv",
+    "sample_rows": [
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Cash",
+        "trip_count": 76715,
+        "total_amount_sum": 1435517.5100000005
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Credit card",
+        "trip_count": 499232,
+        "total_amount_sum": 11509468.87
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Cash",
+        "trip_count": 262611,
+        "total_amount_sum": 4774455.18
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Credit card",
+        "trip_count": 1708221,
+        "total_amount_sum": 40253969.04999998
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Cash",
+        "trip_count": 8423,
+        "total_amount_sum": 375903.86999999994
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Credit card",
+        "trip_count": 38071,
+        "total_amount_sum": 2677945.4499999997
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Cash",
+        "trip_count": 38240,
+        "total_amount_sum": 1788638.010000003
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Credit card",
+        "trip_count": 160749,
+        "total_amount_sum": 12812414.83000008
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Cash",
+        "trip_count": 68206,
+        "total_amount_sum": 1268535.4700000002
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Credit card",
+        "trip_count": 492823,
+        "total_amount_sum": 11439267.599999996
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Cash",
+        "trip_count": 226309,
+        "total_amount_sum": 4060735.66
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Credit card",
+        "trip_count": 1626153,
+        "total_amount_sum": 38669851.11999999
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Cash",
+        "trip_count": 7423,
+        "total_amount_sum": 329001.8399999999
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "CMT",
+        "payment_type_name": "Credit card",
+        "trip_count": 35760,
+        "total_amount_sum": 2494237.87
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Queens",
+        "vendor_abbr": "VTS / Curb",
+        "payment_type_name": "Cash",
+        "trip_count": 33259,
+        "total_amount_sum": 1510790.0200000016
+      }
+    ]
+  },
+  {
+    "id": "q07_dice_br02_hourly_8am",
+    "title": "4b. DICE / BR-02: Doanh thu Manhattan x Vendor lúc 08h sáng (2025)",
+    "elapsed_ms": 6.27,
+    "row_count": 10,
+    "columns": [
+      "year",
+      "month",
+      "pickup_borough",
+      "pickup_location_id",
+      "pickup_zone",
+      "vendor_abbr",
+      "hour",
+      "trip_count",
+      "total_amount_sum",
+      "avg_rev_per_trip"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q07_dice_br02_hourly_8am.csv",
+    "sample_rows": [
+      {
+        "year": 2025,
+        "month": 10,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 7743,
+        "total_amount_sum": 158539.21000000005,
+        "avg_rev_per_trip": 20.475165956347674
+      },
+      {
+        "year": 2025,
+        "month": 12,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 6591,
+        "total_amount_sum": 154608.09000000003,
+        "avg_rev_per_trip": 23.45745562130178
+      },
+      {
+        "year": 2025,
+        "month": 9,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 7012,
+        "total_amount_sum": 151177.32999999996,
+        "avg_rev_per_trip": 21.559801768397026
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 7239,
+        "total_amount_sum": 151027.12,
+        "avg_rev_per_trip": 20.86298107473408
+      },
+      {
+        "year": 2025,
+        "month": 4,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 7213,
+        "total_amount_sum": 145338.29,
+        "avg_rev_per_trip": 20.149492582836547
+      },
+      {
+        "year": 2025,
+        "month": 1,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 6893,
+        "total_amount_sum": 138246.06000000003,
+        "avg_rev_per_trip": 20.056007543885105
+      },
+      {
+        "year": 2025,
+        "month": 2,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 6645,
+        "total_amount_sum": 137511.31,
+        "avg_rev_per_trip": 20.693951843491348
+      },
+      {
+        "year": 2025,
+        "month": 11,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 6664,
+        "total_amount_sum": 134302.99,
+        "avg_rev_per_trip": 20.153509903961584
+      },
+      {
+        "year": 2025,
+        "month": 3,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 6485,
+        "total_amount_sum": 130562.01000000004,
+        "avg_rev_per_trip": 20.132923670007717
+      },
+      {
+        "year": 2025,
+        "month": 6,
+        "pickup_borough": "Manhattan",
+        "pickup_location_id": 236,
+        "pickup_zone": "Upper East Side North",
+        "vendor_abbr": "VTS / Curb",
+        "hour": 8,
+        "trip_count": 5984,
+        "total_amount_sum": 124135.72,
+        "avg_rev_per_trip": 20.744605614973263
+      }
+    ]
+  },
+  {
+    "id": "q08_pivot_duckdb_borough_month",
+    "title": "5a. PIVOT (DuckDB native): Borough x 12 Tháng (2025)",
+    "elapsed_ms": 8.2,
+    "row_count": 8,
+    "columns": [
+      "pickup_borough",
+      "1",
+      "10",
+      "11",
+      "12",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q08_pivot_duckdb_borough_month.csv",
+    "sample_rows": [
+      {
+        "pickup_borough": "Bronx",
+        "1": 461604.07000000007,
+        "10": 1005641.1800000002,
+        "11": 972159.7600000001,
+        "12": 1394420.42,
+        "2": 640778.1900000001,
+        "3": 1011272.69,
+        "4": 869705.5,
+        "5": 1037704.1000000001,
+        "6": 1078318.1600000001,
+        "7": 997306.38,
+        "8": 895430.25,
+        "9": 958984.1900000002
+      },
+      {
+        "pickup_borough": "Brooklyn",
+        "1": 1791131.25,
+        "10": 3900627.0299999993,
+        "11": 3445694.57,
+        "12": 5770897.619999999,
+        "2": 2556765.07,
+        "3": 3896800.05,
+        "4": 3389604.79,
+        "5": 4510400.25,
+        "6": 5298984.0,
+        "7": 4577220.220000001,
+        "8": 4154594.6199999982,
+        "9": 4677194.72
+      },
+      {
+        "pickup_borough": "EWR",
+        "1": 35565.380000000005,
+        "10": 66368.55,
+        "11": 60354.38999999999,
+        "12": 77823.20000000001,
+        "2": 30798.020000000004,
+        "3": 34703.9,
+        "4": 45047.109999999986,
+        "5": 49039.619999999995,
+        "6": 41946.19,
+        "7": 46456.84,
+        "8": 52725.53,
+        "9": 54264.96
+      },
+      {
+        "pickup_borough": "Manhattan",
+        "1": 67089169.74999998,
+        "10": 87962027.97999996,
+        "11": 79442329.55999997,
+        "12": 100774532.99000001,
+        "2": 68926394.16999999,
+        "3": 80995776.29999998,
+        "4": 78831930.57999997,
+        "5": 90224510.41999997,
+        "6": 85515704.69999999,
+        "7": 74945206.75999999,
+        "8": 65363167.31,
+        "9": 86103334.99
+      },
+      {
+        "pickup_borough": "N/A",
+        "1": 123597.06,
+        "10": 200661.96000000002,
+        "11": 192595.06000000003,
+        "12": 191159.87999999995,
+        "2": 102717.90999999997,
+        "3": 138939.94999999998,
+        "4": 161620.58,
+        "5": 208830.88,
+        "6": 187694.66999999998,
+        "7": 207709.55,
+        "8": 203918.67999999996,
+        "9": 208480.69999999998
+      },
+      {
+        "pickup_borough": "Queens",
+        "1": 19266672.34000008,
+        "10": 26093545.040000137,
+        "11": 22749393.55000013,
+        "12": 24519357.860000115,
+        "2": 17073284.270000063,
+        "3": 22550761.690000094,
+        "4": 22049096.0900001,
+        "5": 27125638.43000013,
+        "6": 26030679.06000009,
+        "7": 23615238.55000008,
+        "8": 23459042.650000095,
+        "9": 25587355.66000005
+      },
+      {
+        "pickup_borough": "Staten Island",
+        "1": 9227.029999999999,
+        "10": 12886.320000000002,
+        "11": 10784.149999999998,
+        "12": 24581.239999999998,
+        "2": 11678.28,
+        "3": 17540.799999999996,
+        "4": 14212.410000000002,
+        "5": 19108.230000000003,
+        "6": 20499.920000000006,
+        "7": 13728.920000000002,
+        "8": 15584.73,
+        "9": 17511.22
+      },
+      {
+        "pickup_borough": "Unknown",
+        "1": 225274.06,
+        "10": 216355.14000000004,
+        "11": 192322.90999999997,
+        "12": 171183.37000000002,
+        "2": 202901.90999999997,
+        "3": 230317.89,
+        "4": 231878.23,
+        "5": 252644.89,
+        "6": 213841.75999999998,
+        "7": 196566.25999999998,
+        "8": 170863.34,
+        "9": 202487.50999999995
+      }
+    ]
+  },
+  {
+    "id": "q09_pivot_casewhen_borough_quarter",
+    "title": "5b. PIVOT (SQL CASE WHEN): Borough x 4 Quý (2025)",
+    "elapsed_ms": 3.71,
+    "row_count": 8,
+    "columns": [
+      "pickup_borough",
+      "q1_revenue",
+      "q2_revenue",
+      "q3_revenue",
+      "q4_revenue",
+      "total_year_revenue"
+    ],
+    "csv_file": "docs/reports/phase-03-final/evidence/olap_csv/q09_pivot_casewhen_borough_quarter.csv",
+    "sample_rows": [
+      {
+        "pickup_borough": "Manhattan",
+        "q1_revenue": 217011340.21999994,
+        "q2_revenue": 254572145.69999993,
+        "q3_revenue": 226411709.06,
+        "q4_revenue": 268178890.52999994,
+        "total_year_revenue": 966174085.5099998
+      },
+      {
+        "pickup_borough": "Queens",
+        "q1_revenue": 58890718.30000024,
+        "q2_revenue": 75205413.58000033,
+        "q3_revenue": 72661636.86000022,
+        "q4_revenue": 73362296.45000039,
+        "total_year_revenue": 280120065.1900012
+      },
+      {
+        "pickup_borough": "Brooklyn",
+        "q1_revenue": 8244696.369999999,
+        "q2_revenue": 13198989.04,
+        "q3_revenue": 13409009.559999999,
+        "q4_revenue": 13117219.219999999,
+        "total_year_revenue": 47969914.18999999
+      },
+      {
+        "pickup_borough": "Bronx",
+        "q1_revenue": 2113654.95,
+        "q2_revenue": 2985727.7600000002,
+        "q3_revenue": 2851720.8200000003,
+        "q4_revenue": 3372221.3600000003,
+        "total_year_revenue": 11323324.89
+      },
+      {
+        "pickup_borough": "Unknown",
+        "q1_revenue": 658493.86,
+        "q2_revenue": 698364.88,
+        "q3_revenue": 569917.1099999999,
+        "q4_revenue": 579861.42,
+        "total_year_revenue": 2506637.2699999996
+      },
+      {
+        "pickup_borough": "N/A",
+        "q1_revenue": 365254.9199999999,
+        "q2_revenue": 558146.1299999999,
+        "q3_revenue": 620108.9299999999,
+        "q4_revenue": 584416.9,
+        "total_year_revenue": 2127926.88
+      },
+      {
+        "pickup_borough": "EWR",
+        "q1_revenue": 101067.30000000002,
+        "q2_revenue": 136032.91999999998,
+        "q3_revenue": 153447.33,
+        "q4_revenue": 204546.13999999998,
+        "total_year_revenue": 595093.69
+      },
+      {
+        "pickup_borough": "Staten Island",
+        "q1_revenue": 38446.10999999999,
+        "q2_revenue": 53820.56000000001,
+        "q3_revenue": 46824.869999999995,
+        "q4_revenue": 48251.70999999999,
+        "total_year_revenue": 187343.25
+      }
+    ]
+  }
+]

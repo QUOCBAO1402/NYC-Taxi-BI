@@ -1,0 +1,174 @@
+table cube_passenger_rate
+	lineageTag: 238de4e6-f76e-415e-b4ef-22b5120b6265
+
+	column date_level
+		dataType: string
+		isHidden
+		lineageTag: a7ef6895-6afc-4889-aaca-5c93d7f3eab9
+		summarizeBy: none
+		sourceColumn: date_level
+
+	column Năm
+		dataType: int64
+		isHidden
+		lineageTag: 4ff910dc-d929-4e58-b57f-1a00ba6a7e1e
+		summarizeBy: none
+		sourceColumn: year
+
+	column Tháng
+		dataType: int64
+		isHidden
+		lineageTag: 465ebaea-7646-45dd-87f4-24f8e16e31f9
+		summarizeBy: none
+		sourceColumn: month
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 10667ba2-4583-40c0-8970-c7f31b7650b7
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column pax_order
+		dataType: int64
+		isHidden
+		lineageTag: 4df90cb7-a377-4945-8055-caf853b288f0
+		summarizeBy: none
+		sourceColumn: pax_order
+
+	column 'Nhóm hành khách'
+		dataType: string
+		lineageTag: 6cb29f98-2803-4901-a383-0d76cdee63d4
+		summarizeBy: none
+		sourceColumn: pax_vi
+		sortByColumn: pax_order
+
+	column 'Biểu giá cước'
+		dataType: string
+		lineageTag: bf14cb7d-9321-4bd1-8e41-072b5fc82f02
+		summarizeBy: none
+		sourceColumn: rate_vi
+
+	column dist_order
+		dataType: int64
+		isHidden
+		lineageTag: fa4ee697-382a-4bc3-b646-b8fb715b42da
+		summarizeBy: none
+		sourceColumn: dist_order
+
+	column 'Phân mức cự ly'
+		dataType: string
+		lineageTag: 09f377f1-08e7-43f4-a3c4-673a2f301b3f
+		summarizeBy: none
+		sourceColumn: dist_vi
+		sortByColumn: dist_order
+
+	column grouping_id
+		dataType: int64
+		isHidden
+		lineageTag: 65293418-1d67-454d-a4ba-a1c25a9ae29f
+		summarizeBy: none
+		sourceColumn: grouping_id
+
+	column trip_count
+		dataType: int64
+		isHidden
+		lineageTag: 24c1265e-9ac2-4984-a535-ebb32e540d2e
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+	column tip_eligible_trips
+		dataType: int64
+		isHidden
+		lineageTag: 970c54da-1e35-4445-94a1-d850560236f5
+		summarizeBy: sum
+		sourceColumn: tip_eligible_trips
+
+	column tip_pct_sum
+		dataType: double
+		isHidden
+		lineageTag: c4eb02c1-4f18-41db-aaab-600d6e8a850b
+		summarizeBy: sum
+		sourceColumn: tip_pct_sum
+
+	column speed_eligible_trips
+		dataType: int64
+		isHidden
+		lineageTag: b9b97036-e5b4-4cbb-a69e-8b69842527c0
+		summarizeBy: sum
+		sourceColumn: speed_eligible_trips
+
+	column speed_mph_sum
+		dataType: double
+		isHidden
+		lineageTag: 563601fe-8e2f-491b-89cc-407ce869c117
+		summarizeBy: sum
+		sourceColumn: speed_mph_sum
+
+	column distance_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: b47095bb-5467-4eba-ac83-1a264003ec14
+		summarizeBy: sum
+		sourceColumn: distance_valid_trips
+
+	column trip_distance_sum
+		dataType: double
+		isHidden
+		lineageTag: a41a32f7-842e-47ee-bf17-2ad5be7e6c30
+		summarizeBy: sum
+		sourceColumn: trip_distance_sum
+
+	column total_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: d255f06b-6550-45b2-a2be-07401aa656a2
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_trips
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: d81b9984-5f87-4a25-b537-d967370fac64
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column passenger_group_name
+		dataType: string
+		lineageTag: 0272a973-ef60-4d67-adb9-71648cabfca5
+		summarizeBy: none
+		sourceColumn: passenger_group_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_code_name
+		dataType: string
+		lineageTag: 14e7345f-5ade-4877-b678-9db2eb0a8884
+		summarizeBy: none
+		sourceColumn: rate_code_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_distance_bucket
+		dataType: string
+		lineageTag: 754517b2-2085-410f-9574-a133ef878ba4
+		summarizeBy: none
+		sourceColumn: trip_distance_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cube_passenger_rate = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\cube_passenger_rate.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    FilteredRows = Table.SelectRows(Source, each [date_level] = "Month" and [passenger_group_name] <> "ALL" and [rate_code_name] <> "ALL" and [trip_distance_bucket] <> "ALL"),
+				    AddedYM = Table.AddColumn(FilteredRows, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
+				    AddedRateVi = Table.AddColumn(AddedYM, "rate_vi", each if [rate_code_name] = "Standard rate" then "Cước tiêu chuẩn" else if [rate_code_name] = "JFK (Flat Rate)" then "Sân bay JFK" else if [rate_code_name] = "Newark" then "Sân bay Newark" else if [rate_code_name] = "Nassau or Westchester" then "Ngoại ô Nassau" else if [rate_code_name] = "Negotiated fare" then "Cước thỏa thuận" else if [rate_code_name] = "Group ride" then "Đi ghép nhóm" else if [rate_code_name] = "Unknown / Missing Rate Code" then "Khuyết mã biểu giá" else "Biểu giá chưa rõ", type text),
+				    AddedDistVi = Table.AddColumn(AddedRateVi, "dist_vi", each if [trip_distance_bucket] = "Invalid/Zero" then "≤ 0 dặm" else if [trip_distance_bucket] = "< 1 mile" then "< 1 dặm" else if [trip_distance_bucket] = "1-3 miles" then "1–3 dặm" else if [trip_distance_bucket] = "3-5 miles" then "3–5 dặm" else if [trip_distance_bucket] = "5-10 miles" then "5–10 dặm" else "> 10 dặm", type text),
+				    AddedDistOrd = Table.AddColumn(AddedDistVi, "dist_order", each if [trip_distance_bucket] = "Invalid/Zero" then 1 else if [trip_distance_bucket] = "< 1 mile" then 2 else if [trip_distance_bucket] = "1-3 miles" then 3 else if [trip_distance_bucket] = "3-5 miles" then 4 else if [trip_distance_bucket] = "5-10 miles" then 5 else 6, Int64.Type),
+				    AddedPaxVi = Table.AddColumn(AddedDistOrd, "pax_vi", each if [passenger_group_name] = "1 Hành khách (Solo)" then "1 khách (Đi lẻ)" else if [passenger_group_name] = "Nhóm 2–4 Hành khách" then "Nhóm 2–4 khách" else if [passenger_group_name] = "Nhóm 5–6 Hành khách" then "Nhóm 5–6 khách" else if [passenger_group_name] = "Ghi nhận 0 Hành khách" then "0 khách" else if [passenger_group_name] = "Khuyết thông tin (NULL)" then "Khuyết thông tin" else "Ngoài chuẩn (>6)", type text),
+				    AddedPaxOrd = Table.AddColumn(AddedPaxVi, "pax_order", each if [passenger_group_name] = "1 Hành khách (Solo)" then 1 else if [passenger_group_name] = "Nhóm 2–4 Hành khách" then 2 else if [passenger_group_name] = "Nhóm 5–6 Hành khách" then 3 else if [passenger_group_name] = "Ghi nhận 0 Hành khách" then 4 else if [passenger_group_name] = "Khuyết thông tin (NULL)" then 5 else 6, Int64.Type)
+				in
+				    AddedPaxOrd
+

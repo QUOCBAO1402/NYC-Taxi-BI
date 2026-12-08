@@ -1,0 +1,27 @@
+triggers:
+- envs: []
+  last_enabled_at: null
+  name: monthly_tlc_incremental_refresh
+  pipeline_uuid: nyc_taxi_dw_pipeline
+  schedule_interval: '0 2 5 * *'
+  schedule_type: time
+  settings:
+    allow_blocks_to_fail: false
+  sla: null
+  start_time: '2026-12-01 00:00:00+00:00'
+  status: inactive
+  variables:
+    force_reload: false
+- envs: []
+  last_enabled_at: null
+  name: manual_full_load_once
+  pipeline_uuid: nyc_taxi_dw_pipeline
+  schedule_interval: '@once'
+  schedule_type: time
+  settings:
+    allow_blocks_to_fail: false
+  sla: null
+  start_time: '2026-12-08 00:00:00+00:00'
+  status: inactive
+  variables:
+    force_reload: false

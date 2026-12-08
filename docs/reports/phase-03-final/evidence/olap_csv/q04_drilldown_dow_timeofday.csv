@@ -1,0 +1,71 @@
+﻿year,day_of_week_iso,day_name,time_of_day,pickup_trips
+2024,1,Monday,Early Morning (00:00-05:59),253420
+2024,1,Monday,Evening Rush (16:00-19:59),1377912
+2024,1,Monday,Midday (10:00-15:59),1766922
+2024,1,Monday,Morning Rush (06:00-09:59),768299
+2024,1,Monday,Night (20:00-23:59),947046
+2024,2,Tuesday,Early Morning (00:00-05:59),191788
+2024,2,Tuesday,Evening Rush (16:00-19:59),1618041
+2024,2,Tuesday,Midday (10:00-15:59),1922107
+2024,2,Tuesday,Morning Rush (06:00-09:59),871571
+2024,2,Tuesday,Night (20:00-23:59),1297867
+2024,3,Wednesday,Early Morning (00:00-05:59),224861
+2024,3,Wednesday,Evening Rush (16:00-19:59),1680627
+2024,3,Wednesday,Midday (10:00-15:59),1951039
+2024,3,Wednesday,Morning Rush (06:00-09:59),884606
+2024,3,Wednesday,Night (20:00-23:59),1376537
+2024,4,Thursday,Early Morning (00:00-05:59),284735
+2024,4,Thursday,Evening Rush (16:00-19:59),1748736
+2024,4,Thursday,Midday (10:00-15:59),1985768
+2024,4,Thursday,Morning Rush (06:00-09:59),900869
+2024,4,Thursday,Night (20:00-23:59),1507955
+2024,5,Friday,Early Morning (00:00-05:59),438318
+2024,5,Friday,Evening Rush (16:00-19:59),1651657
+2024,5,Friday,Midday (10:00-15:59),1908600
+2024,5,Friday,Morning Rush (06:00-09:59),742610
+2024,5,Friday,Night (20:00-23:59),1362633
+2024,6,Saturday,Early Morning (00:00-05:59),912820
+2024,6,Saturday,Evening Rush (16:00-19:59),1594147
+2024,6,Saturday,Midday (10:00-15:59),1882046
+2024,6,Saturday,Morning Rush (06:00-09:59),426928
+2024,6,Saturday,Night (20:00-23:59),1415551
+2024,7,Sunday,Early Morning (00:00-05:59),1004256
+2024,7,Sunday,Evening Rush (16:00-19:59),1257477
+2024,7,Sunday,Midday (10:00-15:59),1796499
+2024,7,Sunday,Morning Rush (06:00-09:59),397144
+2024,7,Sunday,Night (20:00-23:59),816714
+2025,1,Monday,Early Morning (00:00-05:59),324213
+2025,1,Monday,Evening Rush (16:00-19:59),1605657
+2025,1,Monday,Midday (10:00-15:59),1956102
+2025,1,Monday,Morning Rush (06:00-09:59),925845
+2025,1,Monday,Night (20:00-23:59),1137795
+2025,2,Tuesday,Early Morning (00:00-05:59),260142
+2025,2,Tuesday,Evening Rush (16:00-19:59),1842875
+2025,2,Tuesday,Midday (10:00-15:59),2131861
+2025,2,Tuesday,Morning Rush (06:00-09:59),1030561
+2025,2,Tuesday,Night (20:00-23:59),1494076
+2025,3,Wednesday,Early Morning (00:00-05:59),324060
+2025,3,Wednesday,Evening Rush (16:00-19:59),1991182
+2025,3,Wednesday,Midday (10:00-15:59),2226733
+2025,3,Wednesday,Morning Rush (06:00-09:59),1074362
+2025,3,Wednesday,Night (20:00-23:59),1676094
+2025,4,Thursday,Early Morning (00:00-05:59),376464
+2025,4,Thursday,Evening Rush (16:00-19:59),2025255
+2025,4,Thursday,Midday (10:00-15:59),2231469
+2025,4,Thursday,Morning Rush (06:00-09:59),1054766
+2025,4,Thursday,Night (20:00-23:59),1789230
+2025,5,Friday,Early Morning (00:00-05:59),570406
+2025,5,Friday,Evening Rush (16:00-19:59),1938964
+2025,5,Friday,Midday (10:00-15:59),2144194
+2025,5,Friday,Morning Rush (06:00-09:59),895584
+2025,5,Friday,Night (20:00-23:59),1704360
+2025,6,Saturday,Early Morning (00:00-05:59),1217963
+2025,6,Saturday,Evening Rush (16:00-19:59),1874043
+2025,6,Saturday,Midday (10:00-15:59),2137332
+2025,6,Saturday,Morning Rush (06:00-09:59),524465
+2025,6,Saturday,Night (20:00-23:59),1782264
+2025,7,Sunday,Early Morning (00:00-05:59),1352993
+2025,7,Sunday,Evening Rush (16:00-19:59),1492785
+2025,7,Sunday,Midday (10:00-15:59),2073609
+2025,7,Sunday,Morning Rush (06:00-09:59),504233
+2025,7,Sunday,Night (20:00-23:59),1028405

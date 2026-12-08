@@ -1,0 +1,98 @@
+table dim_year_month
+	lineageTag: f9def15c-2246-4832-983f-db4743fccd51
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 3501627f-901a-4eee-ba4f-5d7c1ec65ce6
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column Năm
+		dataType: int64
+		lineageTag: 3373f200-ee29-460f-b00c-4009531ceddd
+		summarizeBy: none
+		sourceColumn: year
+
+	column 'Năm hiển thị'
+		dataType: string
+		lineageTag: 0a8968b0-6d35-4c9d-b180-4d429007c0ae
+		summarizeBy: none
+		sourceColumn: year_label_vi
+		sortByColumn: Năm
+
+	column Tháng
+		dataType: int64
+		lineageTag: fa6a64ae-7f4f-4f70-8d5c-cc370fa2d5fc
+		summarizeBy: none
+		sourceColumn: month
+
+	column Tháng–Năm
+		dataType: string
+		lineageTag: 5795f345-7495-4e12-b16a-442b46055649
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_key
+
+	column 'Tên tháng'
+		dataType: string
+		lineageTag: 032d5984-9611-4d24-bec6-da9494bdc7e1
+		summarizeBy: none
+		sourceColumn: month_name_vi
+		sortByColumn: Tháng
+
+	column 'Tháng ngắn'
+		dataType: string
+		lineageTag: 3a5d016c-f5ce-40e3-9bda-66ee714ce8e7
+		summarizeBy: none
+		sourceColumn: month_short_vi
+		sortByColumn: Tháng
+
+	column Quý
+		dataType: string
+		lineageTag: 59df0981-ced4-4bc6-80a7-276f8418bbd6
+		summarizeBy: none
+		sourceColumn: quarter_name
+
+	column yq_order
+		dataType: int64
+		isHidden
+		lineageTag: 66026148-2400-4c7b-a3b1-c3f35b8e1196
+		summarizeBy: none
+		sourceColumn: yq_order
+
+	column Quý–Năm
+		dataType: string
+		lineageTag: c7387572-76eb-498b-be52-09f6523e0c8b
+		summarizeBy: none
+		sourceColumn: year_quarter_vi
+		sortByColumn: yq_order
+
+	column 'Số quý'
+		dataType: int64
+		isHidden
+		lineageTag: 96167908-64be-4f7a-b5c1-9a676e04b238
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_name
+		dataType: string
+		lineageTag: d50ff9e7-900e-4efa-947f-5dbd4a5e2021
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_year_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\dim_year_month.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedYearLbl = Table.AddColumn(Source, "year_label_vi", each "Năm " & Text.From([year]), type text),
+				    AddedMonthVi = Table.AddColumn(AddedYearLbl, "month_name_vi", each "Tháng " & Text.From([month]), type text),
+				    AddedMonthShort = Table.AddColumn(AddedMonthVi, "month_short_vi", each "T" & Text.From([month]), type text),
+				    AddedYQOrd = Table.AddColumn(AddedMonthShort, "yq_order", each Int64.From([year]) * 10 + Int64.From([quarter]), Int64.Type),
+				    AddedYQVi = Table.AddColumn(AddedYQOrd, "year_quarter_vi", each Text.From([year]) & "-" & Text.From([quarter_name]), type text)
+				in
+				    AddedYQVi
+

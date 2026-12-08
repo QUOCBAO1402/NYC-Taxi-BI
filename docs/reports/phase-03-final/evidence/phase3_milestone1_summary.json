@@ -1,0 +1,593 @@
+{
+  "steps": {
+    "1_init_duckdb": {
+      "elapsed_seconds": 0.08,
+      "result": {
+        "status": "OK",
+        "schemas": [
+          "dds",
+          "etl",
+          "olap",
+          "stage"
+        ],
+        "metadata_sources": 4
+      }
+    },
+    "2_get_lset_cet": {
+      "elapsed_seconds": 1.31,
+      "result": {
+        "watermarks": [
+          {
+            "source_name": "taxi_zone_boundary",
+            "lset": "2026-12-08 17:18:45.329672",
+            "cet": "2026-12-08 17:22:37.825198"
+          },
+          {
+            "source_name": "taxi_zone_lookup",
+            "lset": "2026-12-08 17:18:45.329672",
+            "cet": "2026-12-08 17:22:37.825198"
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "lset": "2026-12-08 17:18:31.880502",
+            "cet": "2026-12-08 17:22:35.140331"
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "lset": "2026-12-08 17:18:31.880502",
+            "cet": "2026-12-08 17:22:35.140331"
+          }
+        ],
+        "file_count": 24,
+        "pending_count": 0,
+        "files": [
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-01.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-01.parquet",
+            "year": 2024,
+            "month": 1,
+            "size_bytes": 49961641,
+            "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-02.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-02.parquet",
+            "year": 2024,
+            "month": 2,
+            "size_bytes": 50349284,
+            "sha256": "c76c43c18c6c6664080dd920baab4928988d5786a6b65980792ca7cd796f9f20",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-03.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-03.parquet",
+            "year": 2024,
+            "month": 3,
+            "size_bytes": 60078280,
+            "sha256": "2d4cdc8fb96726cdd3803b13b02d2e61e71d45720aff0ebc693a8bdd1f249823",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-04.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-04.parquet",
+            "year": 2024,
+            "month": 4,
+            "size_bytes": 59133625,
+            "sha256": "ce37f736c7cf9e92164c850ef2b502a8f7bb590fc1804b6edbcb80293da01b89",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-05.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-05.parquet",
+            "year": 2024,
+            "month": 5,
+            "size_bytes": 62553128,
+            "sha256": "1974230be2b5a3ea92e47b5eb77f32dbf1de896d81ad8df4ab6faba52749ad23",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-06.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-06.parquet",
+            "year": 2024,
+            "month": 6,
+            "size_bytes": 59859922,
+            "sha256": "677cf14c8347f745b583f012fbdba072334c6c4efa17bfd6a64369f2ba30329c",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-07.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-07.parquet",
+            "year": 2024,
+            "month": 7,
+            "size_bytes": 52299432,
+            "sha256": "af12d6b04daeb78550799ae99933d495b27d715b6dbb0fad9bb750a4537d3070",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-08.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-08.parquet",
+            "year": 2024,
+            "month": 8,
+            "size_bytes": 51067350,
+            "sha256": "7315643dd16bafc03e27d9903edbfd35404c2550a695d0da0a3e73852d940cfb",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-09.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-09.parquet",
+            "year": 2024,
+            "month": 9,
+            "size_bytes": 61170186,
+            "sha256": "2f42e4a383a6635de803001462848d0aee2b47f6ce899126805d2d05361fb843",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-10.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-10.parquet",
+            "year": 2024,
+            "month": 10,
+            "size_bytes": 64346071,
+            "sha256": "d19fe05aa0b259af24eb47051735293287f1e6dc263ba04030ec1ab4c6ec2650",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-11.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-11.parquet",
+            "year": 2024,
+            "month": 11,
+            "size_bytes": 60658709,
+            "sha256": "5ef321876de5007a7c147a347389133fc94fd7ac28f82eb1d57d8f2cf05cfd3b",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2024",
+            "source_file": "data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-12.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2024/yellow_tripdata_2024-12.parquet",
+            "year": 2024,
+            "month": 12,
+            "size_bytes": 61524085,
+            "sha256": "41ebf7db80bebde60c58e5143c14cdf38ad04a0f3e3ff44215b3e240d55f6c78",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-01.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-01.parquet",
+            "year": 2025,
+            "month": 1,
+            "size_bytes": 59158238,
+            "sha256": "9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-02.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-02.parquet",
+            "year": 2025,
+            "month": 2,
+            "size_bytes": 60343086,
+            "sha256": "037cba555a73663f3a51a2c27816e40e3feb364769942bdf122b9da31e377bd3",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-03.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-03.parquet",
+            "year": 2025,
+            "month": 3,
+            "size_bytes": 69964745,
+            "sha256": "20c4b77cce457b7cfdae77c5069ca7dc91c167f876a41467f4502ab69487a186",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-04.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-04.parquet",
+            "year": 2025,
+            "month": 4,
+            "size_bytes": 67352824,
+            "sha256": "6f98938de9380a3f85600533816f0dc0e6d9b5b210e485d623952bac599bbe28",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-05.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-05.parquet",
+            "year": 2025,
+            "month": 5,
+            "size_bytes": 77837865,
+            "sha256": "7ef46bcd0fceee7f8c0bb38a532be05bceefabb512d4bb0b32a7727dd862b15c",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-06.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-06.parquet",
+            "year": 2025,
+            "month": 6,
+            "size_bytes": 73542954,
+            "sha256": "1bea7f5b09c744414451fa7fef09fbc5a393ffb1621c859be6ba0df23a14e1b6",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-07.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-07.parquet",
+            "year": 2025,
+            "month": 7,
+            "size_bytes": 66943728,
+            "sha256": "1efa6a0458dc60341f7f81dcbb5015af731f42d1a109f4e0d594dd46970fd4ef",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-08.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-08.parquet",
+            "year": 2025,
+            "month": 8,
+            "size_bytes": 62293743,
+            "sha256": "b982ace703e3564d92e94edae5ec93515f4f1fb07a5b95e7404c32464c1a6a89",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-09.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-09.parquet",
+            "year": 2025,
+            "month": 9,
+            "size_bytes": 72432945,
+            "sha256": "cd39b9901f01d1fd752d45cbaec91ee5f68c4dddf9e261e938c1dbab404644c7",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-10.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-10.parquet",
+            "year": 2025,
+            "month": 10,
+            "size_bytes": 75267589,
+            "sha256": "e1f63caf331bc6230d9c6f757cb88e55fdc2bddde185fb414d2c947abdc773c3",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-11.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-11.parquet",
+            "year": 2025,
+            "month": 11,
+            "size_bytes": 71134255,
+            "sha256": "2cf2f3127f96d4d5dea30f8afe05119cf8e4ba57bd9e60b789d3f296fc8459ab",
+            "already_loaded": true
+          },
+          {
+            "source_name": "yellow_tripdata_2025",
+            "source_file": "data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-12.parquet",
+            "abs_path": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/Yellow Taxi Trip Record Data/2025/yellow_tripdata_2025-12.parquet",
+            "year": 2025,
+            "month": 12,
+            "size_bytes": 73701327,
+            "sha256": "eaba7ff61ebb6453fc6f673fda43d621380307f869b768b124992e8486c785e1",
+            "already_loaded": true
+          }
+        ]
+      }
+    },
+    "3a_load_stage_trips": {
+      "elapsed_seconds": 0.08,
+      "result": {
+        "files_processed": 0,
+        "files_skipped_incremental": 24,
+        "stage_valid_rows": 89888448,
+        "stage_quarantine_rows": 3874,
+        "quarantine_breakdown": {
+          "dropoff_before_pickup": 3810,
+          "exact_duplicate_surplus": 5,
+          "pickup_outside_2024_2025_scope": 59
+        }
+      }
+    },
+    "3b_load_stage_zones_and_boundary": {
+      "elapsed_seconds": 1.1,
+      "result": {
+        "taxi_zone_lookup_rows": 265,
+        "taxi_zone_boundary_rows": 263
+      }
+    },
+    "6_run_quality_reconcile_gate": {
+      "elapsed_seconds": 82.32,
+      "result": {
+        "status": "PASS",
+        "integrity_checks_passed": 16,
+        "integrity_results": [
+          {
+            "test_id": "T01",
+            "test_name": "TripKey unique and NOT NULL",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.1",
+            "test_name": "FK PickupDateKey -> Dim_Date",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.10",
+            "test_name": "FK PassengerGroupKey -> Dim_PassengerGroup",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.2",
+            "test_name": "FK DropoffDateKey -> Dim_Date",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.3",
+            "test_name": "FK PickupTimeKey -> Dim_Time",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.4",
+            "test_name": "FK DropoffTimeKey -> Dim_Time",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.5",
+            "test_name": "FK PickupLocationKey -> Dim_Location",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.6",
+            "test_name": "FK DropoffLocationKey -> Dim_Location",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.7",
+            "test_name": "FK VendorKey -> Dim_Vendor",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.8",
+            "test_name": "FK PaymentTypeKey -> Dim_PaymentType",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T02.9",
+            "test_name": "FK RateCodeKey -> Dim_RateCode",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T03",
+            "test_name": "All 7 Dimensions contain Unknown (-1) sentinel",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T04.1",
+            "test_name": "is_valid_for_kpi rows obey positive money/distance/duration & <=80 mph",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T04.2",
+            "test_name": "is_tip_eligible rows are Credit Card with fare>0 & tip>=0",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T04.3",
+            "test_name": "is_speed_eligible rows have distance>0, duration>0 & speed<=80 mph",
+            "violations": 0,
+            "status": "PASS"
+          },
+          {
+            "test_id": "T05",
+            "test_name": "Dim_Location HasPolygonGeometry matches GeometryGeoJSON IS NOT NULL",
+            "violations": 0,
+            "status": "PASS"
+          }
+        ],
+        "dbt_test_tail": "m_rate_code_RateCodeKey ........................... [RUN]\n\u001b[0m10:23:55  59 of 63 PASS unique_dim_rate_code_RateCodeKey ................................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m10:23:55  60 of 63 START test unique_dim_time_TimeKey .................................... [RUN]\n\u001b[0m10:23:55  60 of 63 PASS unique_dim_time_TimeKey .......................................... [\u001b[32mPASS\u001b[0m in 0.07s]\n\u001b[0m10:23:55  61 of 63 START test unique_dim_vendor_VendorID ................................. [RUN]\n\u001b[0m10:23:55  61 of 63 PASS unique_dim_vendor_VendorID ....................................... [\u001b[32mPASS\u001b[0m in 0.14s]\n\u001b[0m10:23:55  62 of 63 START test unique_dim_vendor_VendorKey ................................ [RUN]\n\u001b[0m10:23:56  62 of 63 PASS unique_dim_vendor_VendorKey ...................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m10:23:56  63 of 63 START test unique_fact_taxi_trip_TripKey .............................. [RUN]\n\u001b[0m10:24:15  63 of 63 PASS unique_fact_taxi_trip_TripKey .................................... [\u001b[32mPASS\u001b[0m in 19.50s]\n\u001b[0m10:24:15  \n\u001b[0m10:24:15  Finished running 63 data tests in 0 hours 0 minutes and 29.67 seconds (29.67s).\n\u001b[0m10:24:15  \n\u001b[0m10:24:15  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m10:24:15  \n\u001b[0m10:24:15  Done. PASS=63 WARN=0 ERROR=0 SKIP=0 TOTAL=63\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+      }
+    },
+    "7_run_dbt_olap_cubes": {
+      "elapsed_seconds": 122.22,
+      "result": {
+        "status": "PASS",
+        "olap_counts": {
+          "cube_trip_revenue": 170307,
+          "cube_pickup_dropoff_time": 98352,
+          "cube_passenger_rate": 7202,
+          "agg_revenue_location_vendor_hourly": 283737,
+          "agg_revenue_daily_borough_vendor": 14085,
+          "agg_routes_monthly": 834365,
+          "agg_zone_spatial": 6428
+        },
+        "reconcile_checks_passed": 8,
+        "reconcile_results": [
+          {
+            "check_id": "R01",
+            "metric": "Row count (Stage vs DDS Fact)",
+            "left_value": 89888448.0,
+            "right_value": 89888448.0,
+            "abs_delta": 0.0,
+            "tolerance": 0.0,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R02",
+            "metric": "Total Amount USD (Stage vs DDS Fact)",
+            "left_value": 2456825580.0999,
+            "right_value": 2456825580.0974,
+            "abs_delta": 0.002512,
+            "tolerance": 0.01,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R03",
+            "metric": "Fare Amount USD (Stage vs DDS Fact)",
+            "left_value": 1690650545.4695,
+            "right_value": 1690650545.4692,
+            "abs_delta": 0.000218,
+            "tolerance": 0.01,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R04",
+            "metric": "Tip Amount USD (Stage vs DDS Fact)",
+            "left_value": 274659455.8398,
+            "right_value": 274659455.8399,
+            "abs_delta": 0.000154,
+            "tolerance": 0.01,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R05",
+            "metric": "Tolls Amount USD (Stage vs DDS Fact)",
+            "left_value": 47419821.9498,
+            "right_value": 47419821.9497,
+            "abs_delta": 7e-06,
+            "tolerance": 0.01,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R06",
+            "metric": "CBD Congestion Fee USD (Stage vs DDS Fact)",
+            "left_value": 25795767.25,
+            "right_value": 25795767.25,
+            "abs_delta": 0.0,
+            "tolerance": 0.01,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R07",
+            "metric": "Row count (DDS Fact vs OLAP Cube Grand Total)",
+            "left_value": 89888448.0,
+            "right_value": 89888448.0,
+            "abs_delta": 0.0,
+            "tolerance": 0.0,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R08",
+            "metric": "Total Amount USD (DDS Fact vs OLAP Cube Grand Total)",
+            "left_value": 2456825580.0974,
+            "right_value": 2456825580.1,
+            "abs_delta": 0.002595,
+            "tolerance": 0.01,
+            "status": "PASS"
+          }
+        ],
+        "dbt_run_tail": "RUN]\n\u001b[0m10:25:09  5 of 7 OK created sql table model olap.cube_passenger_rate ..................... [\u001b[32mOK\u001b[0m in 1.38s]\n\u001b[0m10:25:09  6 of 7 START sql table model olap.cube_pickup_dropoff_time ..................... [RUN]\n\u001b[0m10:26:32  6 of 7 OK created sql table model olap.cube_pickup_dropoff_time ................ [\u001b[32mOK\u001b[0m in 83.28s]\n\u001b[0m10:26:32  7 of 7 START sql table model olap.cube_trip_revenue ............................ [RUN]\n\u001b[0m10:26:44  7 of 7 OK created sql table model olap.cube_trip_revenue ....................... [\u001b[32mOK\u001b[0m in 11.38s]\n\u001b[0m10:26:44  \n\u001b[0m10:26:44  Finished running 7 table models in 0 hours 1 minutes and 40.79 seconds (100.79s).\n\u001b[0m10:26:44  \n\u001b[0m10:26:44  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m10:26:44  \n\u001b[0m10:26:44  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 TOTAL=7\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n",
+        "dbt_test_tail": "[RUN]\n\u001b[0m10:26:57  6 of 8 PASS not_null_cube_trip_revenue_date_level .............................. [\u001b[32mPASS\u001b[0m in 0.04s]\n\u001b[0m10:26:57  7 of 8 START test not_null_cube_trip_revenue_location_level .................... [RUN]\n\u001b[0m10:26:57  7 of 8 PASS not_null_cube_trip_revenue_location_level .......................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m10:26:57  8 of 8 START test not_null_cube_trip_revenue_trip_count ........................ [RUN]\n\u001b[0m10:26:57  8 of 8 PASS not_null_cube_trip_revenue_trip_count .............................. [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m10:26:57  \n\u001b[0m10:26:57  Finished running 8 data tests in 0 hours 0 minutes and 2.67 seconds (2.67s).\n\u001b[0m10:26:57  \n\u001b[0m10:26:57  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m10:26:57  \n\u001b[0m10:26:57  Done. PASS=8 WARN=0 ERROR=0 SKIP=0 TOTAL=8\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+      }
+    },
+    "8_export_parquet_for_powerbi": {
+      "elapsed_seconds": 1.59,
+      "result": {
+        "status": "OK",
+        "export_dir": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/exports/parquet",
+        "exported_files": [
+          {
+            "table": "dds.Dim_Date",
+            "file": "dim_date.parquet",
+            "size_bytes": 7165
+          },
+          {
+            "table": "dds.Dim_Time",
+            "file": "dim_time.parquet",
+            "size_bytes": 10966
+          },
+          {
+            "table": "dds.Dim_Location",
+            "file": "dim_location.parquet",
+            "size_bytes": 4648
+          },
+          {
+            "table": "dds.Dim_Vendor",
+            "file": "dim_vendor.parquet",
+            "size_bytes": 877
+          },
+          {
+            "table": "dds.Dim_PaymentType",
+            "file": "dim_payment_type.parquet",
+            "size_bytes": 783
+          },
+          {
+            "table": "dds.Dim_RateCode",
+            "file": "dim_rate_code.parquet",
+            "size_bytes": 828
+          },
+          {
+            "table": "dds.Dim_PassengerGroup",
+            "file": "dim_passenger_group.parquet",
+            "size_bytes": 1172
+          },
+          {
+            "table": "olap.cube_trip_revenue",
+            "file": "cube_trip_revenue.parquet",
+            "size_bytes": 11365860
+          },
+          {
+            "table": "olap.cube_pickup_dropoff_time",
+            "file": "cube_pickup_dropoff_time.parquet",
+            "size_bytes": 1954317
+          },
+          {
+            "table": "olap.cube_passenger_rate",
+            "file": "cube_passenger_rate.parquet",
+            "size_bytes": 264219
+          },
+          {
+            "table": "olap.agg_revenue_location_vendor_hourly",
+            "file": "agg_revenue_location_vendor_hourly.parquet",
+            "size_bytes": 5390615
+          },
+          {
+            "table": "olap.agg_revenue_daily_borough_vendor",
+            "file": "agg_revenue_daily_borough_vendor.parquet",
+            "size_bytes": 294820
+          },
+          {
+            "table": "olap.agg_routes_monthly",
+            "file": "agg_routes_monthly.parquet",
+            "size_bytes": 9215361
+          },
+          {
+            "table": "olap.agg_zone_spatial",
+            "file": "agg_zone_spatial.parquet",
+            "size_bytes": 88404
+          },
+          {
+            "table": "gis.taxi_zones_wgs84",
+            "file": "taxi_zones_wgs84.geojson",
+            "size_bytes": 2274974,
+            "features": 263
+          }
+        ]
+      }
+    }
+  },
+  "total_elapsed_seconds": 208.68
+}

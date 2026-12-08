@@ -1,0 +1,23 @@
+project_type: standalone
+project_uuid: nyc_taxi_bi_group08_2026
+
+features:
+  add_new_block_v2: true
+  command_center: true
+  compute_management: false
+  custom_design: false
+  data_integration_in_batch_pipeline: false
+  dbt_v2: true
+  global_hooks: false
+  interactions: false
+  notebook_block_output_split_view: true
+  operation_history: false
+  polars: false
+
+help_improve_mage: false
+remote_variables_dir: null
+variables_dir: ~/.mage_data
+variables_retention_period: 90d
+
+emr_config: {}
+spark_config: {}

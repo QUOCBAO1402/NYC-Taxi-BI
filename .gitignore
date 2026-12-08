@@ -6,8 +6,23 @@
 !/data/intermediate/.gitkeep
 /data/exports/*
 !/data/exports/.gitkeep
+/data/duckdb/
+*.duckdb
+*.duckdb.wal
 /dashboards/exports/large/*
 !/dashboards/exports/large/.gitkeep
+
+# dbt & Mage.ai build/runtime artifacts
+/etl/dbt_taxi/target/
+/etl/dbt_taxi/logs/
+/etl/dbt_taxi/dbt_packages/
+/etl/dbt_taxi/.user.yml
+/etl/mage_taxi/.variables/
+/etl/mage_taxi/mage_data/
+/etl/mage_taxi/.logs/
+/etl/mage_taxi/.ssh_tunnel/
+/etl/mage_taxi/mage.db
+*.db-journal
 
 *.mdf
 *.ndf

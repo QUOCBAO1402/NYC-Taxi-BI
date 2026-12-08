@@ -1,0 +1,122 @@
+table agg_revenue_location_vendor_hourly
+	lineageTag: b974ee1f-abff-410a-8c00-664ea8c64f1e
+
+	column Năm
+		dataType: int64
+		isHidden
+		lineageTag: 78dad582-1ab2-4c15-a31d-910c871c656c
+		summarizeBy: none
+		sourceColumn: year
+
+	column Tháng
+		dataType: int64
+		isHidden
+		lineageTag: a0c1dd22-11e1-4440-8e1b-421e2db094b2
+		summarizeBy: none
+		sourceColumn: month
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 1a274829-767b-46a2-aba2-78d982ff95e3
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column Quận
+		dataType: string
+		lineageTag: 6444c970-781e-4335-8d98-09c9d7942138
+		summarizeBy: none
+		sourceColumn: borough_vi
+
+	column 'Mã khu vực đón'
+		dataType: int64
+		lineageTag: e4ef3176-1b07-4e7b-94dc-8713c31e74dc
+		summarizeBy: none
+		sourceColumn: pickup_location_id
+
+	column 'Khu vực đón'
+		dataType: string
+		lineageTag: 97d423f5-2eed-4f6f-8ba4-a9ad038f7c55
+		summarizeBy: none
+		sourceColumn: pickup_zone
+
+	column 'Nhà cung cấp'
+		dataType: string
+		lineageTag: b830fafe-1c58-4e3a-a117-bb9d4a6cb808
+		summarizeBy: none
+		sourceColumn: vendor_abbr
+
+	column 'Khung giờ'
+		dataType: string
+		lineageTag: 7359e82b-46e7-468a-aaad-6e7ef6b4eb19
+		summarizeBy: none
+		sourceColumn: tod_vi
+
+	column 'Giờ trong ngày'
+		dataType: int64
+		lineageTag: acae43eb-49e3-4b10-8e8d-7c2efb708859
+		summarizeBy: none
+		sourceColumn: hour
+
+	column trip_count
+		dataType: int64
+		isHidden
+		lineageTag: a8c8c740-aa4f-421f-89ac-2e56f5f17310
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+	column total_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: 72e9d476-c273-4260-a060-0fadfaee9115
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_trips
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: 4b62ec1c-f24e-47c7-894d-4afd63e00cec
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column gross_total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: da827b44-7674-4041-8798-492554e7e7eb
+		summarizeBy: sum
+		sourceColumn: gross_total_amount_sum
+
+	column fare_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: 85cd499e-4fb3-4f19-8ee3-690b230be6fb
+		summarizeBy: sum
+		sourceColumn: fare_amount_sum
+
+	column pickup_borough
+		dataType: string
+		lineageTag: b9c6017a-92a5-4213-8ed7-6738e8dfc1b3
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_of_day
+		dataType: string
+		lineageTag: d24bff53-b03b-4bf8-8a6c-3d0d75248471
+		summarizeBy: none
+		sourceColumn: time_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	partition agg_revenue_location_vendor_hourly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\agg_revenue_location_vendor_hourly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedYM = Table.AddColumn(Source, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
+				    AddedBoroughVi = Table.AddColumn(AddedYM, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text),
+				    AddedTodVi = Table.AddColumn(AddedBoroughVi, "tod_vi", each if [time_of_day] = "Early Morning (00:00-05:59)" then "0h–6h (Sớm)" else if [time_of_day] = "Morning Rush (06:00-09:59)" then "6h–10h (Sáng)" else if [time_of_day] = "Midday (10:00-15:59)" then "10h–16h (Trưa)" else if [time_of_day] = "Evening Rush (16:00-19:59)" then "16h–20h (Chiều)" else if [time_of_day] = "Night (20:00-23:59)" then "20h–24h (Tối)" else "ALL", type text)
+				in
+				    AddedTodVi
+

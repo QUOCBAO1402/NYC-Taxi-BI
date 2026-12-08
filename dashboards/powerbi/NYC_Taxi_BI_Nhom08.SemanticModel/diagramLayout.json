@@ -1,0 +1,154 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1415.119646249258,
+            "y": 361.86016579568638
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1699.119646249258,
+            "y": 447.86016579568638
+          },
+          "nodeIndex": "_PhanRa_T5_T6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 640.26247266488542
+          },
+          "nodeIndex": "agg_revenue_daily_borough_vendor",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 927.4444656433036,
+            "y": -49.270723661921693
+          },
+          "nodeIndex": "agg_revenue_location_vendor_hourly",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 621.30258235943074,
+            "y": 673.72033159137254
+          },
+          "nodeIndex": "agg_routes_monthly",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1181.1196462492585,
+            "y": 303.71270270778894
+          },
+          "nodeIndex": "agg_zone_spatial",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 520.04565598718114,
+            "y": -50
+          },
+          "nodeIndex": "cube_passenger_rate",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 935.06922090621777,
+            "y": 657.45340500730674
+          },
+          "nodeIndex": "cube_pickup_dropoff_time",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 233.06265349708121,
+            "y": 237.18368204161692
+          },
+          "nodeIndex": "cube_trip_revenue",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.81937898790329,
+            "y": 590.50253111060363
+          },
+          "nodeIndex": "dim_location",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 682.57416106378912,
+            "y": 303.74830416029272
+          },
+          "nodeIndex": "dim_year_month",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,209 @@
+table cube_pickup_dropoff_time
+	lineageTag: 372c9415-fe06-4c80-b67b-aa1590df6613
+
+	column 'Vai trò'
+		dataType: string
+		lineageTag: b37ed1ce-9f82-4a04-8807-f802223f260f
+		summarizeBy: none
+		sourceColumn: role_vi
+
+	column date_level
+		dataType: string
+		isHidden
+		lineageTag: a31a5df0-f890-4bc5-994a-0a6e4168d213
+		summarizeBy: none
+		sourceColumn: date_level
+
+	column Năm
+		dataType: int64
+		isHidden
+		lineageTag: 7b62aaa8-1753-4549-81fe-a860be7b0b3d
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quý
+		dataType: int64
+		isHidden
+		lineageTag: 554c6c93-46d4-4e81-a1a0-95cb695de837
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tháng
+		dataType: int64
+		isHidden
+		lineageTag: 82f5edf5-c3d2-4795-b627-e5f296489968
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: 4998f737-1205-4cba-a06c-1bff343123a6
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column Ngày
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd
+		lineageTag: f59ad041-fbbd-4f23-b133-2b8244f27b90
+		summarizeBy: none
+		sourceColumn: full_date
+
+		variation Variation
+			isDefault
+			relationship: 0abad19d-71aa-4a0d-8490-677ebeacbe72
+			defaultHierarchy: LocalDateTable_2fb56fc2-04d1-4751-a3dc-88c5a943281b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_week_iso
+		dataType: int64
+		isHidden
+		lineageTag: 51f60054-ddd2-4671-b16d-5cd9f1dbba78
+		summarizeBy: sum
+		sourceColumn: day_of_week_iso
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Thứ trong tuần'
+		dataType: string
+		lineageTag: ac87306d-3bc8-4852-bb16-98ba5039c0c0
+		summarizeBy: none
+		sourceColumn: day_name_vi
+		sortByColumn: day_of_week_iso
+
+	column 'Loại ngày'
+		dataType: string
+		lineageTag: 40cfea78-d347-4dc6-bc3b-4d3281ae9b7e
+		summarizeBy: none
+		sourceColumn: day_type_vi
+
+	column tod_order
+		dataType: int64
+		isHidden
+		lineageTag: d30427fb-b3d8-402e-869b-25b83446fa5b
+		summarizeBy: sum
+		sourceColumn: tod_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Khung giờ'
+		dataType: string
+		lineageTag: 14b67d90-6801-4819-84bd-4b3437a42f3d
+		summarizeBy: none
+		sourceColumn: tod_vi
+		sortByColumn: tod_order
+
+	column 'Giờ trong ngày'
+		dataType: int64
+		lineageTag: 4fe872e8-eca6-4b4e-ab3c-1bad38c97f19
+		summarizeBy: sum
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column grouping_id
+		dataType: int64
+		isHidden
+		lineageTag: 7f16d875-0257-40a5-b5d7-da500f371d72
+		summarizeBy: sum
+		sourceColumn: grouping_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_count
+		dataType: int64
+		isHidden
+		lineageTag: 18df2544-a79d-4ab6-af28-f295d82169d2
+		summarizeBy: sum
+		sourceColumn: event_count
+
+	column passenger_valid_events
+		dataType: int64
+		isHidden
+		lineageTag: 22e65bf7-8656-4861-bb7c-b2b03fb3c33d
+		summarizeBy: sum
+		sourceColumn: passenger_valid_events
+
+	column recorded_passengers
+		dataType: double
+		isHidden
+		lineageTag: 4dc92a62-9644-4de4-ab66-ecf6e54d91e3
+		summarizeBy: sum
+		sourceColumn: recorded_passengers
+
+	column missing_passenger_events
+		dataType: int64
+		isHidden
+		lineageTag: 617ac0b3-cc01-499f-b9ec-021927540ceb
+		summarizeBy: sum
+		sourceColumn: missing_passenger_events
+
+	column total_amount_nonnull_events
+		dataType: int64
+		isHidden
+		lineageTag: 3e2b6209-4fd2-479b-a03e-00aa21cc8ae7
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_events
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: 4d9422c0-64ab-42aa-8bd3-fc1238bd5990
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column event_role
+		dataType: string
+		lineageTag: 8f3ce958-3471-491d-9078-556d5f6ce360
+		summarizeBy: none
+		sourceColumn: event_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 238cb1be-6309-4490-acad-253a7447dd23
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_type
+		dataType: string
+		lineageTag: ed92c439-7ea9-4b43-a85e-6ab4d0dd3ec0
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_of_day
+		dataType: string
+		lineageTag: 5735f825-6969-4c4c-bfe0-3510ebcbf457
+		summarizeBy: none
+		sourceColumn: time_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cube_pickup_dropoff_time = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\cube_pickup_dropoff_time.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    FilteredRows = Table.SelectRows(Source, each [date_level] = "Month" and [year] <> null and [year] >= 2024 and [year] <= 2025),
+				    AddedYM = Table.AddColumn(FilteredRows, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
+				    AddedRoleVi = Table.AddColumn(AddedYM, "role_vi", each if [event_role] = "Pickup" then "Đón khách" else if [event_role] = "Dropoff" then "Trả khách" else [event_role], type text),
+				    AddedDayVi = Table.AddColumn(AddedRoleVi, "day_name_vi", each if [day_of_week_iso] = 1 then "Thứ Hai" else if [day_of_week_iso] = 2 then "Thứ Ba" else if [day_of_week_iso] = 3 then "Thứ Tư" else if [day_of_week_iso] = 4 then "Thứ Năm" else if [day_of_week_iso] = 5 then "Thứ Sáu" else if [day_of_week_iso] = 6 then "Thứ Bảy" else if [day_of_week_iso] = 7 then "Chủ Nhật" else "ALL", type text),
+				    AddedDayTypeVi = Table.AddColumn(AddedDayVi, "day_type_vi", each if [day_type] = "Weekday" then "Ngày thường" else if [day_type] = "Weekend" then "Cuối tuần" else "ALL", type text),
+				    AddedTodVi = Table.AddColumn(AddedDayTypeVi, "tod_vi", each if [time_of_day] = "Early Morning (00:00-05:59)" then "0h–6h (Sớm)" else if [time_of_day] = "Morning Rush (06:00-09:59)" then "6h–10h (Sáng)" else if [time_of_day] = "Midday (10:00-15:59)" then "10h–16h (Trưa)" else if [time_of_day] = "Evening Rush (16:00-19:59)" then "16h–20h (Chiều)" else if [time_of_day] = "Night (20:00-23:59)" then "20h–24h (Tối)" else "ALL", type text),
+				    AddedTodOrd = Table.AddColumn(AddedTodVi, "tod_order", each if [time_of_day] = "Early Morning (00:00-05:59)" then 1 else if [time_of_day] = "Morning Rush (06:00-09:59)" then 2 else if [time_of_day] = "Midday (10:00-15:59)" then 3 else if [time_of_day] = "Evening Rush (16:00-19:59)" then 4 else if [time_of_day] = "Night (20:00-23:59)" then 5 else 0, Int64.Type)
+				in
+				    AddedTodOrd
+

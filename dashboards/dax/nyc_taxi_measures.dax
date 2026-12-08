@@ -1,0 +1,328 @@
+/* ==============================================================================
+   BỘ CÔNG THỨC DAX CHUẨN — NYC YELLOW TAXI BI 2024-2025 (NHÓM 08 - CSC12107)
+   Nguồn dữ liệu: 14 tệp Parquet trong data/exports/parquet/ + taxi_zones_wgs84.geojson
+
+   LƯU Ý QUAN TRỌNG VỀ CHỐNG CỘNG TRÙNG OLAP CUBE:
+   Các bảng olap.cube_* chứa sẵn các dòng tổng hợp ('ALL' / 'Year' / 'Quarter').
+   Tất cả các Measure dưới đây đều tự động lọc về đúng mức lá chi tiết nhất
+   (leaf grain) nên KÉO THẢ VÀO MỌI BIỂU ĐỒ/SLICER KHÔNG BAO GIỜ BỊ NHÂN ĐÔI SỐ LIỆU!
+   ============================================================================== */
+
+/* ------------------------------------------------------------------------------
+   NHÓM 1: KPI CỐT LÕI (BR-01, BR-02, BR-03, BR-06) — trên cube_trip_revenue
+   (Leaf grain: date_level="Month", location_level="Zone", vendor_abbr<>"ALL", payment_type_name<>"ALL")
+   ------------------------------------------------------------------------------ */
+
+Total Trips =
+CALCULATE(
+    SUM(cube_trip_revenue[trip_count]),
+    cube_trip_revenue[date_level] = "Month",
+    cube_trip_revenue[location_level] = "Zone",
+    cube_trip_revenue[vendor_abbr] <> "ALL",
+    cube_trip_revenue[payment_type_name] <> "ALL"
+)
+
+Net Revenue ($) =
+CALCULATE(
+    SUM(cube_trip_revenue[total_amount_sum]),
+    cube_trip_revenue[date_level] = "Month",
+    cube_trip_revenue[location_level] = "Zone",
+    cube_trip_revenue[vendor_abbr] <> "ALL",
+    cube_trip_revenue[payment_type_name] <> "ALL"
+)
+
+Gross Revenue ($) =
+CALCULATE(
+    SUM(cube_trip_revenue[gross_total_amount_sum]),
+    cube_trip_revenue[date_level] = "Month",
+    cube_trip_revenue[location_level] = "Zone",
+    cube_trip_revenue[vendor_abbr] <> "ALL",
+    cube_trip_revenue[payment_type_name] <> "ALL"
+)
+
+Recorded Passengers =
+CALCULATE(
+    SUM(cube_trip_revenue[recorded_passengers]),
+    cube_trip_revenue[date_level] = "Month",
+    cube_trip_revenue[location_level] = "Zone",
+    cube_trip_revenue[vendor_abbr] <> "ALL",
+    cube_trip_revenue[payment_type_name] <> "ALL"
+)
+
+Missing Passenger Trips =
+CALCULATE(
+    SUM(cube_trip_revenue[missing_passenger_trips]),
+    cube_trip_revenue[date_level] = "Month",
+    cube_trip_revenue[location_level] = "Zone",
+    cube_trip_revenue[vendor_abbr] <> "ALL",
+    cube_trip_revenue[payment_type_name] <> "ALL"
+)
+
+Missing Passenger % =
+DIVIDE([Missing Passenger Trips], [Total Trips], 0)
+
+Avg Revenue per Trip ($) =
+VAR _num = [Net Revenue ($)]
+VAR _den =
+    CALCULATE(
+        SUM(cube_trip_revenue[total_amount_nonnull_trips]),
+        cube_trip_revenue[date_level] = "Month",
+        cube_trip_revenue[location_level] = "Zone",
+        cube_trip_revenue[vendor_abbr] <> "ALL",
+        cube_trip_revenue[payment_type_name] <> "ALL"
+    )
+RETURN DIVIDE(_num, _den, BLANK())
+
+Payment Share % =
+VAR _cur = [Total Trips]
+VAR _all =
+    CALCULATE(
+        [Total Trips],
+        REMOVEFILTERS(cube_trip_revenue[payment_type_name])
+    )
+RETURN DIVIDE(_cur, _all, 0)
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 2: ĐÓN & TRẢ THEO THỜI GIAN + HEATMAP (BR-04, AR-05b) — trên cube_pickup_dropoff_time
+   ------------------------------------------------------------------------------ */
+
+Pickup Events (24h/DayType) =
+CALCULATE(
+    SUM(cube_pickup_dropoff_time[event_count]),
+    cube_pickup_dropoff_time[event_role] = "Pickup",
+    cube_pickup_dropoff_time[date_level] = "Month",
+    cube_pickup_dropoff_time[year] IN {2024, 2025},
+    NOT ISBLANK(cube_pickup_dropoff_time[hour]),
+    cube_pickup_dropoff_time[time_of_day] <> "ALL",
+    cube_pickup_dropoff_time[day_type] <> "ALL"
+)
+
+Dropoff Events (24h/DayType) =
+CALCULATE(
+    SUM(cube_pickup_dropoff_time[event_count]),
+    cube_pickup_dropoff_time[event_role] = "Dropoff",
+    cube_pickup_dropoff_time[date_level] = "Month",
+    cube_pickup_dropoff_time[year] IN {2024, 2025},
+    NOT ISBLANK(cube_pickup_dropoff_time[hour]),
+    cube_pickup_dropoff_time[time_of_day] <> "ALL",
+    cube_pickup_dropoff_time[day_type] <> "ALL"
+)
+
+Heatmap Events (DayOfWeek x TimeOfDay) =
+CALCULATE(
+    SUM(cube_pickup_dropoff_time[event_count]),
+    cube_pickup_dropoff_time[date_level] = "Month",
+    cube_pickup_dropoff_time[year] IN {2024, 2025},
+    NOT ISBLANK(cube_pickup_dropoff_time[day_of_week_iso]),
+    cube_pickup_dropoff_time[time_of_day] <> "ALL",
+    ISBLANK(cube_pickup_dropoff_time[hour])
+)
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 3: NHÓM HÀNH KHÁCH, % TIP (THẺ) & TỐC ĐỘ TB (BR-05, AR-01) — trên cube_passenger_rate
+   (Leaf grain: date_level="Month", passenger_group_name<>"ALL", rate_code_name<>"ALL", trip_distance_bucket<>"ALL")
+   ------------------------------------------------------------------------------ */
+
+Rate Trips =
+CALCULATE(
+    SUM(cube_passenger_rate[trip_count]),
+    cube_passenger_rate[date_level] = "Month",
+    cube_passenger_rate[passenger_group_name] <> "ALL",
+    cube_passenger_rate[rate_code_name] <> "ALL",
+    cube_passenger_rate[trip_distance_bucket] <> "ALL"
+)
+
+Tip Eligible Trips (Credit Card) =
+CALCULATE(
+    SUM(cube_passenger_rate[tip_eligible_trips]),
+    cube_passenger_rate[date_level] = "Month",
+    cube_passenger_rate[passenger_group_name] <> "ALL",
+    cube_passenger_rate[rate_code_name] <> "ALL",
+    cube_passenger_rate[trip_distance_bucket] <> "ALL"
+)
+
+Avg Tip % (Credit Card) =
+VAR _sum =
+    CALCULATE(
+        SUM(cube_passenger_rate[tip_pct_sum]),
+        cube_passenger_rate[date_level] = "Month",
+        cube_passenger_rate[passenger_group_name] <> "ALL",
+        cube_passenger_rate[rate_code_name] <> "ALL",
+        cube_passenger_rate[trip_distance_bucket] <> "ALL"
+    )
+RETURN DIVIDE(_sum, [Tip Eligible Trips (Credit Card)], BLANK()) / 100.0
+
+Speed Eligible Trips (<=80 mph) =
+CALCULATE(
+    SUM(cube_passenger_rate[speed_eligible_trips]),
+    cube_passenger_rate[date_level] = "Month",
+    cube_passenger_rate[passenger_group_name] <> "ALL",
+    cube_passenger_rate[rate_code_name] <> "ALL",
+    cube_passenger_rate[trip_distance_bucket] <> "ALL"
+)
+
+Avg Speed (MPH) =
+VAR _sum =
+    CALCULATE(
+        SUM(cube_passenger_rate[speed_mph_sum]),
+        cube_passenger_rate[date_level] = "Month",
+        cube_passenger_rate[passenger_group_name] <> "ALL",
+        cube_passenger_rate[rate_code_name] <> "ALL",
+        cube_passenger_rate[trip_distance_bucket] <> "ALL"
+    )
+RETURN DIVIDE(_sum, [Speed Eligible Trips (<=80 mph)], BLANK())
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 4: TOP N TUYẾN ĐƯỜNG (BR-06 / Basic 7) — trên agg_routes_monthly
+   ------------------------------------------------------------------------------ */
+
+Route Trips = SUM(agg_routes_monthly[route_trip_count])
+Route Revenue ($) = SUM(agg_routes_monthly[route_total_revenue])
+
+Route Rank (DENSE) =
+RANKX(
+    ALLSELECTED(agg_routes_monthly[pickup_zone], agg_routes_monthly[dropoff_zone]),
+    [Route Trips],
+    ,
+    DESC,
+    DENSE
+)
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 5: BẢN ĐỒ KHÔNG GIAN GIS & THẺ MÃ 264/265 (AR-05a) — trên agg_zone_spatial
+   ------------------------------------------------------------------------------ */
+
+Spatial Pickups = SUM(agg_zone_spatial[pickup_count])
+Spatial Dropoffs = SUM(agg_zone_spatial[dropoff_count])
+Spatial Pickup Revenue ($) = SUM(agg_zone_spatial[pickup_revenue])
+
+Missing Polygon Pickups (Zone 264/265) =
+CALCULATE(
+    [Spatial Pickups],
+    agg_zone_spatial[HasPolygonGeometry] = FALSE()
+)
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 6: PHÂN RÃ THÁNG 5 vs THÁNG 6 (AR-02) & THÀNH PHẦN RPT (AR-03)
+   ------------------------------------------------------------------------------ */
+
+May Revenue ($) =
+CALCULATE([Net Revenue ($)], cube_trip_revenue[month] = 5)
+
+June Revenue ($) =
+CALCULATE([Net Revenue ($)], cube_trip_revenue[month] = 6)
+
+May Trips =
+CALCULATE([Total Trips], cube_trip_revenue[month] = 5)
+
+June Trips =
+CALCULATE([Total Trips], cube_trip_revenue[month] = 6)
+
+AR02 Delta Revenue (Jun - May) =
+[June Revenue ($)] - [May Revenue ($)]
+
+AR02 Volume Effect ($) =
+VAR _q5 = [May Trips]
+VAR _q6 = [June Trips]
+VAR _p5 = DIVIDE([May Revenue ($)], _q5)
+RETURN (_q6 - _q5) * _p5
+
+AR02 Price Effect ($) =
+VAR _q5 = [May Trips]
+VAR _p5 = DIVIDE([May Revenue ($)], _q5)
+VAR _p6 = DIVIDE([June Revenue ($)], [June Trips])
+RETURN _q5 * (_p6 - _p5)
+
+AR02 Interaction Effect ($) =
+VAR _q5 = [May Trips]
+VAR _q6 = [June Trips]
+VAR _p5 = DIVIDE([May Revenue ($)], _q5)
+VAR _p6 = DIVIDE([June Revenue ($)], _q6)
+RETURN (_q6 - _q5) * (_p6 - _p5)
+
+/* Thành phần USD/chuyến (AR-03) */
+RPT Fare ($) =
+DIVIDE(
+    CALCULATE(SUM(cube_trip_revenue[fare_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
+    [Total Trips]
+)
+
+RPT Tip ($) =
+DIVIDE(
+    CALCULATE(SUM(cube_trip_revenue[tip_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
+    [Total Trips]
+)
+
+RPT CBD Congestion Fee ($) =
+DIVIDE(
+    CALCULATE(SUM(cube_trip_revenue[cbd_congestion_fee_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
+    [Total Trips]
+)
+
+RPT Congestion Surcharge ($) =
+DIVIDE(
+    CALCULATE(SUM(cube_trip_revenue[congestion_surcharge_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
+    [Total Trips]
+)
+
+RPT Tolls ($) =
+DIVIDE(
+    CALCULATE(SUM(cube_trip_revenue[tolls_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
+    [Total Trips]
+)
+
+RPT Extra & Others ($) =
+[Avg Revenue per Trip ($)] - [RPT Fare ($)] - [RPT Tip ($)] - [RPT CBD Congestion Fee ($)] - [RPT Congestion Surcharge ($)] - [RPT Tolls ($)]
+
+
+/* ------------------------------------------------------------------------------
+   NHÓM 7: TĂNG TRƯỞNG CÙNG KỲ MoM & YoY (AR-04) — Hiển thị rõ "Chưa có dữ liệu"
+   (Cần nối cột YearMonthIndex = year * 12 + month hoặc dùng Dim_Date)
+   ------------------------------------------------------------------------------ */
+
+Revenue Prev Month ($) =
+VAR _yr = SELECTEDVALUE(cube_trip_revenue[year])
+VAR _mo = SELECTEDVALUE(cube_trip_revenue[month])
+VAR _prevYr = IF(_mo = 1, _yr - 1, _yr)
+VAR _prevMo = IF(_mo = 1, 12, _mo - 1)
+RETURN
+IF(
+    ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1),
+    BLANK(),
+    CALCULATE(
+        [Net Revenue ($)],
+        REMOVEFILTERS(cube_trip_revenue[year], cube_trip_revenue[month]),
+        cube_trip_revenue[year] = _prevYr,
+        cube_trip_revenue[month] = _prevMo
+    )
+)
+
+Revenue MoM % Label =
+VAR _prev = [Revenue Prev Month ($)]
+VAR _cur = [Net Revenue ($)]
+RETURN
+IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE(_cur - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+
+Revenue Prev Year ($) =
+VAR _yr = SELECTEDVALUE(cube_trip_revenue[year])
+RETURN
+IF(
+    ISBLANK(_yr) || _yr = 2024,
+    BLANK(),
+    CALCULATE(
+        [Net Revenue ($)],
+        REMOVEFILTERS(cube_trip_revenue[year]),
+        cube_trip_revenue[year] = _yr - 1
+    )
+)
+
+Revenue YoY % Label =
+VAR _prev = [Revenue Prev Year ($)]
+VAR _cur = [Net Revenue ($)]
+RETURN
+IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE(_cur - _prev, _prev), "+0.00%;-0.00%;0.00%"))

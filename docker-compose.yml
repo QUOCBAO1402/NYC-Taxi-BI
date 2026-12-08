@@ -1,0 +1,46 @@
+# ==============================================================================
+# Docker Compose for NYC-Taxi-BI (Mage.ai Orchestrator + dbt-duckdb CLI)
+# Usage:
+#   docker compose up -d mage               # Start Mage.ai UI at http://localhost:6789
+#   docker compose --profile cli run dbt-runner  # Run dbt models one-shot
+# ==============================================================================
+services:
+  mage:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: nyc_taxi_bi_duckdb_dbt_mage:latest
+    container_name: nyc_taxi_mage_orchestrator
+    restart: unless-stopped
+    ports:
+      - "${MAGE_PORT:-6789}:6789"
+    environment:
+      - PROJECT_ROOT=/home/src
+      - USER_CODE_PATH=/home/src/etl/mage_taxi
+      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
+      - DUCKDB_MEMORY_LIMIT=${DUCKDB_MEMORY_LIMIT:-4GB}
+      - DUCKDB_TEMP_DIR=/home/src/tmp/duckdb_spill
+      - DBT_PROFILES_DIR=/home/src/etl/dbt_taxi
+      - EXPORT_PARQUET_DIR=/home/src/data/exports/parquet
+      - REQUIRE_USER_AUTHENTICATION=0
+    volumes:
+      - .:/home/src
+    command: mage start etl/mage_taxi
+
+  dbt-runner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: nyc_taxi_bi_duckdb_dbt_mage:latest
+    container_name: nyc_taxi_dbt_runner
+    environment:
+      - PROJECT_ROOT=/home/src
+      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
+      - DUCKDB_MEMORY_LIMIT=${DUCKDB_MEMORY_LIMIT:-4GB}
+      - DUCKDB_TEMP_DIR=/home/src/tmp/duckdb_spill
+      - DBT_PROFILES_DIR=/home/src/etl/dbt_taxi
+    volumes:
+      - .:/home/src
+    working_dir: /home/src/etl/dbt_taxi
+    profiles: ["cli"]
+    command: dbt build --profiles-dir /home/src/etl/dbt_taxi

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: stage
+    schema: stage
+    description: "Tầng Staging DuckDB nạp trực tiếp từ 30 tệp nguồn gốc trong data/."
+    tables:
+      - name: yellow_tripdata
+        description: "Các chuyến xe hợp lệ sau chuẩn hóa 19/20 cột và tách 3 quy tắc cách ly cứng."
+      - name: quarantine_tripdata
+        description: "Các bản ghi vi phạm cứng (ngoài 2024-2025, dropoff < pickup, trùng hoàn toàn)."
+      - name: taxi_zone_lookup
+        description: "Danh mục 265 vùng taxi TLC từ taxi+_zone_lookup.csv."
+      - name: taxi_zone_boundary
+        description: "Ranh giới không gian 263 polygon chuyển sang GeoJSON EPSG:4326."

@@ -1,0 +1,183 @@
+blocks:
+- all_upstream_blocks_executed: true
+  color: yellow
+  configuration: {}
+  downstream_blocks:
+  - get_lset_cet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: init_duckdb
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks: []
+  uuid: init_duckdb
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - load_stage_trips
+  - load_stage_zones_and_boundary
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_lset_cet
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - init_duckdb
+  uuid: get_lset_cet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_dbt_dds_dims
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: load_stage_trips
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: load_stage_trips
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_dbt_dds_dims
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: load_stage_zones_and_boundary
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: load_stage_zones_and_boundary
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_dbt_dds_fact
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: run_dbt_dds_dims
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - load_stage_trips
+  - load_stage_zones_and_boundary
+  uuid: run_dbt_dds_dims
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_quality_reconcile_gate
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: run_dbt_dds_fact
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - run_dbt_dds_dims
+  uuid: run_dbt_dds_fact
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_dbt_olap_cubes
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: run_quality_reconcile_gate
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - run_dbt_dds_fact
+  uuid: run_quality_reconcile_gate
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - export_parquet_for_powerbi
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: run_dbt_olap_cubes
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - run_quality_reconcile_gate
+  uuid: run_dbt_olap_cubes
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_parquet_for_powerbi
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - run_dbt_olap_cubes
+  uuid: export_parquet_for_powerbi
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config:
+  block_run_limit: 1
+conditionals: []
+created_at: '2026-12-08 17:00:00.000000+00:00'
+data_integration: null
+description: 'NYC Yellow Taxi 2024-2025 End-to-End DW Pipeline (DuckDB + dbt + Mage.ai + OLAP Cube + Parquet Export)'
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: nyc_taxi_dw_pipeline
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: true
+settings:
+  triggers: null
+spark_config: {}
+tags:
+  - csc12107
+  - duckdb
+  - dbt
+  - olap
+type: python
+uuid: nyc_taxi_dw_pipeline
+variables_dir: ~/.mage_data
+widgets: []
