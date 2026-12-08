@@ -1,73 +1,47 @@
-# Hướng dẫn Dựng 4 Trang Dashboard trên Power BI Desktop (Mốc 3)
+# Hướng dẫn Mở, Làm mới và Kiểm chứng Power BI Dashboard (Nhóm 08)
 
-Tài liệu này hướng dẫn từng bước kết nối bộ **15 tệp Parquet + GeoJSON (`29,44 MB`)** đã xuất ở `data/exports/parquet/` vào **Power BI Desktop** và dựng trọn vẹn 4 trang báo cáo đáp ứng đủ **8 Yêu cầu Cơ bản (35%)** + **5 Yêu cầu Nâng cao (15%)**.
-
----
-
-## Bước 1: Kết nối nguồn dữ liệu Parquet (Get Data → Parquet)
-
-1. Mở **Power BI Desktop** → **Get Data** → **More...** → tìm **`Parquet`** → **Connect**.
-2. Nạp lần lượt các tệp trong thư mục `c:\Users\ADMIN\Desktop\NYC-Taxi-BI\data\exports\parquet\`:
-   - `cube_trip_revenue.parquet` *(dùng cho Trang 1, 2, 3, 4 — doanh thu, chuyến, thanh toán, MoM/YoY, AR-02, AR-03)*
-   - `cube_pickup_dropoff_time.parquet` *(dùng cho Trang 2 — 24 giờ Weekday vs Weekend & Heatmap Thứ × Khung giờ)*
-   - `cube_passenger_rate.parquet` *(dùng cho Trang 3 — Nhóm khách × RateCode × Cự ly, % Tip & Tốc độ TB)*
-   - `agg_revenue_daily_borough_vendor.parquet` *(dùng cho Trang 1 — Drill-down Ngày × Quận × Vendor)*
-   - `agg_revenue_location_vendor_hourly.parquet` *(dùng cho Trang 1/2 — BR-02 chi tiết theo Giờ)*
-   - `agg_routes_monthly.parquet` *(dùng cho Trang 1 — Bảng Top N tuyến đường)*
-   - `agg_zone_spatial.parquet` *(dùng cho Trang 2 — Bản đồ không gian GIS 263 polygon + thẻ 264/265)*
-   - `dim_date.parquet`, `dim_location.parquet` *(hỗ trợ sắp xếp Thứ/Tháng và tra cứu vùng)*
-
-> **Mẹo cực nhanh trong Power Query (Transform Data):**
-> Tạo sẵn 1 cột `YearMonth = Text.From([year]) & "-" & Text.PadStart(Text.From([month]), 2, "0")` trên `cube_trip_revenue` để kéo trực tiếp lên trục X 24 tháng (`2024-01` → `2025-12`).
+Tài liệu này hướng dẫn sử dụng bộ Dashboard hoàn chỉnh gồm **5 trang / 49 biểu đồ / 51 chỉ số DAX tiếng Việt**, đáp ứng đầy đủ **13/13 yêu cầu** (`8` Yêu cầu Cơ bản `BR-01..BR-08` + `5` Yêu cầu Nâng cao `AR-01..AR-05`) trên toàn bộ **89.888.448 chuyến hợp lệ (2024–2025)**.
 
 ---
 
-## Bước 2: Tạo bảng chứa công thức DAX (`_Measures`)
+## 1. Hai cách mở Dashboard trên Power BI Desktop
 
-1. Trên thanh công cụ Power BI chọn **Home → Enter Data** → đặt tên bảng là `_Measures` → bấm **Load**.
-2. Mở file [nyc_taxi_measures.dax](file:///c:/Users/ADMIN/Desktop/NYC-Taxi-BI/dashboards/dax/nyc_taxi_measures.dax) và tạo các Measure bằng **New Measure** (copy-paste từng công thức).
-3. Kiểm tra đối soát ngay bằng 2 thẻ Card nhanh:
-   - `[Total Trips]` (không lọc) phải đúng bằng **`89,888,448`**
-   - `[Net Revenue ($)]` (không lọc) phải đúng bằng **`$2,456,825,580.10`**
-   *(Khớp chính xác tới hàng xu với DuckDB là bạn đã cài chuẩn 100%, không bị cộng trùng Cube!)*
+### Cách 1 — Mở xem trực tiếp (khuyến nghị khi chấm bài / trình bày)
+- Mở trực tiếp tệp [NYC_Taxi_BI_Nhom08.pbix](NYC_Taxi_BI_Nhom08.pbix) (`~23,7 MB`) bằng **Power BI Desktop**.
+- Toàn bộ mô hình dữ liệu (`11` bảng, `8` quan hệ, `51` chỉ số DAX) và dữ liệu tổng hợp OLAP đã được nạp sẵn, không cần thiết lập lại đường dẫn cục bộ.
 
----
+### Cách 2 — Mở dạng dự án mã nguồn (`.pbip`) để chỉnh sửa hoặc làm mới dữ liệu
+1. Bảo đảm đã chạy `etl/python/run_phase3_etl.py` để tạo đủ 16 tệp Parquet/GeoJSON trong `data/exports/parquet/`.
+2. Mở tệp [NYC_Taxi_BI_Nhom08.pbip](NYC_Taxi_BI_Nhom08.pbip) bằng **Power BI Desktop**.
+3. Nếu đường dẫn thư mục dự án khác máy gốc, vào **Home → Transform data → Edit parameters** và cập nhật tham số `ExportFolderPath` trỏ tới thư mục `data\exports\parquet` trên máy của bạn → bấm **Apply changes / Refresh**.
 
-## Bước 3: Dựng 4 Trang Dashboard theo đúng Wireframe
-
-### Trang 1: Tổng quan Điều hành & Hiệu suất (BR-01, BR-02, BR-06, AR-04)
-- **Thanh Slicer trên cùng:** `year`, `month`, `pickup_borough`, `vendor_abbr`, `payment_type_name` (đồng bộ sang các trang khác qua **View → Sync Slicers**).
-- **5 thẻ KPI Card:** `[Total Trips]`, `[Net Revenue ($)]`, `[Recorded Passengers]`, `[Avg Revenue per Trip ($)]`, `[Missing Passenger %]`.
-- **Biểu đồ kết hợp (Line & Clustered Column):** Trục X = `YearMonth` (hoặc `agg_revenue_daily_borough_vendor[full_date]` cho drill-down Năm → Quý → Tháng → Ngày); Cột = `[Total Trips]`; Đường = `[Net Revenue ($)]`.
-- **Biểu đồ Donut / Bar ngang:** Thị phần doanh thu theo `vendor_abbr` (`VTS / Curb`, `CMT`, `Myle`, `Helix`).
-- **Bảng Top N Tuyến đường phổ biến (Basic 7):** Bảng từ `agg_routes_monthly` gồm `[Route Rank (DENSE)]`, `pickup_zone`, `dropoff_zone`, `[Route Trips]`, `[Route Revenue ($)]` → đặt **Visual Filter: Top N = 10 theo `[Route Trips]`**.
-- **Biểu đồ cột xếp chồng:** Doanh thu theo `pickup_borough`.
-
-### Trang 2: Bản đồ Không gian GIS & Hiệu suất Thời gian (BR-04, AR-05a, AR-05b)
-- **Bản đồ GIS 263 Polygon (AR-05a):**
-  1. Chọn visual **Azure Map** (hoặc **Shape Map** nếu bật Preview features) từ nguồn `agg_zone_spatial`.
-  2. Vào **Format Visual → Reference Layer → Add local file** → nạp tệp **`data/exports/parquet/taxi_zones_wgs84.geojson`**.
-  3. Ghép trường `LocationID` với `[Spatial Pickups]` / `[Spatial Dropoffs]` (màu đậm/nhạt theo mật độ) và đặt thêm 1 **Card riêng** hiển thị `[Missing Polygon Pickups (Zone 264/265)]` ngay góc trên bản đồ.
-- **Ma trận Doanh thu `Borough × 12 Tháng` (AR-05b):** Visual **Matrix** từ `cube_trip_revenue`: Rows = `pickup_borough`, Columns = `month` (1..12), Values = `[Net Revenue ($)]` → bật **Conditional Formatting → Background Color** (thang màu xanh/trắng).
-- **Biểu đồ đường Xu hướng 24 Giờ (Weekday vs Weekend):** Visual **Line Chart** từ `cube_pickup_dropoff_time`: X = `hour` (0..23), Legend = `day_type` (`Weekday`, `Weekend`), Values = `[Pickup Events (24h/DayType)]`.
-- **Heatmap `Thứ trong tuần × Khung giờ`:** Visual **Matrix**: Rows = `day_name` (sắp theo `day_of_week_iso`), Columns = `time_of_day`, Values = `[Heatmap Events (DayOfWeek x TimeOfDay)]` + tô màu nhiệt.
-
-### Trang 3: Thanh toán, Nhóm Hành khách & Chất lượng Dịch vụ (BR-03, BR-05, AR-01)
-- **Cột 100% xếp chồng (BR-03):** Trục X = `YearMonth`, Legend = `payment_type_name`, Values = `[Total Trips]` (thấy rõ tỷ trọng `Credit card`, `Cash` và sự tăng mạnh của `Flex Fare trip` mã 0 trong năm 2025).
-- **Ma trận / Cột nhóm (BR-05):** Từ `cube_passenger_rate`: `passenger_group_name` × `trip_distance_bucket` × `rate_code_name`, Values = `[Rate Trips]`.
-- **Biểu đồ kết hợp (AR-01 — % Tip & Tốc độ TB theo RateCode):** Trục X = `rate_code_name`, Cột = `[Avg Tip % (Credit Card)]`, Đường = `[Avg Speed (MPH)]`; đặt thêm bảng nhỏ ngay bên dưới hiển thị `[Tip Eligible Trips (Credit Card)]` và `[Speed Eligible Trips (<=80 mph)]` để minh bạch mẫu số.
-
-### Trang 4: Phân tích Chuyên sâu Nguyên nhân Biến động (AR-02, AR-03, AR-04)
-- **Slicer chọn Năm:** `2024` / `2025`.
-- **Khối phân rã Doanh thu Tháng 5 vs Tháng 6 (AR-02):** Hiển thị 5 thẻ/cột so sánh `[May Revenue ($)]`, `[AR02 Volume Effect ($)]`, `[AR02 Price Effect ($)]`, `[AR02 Interaction Effect ($)]`, `[June Revenue ($)]` (đối chiếu khớp 100% với bảng trong `PHASE3_ANALYTICS_INSIGHTS.md`).
-- **Biểu đồ cột xếp chồng Thành phần Tiền/Chuyến (AR-03):** Trục X = `year` (hoặc `YearMonth`), Values = `[RPT Fare ($)]`, `[RPT Tip ($)]`, `[RPT CBD Congestion Fee ($)]`, `[RPT Congestion Surcharge ($)]`, `[RPT Tolls ($)]`, `[RPT Extra & Others ($)]` → làm nổi bật khoản phí mới **`cbd_congestion_fee`** xuất hiện từ năm 2025.
-- **Bảng đối chiếu MoM & YoY 24 tháng (AR-04):** Bảng gồm `year`, `month`, `[Total Trips]`, `[Net Revenue ($)]`, `[Revenue MoM % Label]`, `[Revenue YoY % Label]`, `[Avg Revenue per Trip ($)]` (tháng `01/2024` và cả năm `2024` hiển thị rõ `"Chưa có dữ liệu"`).
+> **Lưu ý để hiển thị Bản đồ GIS ở Trang 2:**
+> Nếu Power BI Desktop báo *"Map and filled map visuals are disabled"*, bật 1 lần tại:
+> **`File → Options and settings → Options → Global → Security`** → tích **`Use Map and Filled Map visuals`** → bấm **OK** và mở lại tệp.
 
 ---
 
-## Bước 4: Lưu & Chụp ảnh Báo cáo
+## 2. Cấu trúc 5 trang Dashboard & Ánh xạ 13 Yêu cầu
 
-Lưu file Power BI hoàn chỉnh vào:
-`dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbix`
+| Trang | Tên hiển thị trong Power BI | Trực quan chính | Yêu cầu đáp ứng |
+|---|---|---|---|
+| **Trang 1** | `1. Tổng quan vận hành` | 5 bộ lọc (Năm, Tháng, Quận đón, Nhà cung cấp, Thanh toán); 5 thẻ KPI; Biểu đồ cột–đường 24 tháng (Drill-down `Năm → Quý–Năm → Tháng–Năm`); Donut 4 nhà cung cấp; Bảng xếp hạng tuyến đường đón→trả; Thanh ngang doanh thu theo quận | `BR-01`, `BR-02`, `BR-06`, `BR-08` |
+| **Trang 2** | `2. Bản đồ GIS & Thời gian` | Bộ lọc Năm, Tháng, Vai trò (`Đón khách / Trả khách`); Thẻ KPI vùng ngoài bản đồ (Mã 264 & 265 = `249K`); Bản đồ mật độ 263 khu vực NYC; Ma trận doanh thu `Quận × 12 tháng`; Đường 24 giờ `Ngày thường vs Cuối tuần`; Ma trận `Thứ × 5 khung giờ` | `BR-04`, `BR-08`, `AR-05` |
+| **Trang 3** | `3. Thanh toán & Dịch vụ` | Bộ lọc Năm, Tháng, Quận đón, Biểu giá cước; Cột chồng 100% cơ cấu thanh toán 24 tháng; Ma trận `Nhóm hành khách × 6 mức cự ly`; Cột–đường `% Tip (thẻ) & Tốc độ TB` theo 4 biểu giá chính; Bảng minh bạch quy mô mẫu trên toàn bộ 8 biểu giá | `BR-03`, `BR-05`, `BR-08`, `AR-01` |
+| **Trang 4** | `4. Phân tích chuyên sâu` | Bộ lọc Năm (`2024/2025`), Quận đón; Biểu đồ Thác nước (`Waterfall`) phân rã biến động `Tháng 5 → Tháng 6`; Cột chồng cấu phần USD/chuyến `2024 vs 2025` (nổi bật `Phí CBD mới (2025)`); Bảng 7 cột tăng trưởng `MoM & YoY` cho cả Số chuyến & Doanh thu (kỳ thiếu ghi rõ `"Chưa có dữ liệu"`); Khung Diễn giải định lượng trọng tâm | `AR-02`, `AR-03`, `AR-04` |
+| **Trang 5** | `5. Doanh thu Ngày & Giờ` | 5 bộ lọc (Năm, Tháng, Quận đón, Nhà cung cấp, Giờ 0–23h); Đường diễn biến doanh thu theo từng ngày; Cột chồng doanh thu theo 24 giờ; Bảng tra cứu chi tiết `Quận × Khu vực đón × Nhà cung cấp × Giờ` | `BR-02`, `BR-07` |
 
-Sau đó chụp lại ảnh từng trang (`Trang 1`–`Trang 4`) rõ nét để đưa vào **Báo cáo Giai đoạn 3** ở Mốc 4.
+---
+
+## 3. Số liệu đối soát chuẩn (không lọc)
+
+| Chỉ tiêu | Giá trị đối soát (DuckDB = Power BI) |
+|---|---|
+| Tổng số chuyến hợp lệ | `89,888,448` (`90M`) |
+| Tổng doanh thu thực (Net) | `$2,456,825,580.10` (`$2.46bn`) |
+| Tổng hành khách ghi nhận | `97,533,859` (`98M`) |
+| Doanh thu bình quân mỗi chuyến | `$27.33` |
+| Tỷ lệ khuyết hành khách | `17.47%` |
+| Lượt đón ngoài bản đồ (Mã 264 & 265) | `249,001` (`249K`) |
+
+Danh mục công thức DAX tham chiếu đầy đủ nằm tại [../dax/nyc_taxi_measures.dax](../dax/nyc_taxi_measures.dax), giao diện sử dụng theme chuẩn hóa [NYC_Taxi_Executive_Theme.json](NYC_Taxi_BI_Nhom08.Report/StaticResources/RegisteredResources/NYC_Taxi_Executive_Theme.json).
