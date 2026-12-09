@@ -1,0 +1,107 @@
+/// Bảng dự báo 30 ngày đầu 2026 (Ridge mùa vụ + lag AR) và ngày bất thường (IsolationForest + Z-score) — cô lập phục vụ Trang 7.
+table ai_daily_forecast_anomaly
+	lineageTag: 6f28e36b-2318-5813-9b23-f88536e75bfa
+
+	column 'Ngày'
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 7e590435-6eb3-5e46-887d-202cbbcafc98
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Quận dự báo'
+		dataType: string
+		lineageTag: 1cc05171-ba21-592e-bbfa-5c5b5096a888
+		summarizeBy: none
+		sourceColumn: borough
+
+	column 'Loại bản ghi'
+		dataType: string
+		lineageTag: aab2f2aa-6f68-5e53-9c38-138a3d74348c
+		summarizeBy: none
+		sourceColumn: record_type
+
+	column actual_revenue_usd
+		dataType: double
+		isHidden
+		lineageTag: 88b078a7-ffab-52f7-af37-1e5a306d517b
+		summarizeBy: sum
+		sourceColumn: actual_revenue_usd
+
+	column forecast_revenue_usd
+		dataType: double
+		isHidden
+		lineageTag: 6e53f33e-1b16-571d-ba5d-33658da18ab7
+		summarizeBy: sum
+		sourceColumn: forecast_revenue_usd
+
+	column forecast_rev_lower_usd
+		dataType: double
+		isHidden
+		lineageTag: b8a79263-9f09-5e89-8d1e-8b3e35902d23
+		summarizeBy: sum
+		sourceColumn: forecast_rev_lower_usd
+
+	column forecast_rev_upper_usd
+		dataType: double
+		isHidden
+		lineageTag: 0b2a894f-c87c-5871-abd1-b340c7d974fd
+		summarizeBy: sum
+		sourceColumn: forecast_rev_upper_usd
+
+	column actual_trips
+		dataType: int64
+		isHidden
+		lineageTag: 952ab1dc-64e0-592c-881f-6578b2deb736
+		summarizeBy: sum
+		sourceColumn: actual_trips
+
+	column forecast_trips
+		dataType: int64
+		isHidden
+		lineageTag: 234dfe70-bf2d-59de-98a8-29514cbcb375
+		summarizeBy: sum
+		sourceColumn: forecast_trips
+
+	column 'Ngày bất thường'
+		dataType: boolean
+		lineageTag: fc0e4d8a-6e1b-5cd6-9557-6701c397eb9d
+		summarizeBy: none
+		sourceColumn: is_anomaly
+
+	column 'Chỉ số Z-score'
+		dataType: double
+		formatString: +0.00;-0.00;0.00
+		lineageTag: cf17898d-efe2-5055-bb6c-24c056400873
+		summarizeBy: none
+		sourceColumn: anomaly_z_score
+
+	column 'Nguyên nhân bất thường'
+		dataType: string
+		lineageTag: 4a7005db-a4db-5b8b-b338-140d6fce60f7
+		summarizeBy: none
+		sourceColumn: anomaly_reason
+
+	column q4_rev_mape_pct
+		dataType: double
+		isHidden
+		lineageTag: 67fd43e8-535e-534b-8878-32d5acc730b4
+		summarizeBy: average
+		sourceColumn: q4_rev_mape_pct
+
+	column q4_trips_mape_pct
+		dataType: double
+		isHidden
+		lineageTag: 8c75103e-ce9c-52cf-9a94-0a3501db16d5
+		summarizeBy: average
+		sourceColumn: q4_trips_mape_pct
+
+	partition ai_daily_forecast_anomaly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\ai_daily_forecast_anomaly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source

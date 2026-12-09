@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["dim_year_month", "dim_date", "dim_borough", "dim_vendor", "dim_location", "dim_role", "cube_trip_revenue", "cube_pickup_dropoff_time", "cube_passenger_rate", "agg_revenue_daily_borough_vendor", "agg_revenue_location_vendor_hourly", "agg_routes_monthly", "agg_zone_spatial", "_PhanRa_T5_T6", "etl_batch_run", "etl_dq_rules", "etl_dq_audit_log", "_Measures", "ExportFolderPath"]
+annotation PBI_QueryOrder = ["dim_year_month", "dim_date", "dim_borough", "dim_vendor", "dim_location", "dim_role", "cube_trip_revenue", "cube_pickup_dropoff_time", "cube_passenger_rate", "agg_revenue_daily_borough_vendor", "agg_revenue_location_vendor_hourly", "agg_routes_monthly", "agg_zone_spatial", "_PhanRa_T5_T6", "etl_batch_run", "etl_dq_rules", "etl_dq_audit_log", "ai_executive_summary", "ai_daily_forecast_anomaly", "_Measures", "ExportFolderPath"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
@@ -29,4 +29,6 @@ ref table _PhanRa_T5_T6
 ref table etl_batch_run
 ref table etl_dq_rules
 ref table etl_dq_audit_log
+ref table ai_executive_summary
+ref table ai_daily_forecast_anomaly
 ref table _Measures

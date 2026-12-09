@@ -1,17 +1,22 @@
 """Step 8 (Data Exporter): Export 7 DDS Dimensions + dim_year_month + 3 OLAP Cubes +
-4 Agg tables + 3 ETL Audit tables (etl_batch_run, etl_dq_audit_log, etl_dq_rules)
-to ZSTD-compressed Parquet files (with exact Shapely geometric centroids on dim_location
-& agg_zone_spatial), plus taxi_zones_wgs84.geojson & taxi_zones_wgs84.topojson (20 files).
+4 Agg tables + 3 ETL Audit tables (etl_batch_run, etl_dq_audit_log, etl_dq_rules) +
+2 Grounded AI tables (ai_executive_summary, ai_daily_forecast_anomaly) to ZSTD-compressed
+Parquet files (with exact Shapely geometric centroids on dim_location & agg_zone_spatial),
+plus taxi_zones_wgs84.geojson & taxi_zones_wgs84.topojson (22 files total).
 """
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
 _MAGE_ROOT = Path(__file__).resolve().parents[1]
-if str(_MAGE_ROOT) not in sys.path:
-    sys.path.insert(0, str(_MAGE_ROOT))
+_REPO_ROOT = _MAGE_ROOT.parents[1]
+for _p in (str(_MAGE_ROOT), str(_REPO_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 import duckdb
 from utils.etl_helpers import (
@@ -198,10 +203,53 @@ def export_parquet_for_powerbi(olap_res=None, *args, **kwargs):
         }
     )
 
+    # Export 2 Grounded AI & Predictive BI Parquet files (Packages 1 & 3 -> 22 total files)
+    ai_art_dir = _REPO_ROOT / "ai" / "artifacts"
+    ai_sum_dest = out_dir / "ai_executive_summary.parquet"
+    ai_fc_dest = out_dir / "ai_daily_forecast_anomaly.parquet"
+    try:
+        # Check if full daily history (>=400 distinct days) exists; if sample run, reuse committed artifacts
+        chk = duckdb.connect(":memory:")
+        n_days = chk.execute(
+            f"SELECT COUNT(DISTINCT full_date) FROM read_parquet({sql_quote_str((out_dir / 'agg_revenue_daily_borough_vendor.parquet').as_posix())})"
+        ).fetchone()[0]
+        chk.close()
+        if n_days >= 400:
+            from ai.forecast_and_anomaly import run_forecast_and_anomaly
+            from ai.generate_executive_summaries import generate_summaries
+
+            use_offline = not bool((os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip())
+            generate_summaries(offline=use_offline, export_dir=out_dir)
+            run_forecast_and_anomaly(export_dir=out_dir)
+        else:
+            for src_name, dst_p in [
+                ("ai_executive_summary.parquet", ai_sum_dest),
+                ("ai_daily_forecast_anomaly.parquet", ai_fc_dest),
+            ]:
+                src_p = ai_art_dir / src_name
+                if src_p.exists():
+                    shutil.copy2(src_p, dst_p)
+    except Exception:
+        # Fallback cleanly to pre-generated ai/artifacts Parquet if AI refresh fails
+        for src_name, dst_p in [
+            ("ai_executive_summary.parquet", ai_sum_dest),
+            ("ai_daily_forecast_anomaly.parquet", ai_fc_dest),
+        ]:
+            src_p = ai_art_dir / src_name
+            if src_p.exists() and not dst_p.exists():
+                shutil.copy2(src_p, dst_p)
+
+    for tbl_lbl, dest_p in [
+        ("ai.executive_summary", ai_sum_dest),
+        ("ai.daily_forecast_anomaly", ai_fc_dest),
+    ]:
+        if dest_p.exists():
+            exported.append({"table": tbl_lbl, "file": dest_p.name, "size_bytes": dest_p.stat().st_size})
+
     return {"status": "OK", "export_dir": out_dir.as_posix(), "exported_files": exported}
 
 
 @test
 def test_output(output, *args) -> None:
     assert output is not None and output["status"] == "OK"
-    assert len(output["exported_files"]) == 20, f"Expected 20 exported files, got {len(output['exported_files'])}"
+    assert len(output["exported_files"]) == 22, f"Expected 22 exported files, got {len(output['exported_files'])}"

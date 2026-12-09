@@ -9,18 +9,21 @@ Key Architecture & Week 9-10 Rubric Upgrades:
        marked as Date Table (dataCategory: Time, isKey on Ngày) with Year->Quarter->Month->Day hierarchy.
      - Conformed Dimensions (dim_year_month, dim_date, dim_borough, dim_vendor, dim_location, dim_role)
        so Slicers cross-filter 100% of visuals across all 5 business pages without disconnections.
-     - Isolated Audit tables (etl_batch_run, etl_dq_audit_log, etl_dq_rules) for Page 6 with
-       ZERO relationships into business Star Schema tables.
+     - Isolated Audit tables (etl_batch_run, etl_dq_audit_log, etl_dq_rules) for Page 6 and
+       Isolated AI tables (ai_executive_summary, ai_daily_forecast_anomaly) for Page 1 & Page 7
+       with ZERO relationships into business Star Schema tables.
   2. Analytical Correctness:
      - AR-01 uses true Weighted Avg Tip % = SUM(tip)/SUM(fare) & Weighted Speed = SUM(dist)/SUM(hours),
        eliminating the 136.44% / 327.28% unweighted ratio explosion.
-     - BR-01 supports Daily Trips & Passengers via dim_date + agg_revenue_daily_borough_vendor.
+     - BR-01 supports Daily Trips & Passengers via dim_date + agg_revenue_daily_borough_vendor
+       plus Time Intelligence (TOTALYTD & SAMEPERIODLASTYEAR on dim_date[Ngày]).
      - BR-06 disambiguates duplicate zone names (#LocationID) + Dynamic Top 15 filter + DENSE Rank.
      - AR-05a switches dynamically between Pickup & Dropoff on the GIS Map & Outside-Map KPI Card.
-  3. Week 10 UX & Bonus Features:
+  3. Week 10 UX, Audit & Grounded AI Features:
      - Drill-through enabled on Page 4 (Quận, Tháng-Năm) and Page 5 (Quận, Nhà cung cấp, Tháng-Năm).
-     - Dynamic DAX Executive Narratives on Page 1 & Page 4 (no stale hardcoded textbox numbers).
+     - Grounded Gemini AI Executive Summary via DAX LOOKUPVALUE on Page 1 (with live DAX fallback).
      - Page 6: Giám sát ETL & Audit DQ (Severity 1-5 Reject vs Suspect + Dynamic DQ Rules).
+     - Page 7: Dự báo AI & Bất thường (30-Day Jan 2026 Forecast, Q4/2025 MAPE & IsolationForest Anomalies).
   4. Auto-syncs dashboards/dax/nyc_taxi_measures.dax 1-to-1 with _Measures.tmdl.
 """
 from __future__ import annotations
@@ -843,7 +846,52 @@ def build_semantic_model_spec() -> tuple[list[dict[str, Any]], list[dict[str, st
         ),
     }
 
-    # --- 18. _Measures (Explicit Vietnamese DAX Library across 5 Display Folders) ---
+    # --- 18-19. ISOLATED Grounded AI & Predictive ML Tables (Page 1 LOOKUPVALUE + Page 7 — 0 rels!) ---
+    t_ai_summary = {
+        "name": "ai_executive_summary",
+        "doc": "Bảng tóm tắt điều hành AI có grounding (18 lát cắt Năm x Quận từ Gemini / Offline) — cô lập 0 quan hệ, đọc qua DAX LOOKUPVALUE.",
+        "columns": [
+            col_spec("summary_key", "string", hidden=True),
+            col_spec("Năm lát cắt", "string", source_col="year_filter"),
+            col_spec("Quận lát cắt", "string", source_col="borough_filter"),
+            col_spec("trip_count", "int64", summarize="sum", hidden=True),
+            col_spec("net_revenue_usd", "double", summarize="sum", hidden=True),
+            col_spec("rpt_usd", "double", summarize="average", hidden=True),
+            col_spec("cbd_fee_usd", "double", summarize="sum", hidden=True),
+            col_spec("missing_pax_pct", "double", summarize="average", hidden=True),
+            col_spec("weighted_tip_pct", "double", summarize="average", hidden=True),
+            col_spec("weighted_speed_mph", "double", summarize="average", hidden=True),
+            col_spec("Nhận định AI (Grounded)", "string", source_col="ai_summary"),
+            col_spec("Chế độ sinh AI", "string", source_col="source_mode"),
+            col_spec("Mô hình AI", "string", source_col="model_name"),
+            col_spec("Thời điểm sinh", "string", source_col="generated_at"),
+        ],
+        "partition_m": make_parquet_m("ai_executive_summary.parquet"),
+    }
+
+    t_ai_forecast = {
+        "name": "ai_daily_forecast_anomaly",
+        "doc": "Bảng dự báo 30 ngày đầu 2026 (Ridge mùa vụ + lag AR) và ngày bất thường (IsolationForest + Z-score) — cô lập phục vụ Trang 7.",
+        "columns": [
+            col_spec("Ngày", "dateTime", source_col="full_date", fmt="yyyy-MM-dd", underlying_date=True),
+            col_spec("Quận dự báo", "string", source_col="borough"),
+            col_spec("Loại bản ghi", "string", source_col="record_type"),
+            col_spec("actual_revenue_usd", "double", summarize="sum", hidden=True),
+            col_spec("forecast_revenue_usd", "double", summarize="sum", hidden=True),
+            col_spec("forecast_rev_lower_usd", "double", summarize="sum", hidden=True),
+            col_spec("forecast_rev_upper_usd", "double", summarize="sum", hidden=True),
+            col_spec("actual_trips", "int64", summarize="sum", hidden=True),
+            col_spec("forecast_trips", "int64", summarize="sum", hidden=True),
+            col_spec("Ngày bất thường", "boolean", source_col="is_anomaly"),
+            col_spec("Chỉ số Z-score", "double", source_col="anomaly_z_score", fmt="+0.00;-0.00;0.00"),
+            col_spec("Nguyên nhân bất thường", "string", source_col="anomaly_reason"),
+            col_spec("q4_rev_mape_pct", "double", summarize="average", hidden=True),
+            col_spec("q4_trips_mape_pct", "double", summarize="average", hidden=True),
+        ],
+        "partition_m": make_parquet_m("ai_daily_forecast_anomaly.parquet"),
+    }
+
+    # --- 20. _Measures (Explicit Vietnamese DAX Library across 6 Display Folders) ---
     measures = [
         # 01. Core KPIs
         meas_spec("Số chuyến", "SUM(cube_trip_revenue[trip_count])", "#,0", "01. Chỉ tiêu chính", "Tổng số chuyến hợp lệ sau cách ly & khử trùng"),
@@ -1155,11 +1203,85 @@ RETURN
         meas_spec("Dòng đọc mẻ", "SUM(etl_batch_run[rows_read])", "#,0", "05. Giám sát ETL & Audit DQ", "Số dòng đọc thô của từng mẻ nạp (dùng trên bảng chi tiết etl.batch_run)"),
         meas_spec("Dòng nạp sạch mẻ", "SUM(etl_batch_run[rows_loaded_stage])", "#,0", "05. Giám sát ETL & Audit DQ", "Số dòng nạp sạch vào Staging của từng mẻ nạp"),
         meas_spec("Dòng cách ly mẻ", "SUM(etl_batch_run[rows_quarantined])", "#,0", "05. Giám sát ETL & Audit DQ", "Số dòng bị cách ly (Quarantine) của từng mẻ nạp"),
+        # 06. Grounded AI Summaries & Predictive ML Forecast (Page 1 LOOKUPVALUE + Page 7)
+        meas_spec(
+            "Tóm tắt điều hành AI (Gemini)",
+            '''VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), IF(HASONEVALUE(dim_year_month[Năm]), FORMAT(SELECTEDVALUE(dim_year_month[Năm]), "0"), "MULTI"), "ALL")
+VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]), SELECTEDVALUE(dim_borough[Quận]), "MULTI"), "Toàn NYC")
+VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
+VAR _key = _yr & "|" & _bo
+VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
+RETURN COALESCE(_ai, [Tóm tắt vận hành động])''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Đọc tóm tắt Gemini/AI theo lát cắt Năm x Quận qua LOOKUPVALUE (0 quan hệ Many-to-Many) và tự động chuyển sang DAX động nếu lọc thêm Slicer phụ",
+        ),
+        meas_spec(
+            "Doanh thu thực tế (AI)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)',
+            "$#,0.00",
+            "06. Phân tích AI & Dự báo",
+            "Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)",
+        ),
+        meas_spec(
+            "Doanh thu dự báo (AI)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)',
+            "$#,0.00",
+            "06. Phân tích AI & Dự báo",
+            "Đường dự báo ML Ridge mùa vụ + độ trễ AR cho từng ngày (gồm 30 ngày đầu 2026)",
+        ),
+        meas_spec(
+            "Biên dưới dự báo (90%)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_lower_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)',
+            "$#,0.00",
+            "06. Phân tích AI & Dự báo",
+        ),
+        meas_spec(
+            "Biên trên dự báo (90%)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_upper_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)',
+            "$#,0.00",
+            "06. Phân tích AI & Dự báo",
+        ),
+        meas_spec(
+            "Dự báo DT 30 ngày 01/2026",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")',
+            "$#,0.00",
+            "06. Phân tích AI & Dự báo",
+            "Tổng doanh thu dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn",
+        ),
+        meas_spec(
+            "Dự báo Chuyến 30 ngày 01/2026",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")',
+            "#,0",
+            "06. Phân tích AI & Dự báo",
+            "Tổng số chuyến dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn",
+        ),
+        meas_spec(
+            "Số ngày bất thường (AI)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())',
+            "#,0",
+            "06. Phân tích AI & Dự báo",
+            "Tổng số ngày biến động bất thường do IsolationForest + Z-score phát hiện trong 2024–2025",
+        ),
+        meas_spec(
+            "Sai số Backtest Q4 (MAPE %)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())',
+            "0.00%",
+            "06. Phân tích AI & Dự báo",
+            "Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu",
+        ),
+        meas_spec(
+            "Chuyến thực tế (AI)",
+            'VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")\nRETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)',
+            "#,0",
+            "06. Phân tích AI & Dự báo",
+            "Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7",
+        ),
     ]
 
     t_measures = {
         "name": "_Measures",
-        "doc": "Bảng tập trung 100% Explicit DAX Measures chia theo 5 Display Folder nghiệp vụ & vận hành.",
+        "doc": "Bảng tập trung 100% Explicit DAX Measures chia theo 6 Display Folder nghiệp vụ, kiểm toán & AI.",
         "measures": measures,
         "columns": [col_spec("Dummy", "string", hidden=True)],
         "partition_m": ["let", '    Source = #table({"Dummy"}, {{"1"}})', "in", "    Source"],
@@ -1183,6 +1305,8 @@ RETURN
         t_etl_batch,
         t_etl_dq_rules,
         t_etl_audit,
+        t_ai_summary,
+        t_ai_forecast,
         t_measures,
     ]
 
@@ -1548,8 +1672,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_card("p1_k_pax", 524, 72, 240, 74, "Lượt hành khách", "Hành khách ghi nhận", 20),
         pbir_card("p1_k_rpt", 776, 72, 240, 74, "Doanh thu BQ/chuyến", "Bình quân mỗi chuyến", 20),
         pbir_card("p1_k_miss", 1028, 72, 236, 74, "Tỷ lệ khuyết hành khách", "Tỷ lệ khuyết hành khách", 20),
-        # Bonus Tuần 10: Dynamic DAX Executive Summary Card on Page 1!
-        pbir_narrative_card("p1_narr", 16, 152, 1248, 42, "Tóm tắt vận hành động", "", font_size=9.5),
+        # Bonus Tuần 10 + Grounded AI: LOOKUPVALUE Gemini/AI Summary with automatic live DAX fallback!
+        pbir_narrative_card("p1_narr", 16, 152, 1248, 42, "Tóm tắt điều hành AI (Gemini)", "", font_size=9.5),
         # Combo Chart (Drill-down Năm -> Quý -> Tháng)
         pbir_visual(
             "p1_combo", 16, 202, 756, 248,
@@ -2044,6 +2168,101 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         ],
     }
 
+    # --- PAGE 7: 7. Dự báo AI & Bất thường (Predictive ML + Grounded Gemini Summaries — Isolated) ---
+    p7_anom_filter = {
+        "name": stable_vid("flt:p7_only_anom"),
+        "field": _col_field("ai_daily_forecast_anomaly", "Ngày bất thường"),
+        "type": "Categorical",
+        "filter": {
+            "Version": 2,
+            "From": [{"Name": "f", "Entity": "ai_daily_forecast_anomaly", "Type": 0}],
+            "Where": [
+                {
+                    "Condition": {
+                        "In": {
+                            "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "f"}}, "Property": "Ngày bất thường"}}],
+                            "Values": [[{"Literal": {"Value": "true"}}]],
+                        }
+                    }
+                }
+            ],
+        },
+        "howCreated": "User",
+    }
+    p7_visuals = [
+        pbir_textbox("p7_hdr", 16, 10, 748, 54, "DỰ BÁO AI 30 NGÀY ĐẦU 2026 (ML), NGÀY BẤT THƯỜNG & TÓM TẮT GEMINI", size="11pt"),
+        pbir_slicer("p7_s_geo", 772, 10, 236, 54, "ai_daily_forecast_anomaly", "Quận dự báo", "Phạm vi địa lý (mặc định Toàn NYC)"),
+        pbir_slicer("p7_s_typ", 1016, 10, 248, 54, "ai_daily_forecast_anomaly", "Loại bản ghi", "Giai đoạn (Thực tế / Dự báo 2026)"),
+        # 4 Predictive ML KPI Cards
+        pbir_card("p7_k_rev", 16, 74, 304, 76, "Dự báo DT 30 ngày 01/2026", "Dự báo Doanh thu 30 ngày 01/2026", 20),
+        pbir_card("p7_k_trp", 332, 74, 304, 76, "Dự báo Chuyến 30 ngày 01/2026", "Dự báo Số chuyến 30 ngày 01/2026", 20),
+        pbir_card("p7_k_map", 648, 74, 304, 76, "Sai số Backtest Q4 (MAPE %)", "Sai số kiểm định Q4/2025 (MAPE)", 20),
+        pbir_card("p7_k_anm", 964, 74, 300, 76, "Số ngày bất thường (AI)", "Ngày biến động bất thường (2024–2025)", 20),
+        # Line Chart: Actual vs ML Forecast (2024-2025 + 30-Day Jan 2026 Forecast)
+        pbir_visual(
+            "p7_line", 16, 160, 1248, 254,
+            vtype="lineChart",
+            title="So sánh Doanh thu Thực tế (2024–2025) & Đường Dự báo ML (30 ngày đầu 2026 · Dải tin cậy 90% trong Tooltip)",
+            query_state={
+                "Category": {"projections": [_proj_col("ai_daily_forecast_anomaly", "Ngày", True)]},
+                "Y": {
+                    "projections": [
+                        _proj_meas("Doanh thu thực tế (AI)"),
+                        _proj_meas("Doanh thu dự báo (AI)"),
+                    ]
+                },
+                "Tooltips": {
+                    "projections": [
+                        _proj_meas("Biên dưới dự báo (90%)"),
+                        _proj_meas("Biên trên dự báo (90%)"),
+                    ]
+                },
+            },
+            extra_objects={
+                "legend": [{"properties": {"show": _lit_bool(True), "position": _lit_text("Top"), "showTitle": _lit_bool(False)}}],
+                "categoryAxis": [{"properties": {"showAxisTitle": _lit_bool(False)}}],
+                "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Doanh thu ngày (USD)")}}],
+            },
+        ),
+        # Table 1: Detected Daily Anomalies (IsolationForest + Z-score)
+        pbir_visual(
+            "p7_tbl_anom", 16, 424, 650, 282,
+            vtype="tableEx",
+            title="Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Lễ lớn / Bão tuyết)",
+            query_state={
+                "Values": {
+                    "projections": [
+                        _proj_col("ai_daily_forecast_anomaly", "Ngày"),
+                        _proj_col("ai_daily_forecast_anomaly", "Quận dự báo"),
+                        _proj_meas("Doanh thu thực tế (AI)"),
+                        _proj_meas("Doanh thu dự báo (AI)"),
+                        _proj_meas("Chuyến thực tế (AI)"),
+                        _proj_col("ai_daily_forecast_anomaly", "Chỉ số Z-score"),
+                        _proj_col("ai_daily_forecast_anomaly", "Nguyên nhân bất thường"),
+                    ]
+                }
+            },
+            filters=[p7_anom_filter],
+            sort_by=("col", "ai_daily_forecast_anomaly", "Ngày", "Descending"),
+        ),
+        # Table 2: Grounded Gemini / AI Executive Summaries Catalog (18 Slices)
+        pbir_visual(
+            "p7_tbl_ai", 678, 424, 586, 282,
+            vtype="tableEx",
+            title="Kho Tóm tắt Điều hành AI theo 18 Lát cắt Năm × Quận (ai_executive_summary)",
+            query_state={
+                "Values": {
+                    "projections": [
+                        _proj_col("ai_executive_summary", "Năm lát cắt"),
+                        _proj_col("ai_executive_summary", "Quận lát cắt"),
+                        _proj_col("ai_executive_summary", "Chế độ sinh AI"),
+                        _proj_col("ai_executive_summary", "Nhận định AI (Grounded)"),
+                    ]
+                }
+            },
+        ),
+    ]
+
     return [
         {"name": "ReportSection01", "displayName": "1. Tổng quan vận hành", "visuals": p1_visuals},
         {"name": "ReportSection02", "displayName": "2. Bản đồ GIS & Thời gian", "visuals": p2_visuals},
@@ -2051,6 +2270,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         {"name": "ReportSection04", "displayName": "4. Phân tích chuyên sâu", "visuals": p4_visuals, "filterConfig": {"filters": p4_dt_filters}, "pageBinding": p4_dt_binding},
         {"name": "ReportSection05", "displayName": "5. Doanh thu Ngày & Giờ", "visuals": p5_visuals, "filterConfig": {"filters": p5_dt_filters}, "pageBinding": p5_dt_binding},
         {"name": "ReportSection06", "displayName": "6. Giám sát ETL & Audit DQ", "visuals": p6_visuals},
+        {"name": "ReportSection07", "displayName": "7. Dự báo AI & Bất thường", "visuals": p7_visuals},
     ]
 
 
@@ -2131,7 +2351,7 @@ def write_synced_dax_reference(tables: list[dict[str, Any]]) -> int:
         "/* ==============================================================================",
         "   BỘ CÔNG THỨC DAX CHUẨN — NYC YELLOW TAXI BI 2024–2025 (NHÓM 08 - CSC12107)",
         "   ĐỒNG BỘ TỰ ĐỘNG 100% VỚI _Measures.tmdl (scripts/build_powerbi_project.py)",
-        "   Nguồn dữ liệu: 20 tệp xuất trong data/exports/parquet/ (Parquet ZSTD + GIS)",
+        "   Nguồn dữ liệu: 22 tệp xuất trong data/exports/parquet/ (Parquet ZSTD + GIS + AI)",
         "   Lưu ý: Power Query đã lọc sẵn mức lá (leaf grain) trên các bảng OLAP Cube,",
         "          Dim_Date đã lọc DateKey 20240101..20251231 & bật Mark as Date Table.",
         "   ============================================================================== */",
@@ -2168,7 +2388,7 @@ def main() -> int:
 
     print(f"[PASS] Built Native v4.2 TMDL + v4.0 PBIR Power BI Project: {(PBI_DIR / 'NYC_Taxi_BI_Nhom08.pbip').relative_to(ROOT).as_posix()}")
     print(f"  - SemanticModel (TMDL v4.2): {len(tables)} tables (0 LocalDateTable, dim_date Mark as Date Table), {len(rels)} relationships, {total_measures} Vietnamese DAX measures")
-    print(f"  - Report (PBIR v4.0): {len(pages)} pages (Drill-through on Page 4 & Page 5 + Page 6 Audit DQ), {total_visuals} visuals")
+    print(f"  - Report (PBIR v4.0): {len(pages)} pages (Drill-through on Page 4 & 5 + Page 6 Audit DQ + Page 7 AI Forecast), {total_visuals} visuals")
     print(f"  - Synced DAX reference: {DAX_REF_PATH.relative_to(ROOT).as_posix()} ({total_measures} measures)")
     return 0
 

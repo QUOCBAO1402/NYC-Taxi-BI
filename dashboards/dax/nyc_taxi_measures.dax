@@ -1,7 +1,7 @@
 /* ==============================================================================
    BỘ CÔNG THỨC DAX CHUẨN — NYC YELLOW TAXI BI 2024–2025 (NHÓM 08 - CSC12107)
    ĐỒNG BỘ TỰ ĐỘNG 100% VỚI _Measures.tmdl (scripts/build_powerbi_project.py)
-   Nguồn dữ liệu: 20 tệp xuất trong data/exports/parquet/ (Parquet ZSTD + GIS)
+   Nguồn dữ liệu: 22 tệp xuất trong data/exports/parquet/ (Parquet ZSTD + GIS + AI)
    Lưu ý: Power Query đã lọc sẵn mức lá (leaf grain) trên các bảng OLAP Cube,
           Dim_Date đã lọc DateKey 20240101..20251231 & bật Mark as Date Table.
    ============================================================================== */
@@ -477,4 +477,70 @@ SUM(etl_batch_run[rows_loaded_stage])
 // Số dòng bị cách ly (Quarantine) của từng mẻ nạp
 Dòng cách ly mẻ =
 SUM(etl_batch_run[rows_quarantined])
+// Format: #,0
+
+/* ------------------------------------------------------------------------------
+   06. PHÂN TÍCH AI & DỰ BÁO
+   ------------------------------------------------------------------------------ */
+
+// Đọc tóm tắt Gemini/AI theo lát cắt Năm x Quận qua LOOKUPVALUE (0 quan hệ Many-to-Many) và tự động chuyển sang DAX động nếu lọc thêm Slicer phụ
+Tóm tắt điều hành AI (Gemini) =
+VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), IF(HASONEVALUE(dim_year_month[Năm]), FORMAT(SELECTEDVALUE(dim_year_month[Năm]), "0"), "MULTI"), "ALL")
+VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]), SELECTEDVALUE(dim_borough[Quận]), "MULTI"), "Toàn NYC")
+VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
+VAR _key = _yr & "|" & _bo
+VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
+RETURN COALESCE(_ai, [Tóm tắt vận hành động])
+// Format: @
+
+// Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)
+Doanh thu thực tế (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+// Đường dự báo ML Ridge mùa vụ + độ trễ AR cho từng ngày (gồm 30 ngày đầu 2026)
+Doanh thu dự báo (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+Biên dưới dự báo (90%) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_lower_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+Biên trên dự báo (90%) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_upper_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+// Tổng doanh thu dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+Dự báo DT 30 ngày 01/2026 =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+// Format: $#,0.00
+
+// Tổng số chuyến dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+Dự báo Chuyến 30 ngày 01/2026 =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+// Format: #,0
+
+// Tổng số ngày biến động bất thường do IsolationForest + Z-score phát hiện trong 2024–2025
+Số ngày bất thường (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())
+// Format: #,0
+
+// Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu
+Sai số Backtest Q4 (MAPE %) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
+// Format: 0.00%
+
+// Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7
+Chuyến thực tế (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
 // Format: #,0

@@ -23,10 +23,10 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Tóm tắt vận hành động"
+                  "Property": "Tóm tắt điều hành AI (Gemini)"
                 }
               },
-              "queryRef": "_Measures.Tóm tắt vận hành động"
+              "queryRef": "_Measures.Tóm tắt điều hành AI (Gemini)"
             }
           ]
         }

@@ -1,0 +1,103 @@
+/// Bảng tóm tắt điều hành AI có grounding (18 lát cắt Năm x Quận từ Gemini / Offline) — cô lập 0 quan hệ, đọc qua DAX LOOKUPVALUE.
+table ai_executive_summary
+	lineageTag: 73bd7079-93b7-5b87-bd3e-03ff383e3ac2
+
+	column summary_key
+		dataType: string
+		isHidden
+		lineageTag: a52c3f15-d264-5947-8b75-b4377a97fdaa
+		summarizeBy: none
+		sourceColumn: summary_key
+
+	column 'Năm lát cắt'
+		dataType: string
+		lineageTag: c5c34547-c089-5f79-a63f-aa6197fadee6
+		summarizeBy: none
+		sourceColumn: year_filter
+
+	column 'Quận lát cắt'
+		dataType: string
+		lineageTag: f57c9cdb-5c1b-56ee-a21a-e7443defbbdd
+		summarizeBy: none
+		sourceColumn: borough_filter
+
+	column trip_count
+		dataType: int64
+		isHidden
+		lineageTag: 7e0a3694-1c43-5116-bfc8-72a80f0a64ef
+		summarizeBy: sum
+		sourceColumn: trip_count
+
+	column net_revenue_usd
+		dataType: double
+		isHidden
+		lineageTag: b017de65-1629-5351-8c65-3d5ec6b60939
+		summarizeBy: sum
+		sourceColumn: net_revenue_usd
+
+	column rpt_usd
+		dataType: double
+		isHidden
+		lineageTag: 46098484-f943-5eb4-b1a9-407c75e2cb43
+		summarizeBy: average
+		sourceColumn: rpt_usd
+
+	column cbd_fee_usd
+		dataType: double
+		isHidden
+		lineageTag: f8f03a64-bf66-58d2-a561-c47e050eeebb
+		summarizeBy: sum
+		sourceColumn: cbd_fee_usd
+
+	column missing_pax_pct
+		dataType: double
+		isHidden
+		lineageTag: f1b952f1-d4fe-5489-bfc0-67defb593fe2
+		summarizeBy: average
+		sourceColumn: missing_pax_pct
+
+	column weighted_tip_pct
+		dataType: double
+		isHidden
+		lineageTag: 95e3e555-3024-5cc6-a9cd-eb53771c19b7
+		summarizeBy: average
+		sourceColumn: weighted_tip_pct
+
+	column weighted_speed_mph
+		dataType: double
+		isHidden
+		lineageTag: 0f96be9d-bc61-53c8-8184-ae587bf35804
+		summarizeBy: average
+		sourceColumn: weighted_speed_mph
+
+	column 'Nhận định AI (Grounded)'
+		dataType: string
+		lineageTag: 94f37cb9-f7a0-5141-943a-12366e2bdc13
+		summarizeBy: none
+		sourceColumn: ai_summary
+
+	column 'Chế độ sinh AI'
+		dataType: string
+		lineageTag: 5c063907-7bc3-5167-b97f-c326a983bb53
+		summarizeBy: none
+		sourceColumn: source_mode
+
+	column 'Mô hình AI'
+		dataType: string
+		lineageTag: 1d7d7c9b-2777-5933-a87c-96cd0213ed04
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column 'Thời điểm sinh'
+		dataType: string
+		lineageTag: b9b6b949-9ab9-55f3-9285-e597d03aa544
+		summarizeBy: none
+		sourceColumn: generated_at
+
+	partition ai_executive_summary = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\ai_executive_summary.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source

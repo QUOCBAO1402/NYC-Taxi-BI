@@ -1,4 +1,4 @@
-/// Bảng tập trung 100% Explicit DAX Measures chia theo 5 Display Folder nghiệp vụ & vận hành.
+/// Bảng tập trung 100% Explicit DAX Measures chia theo 6 Display Folder nghiệp vụ, kiểm toán & AI.
 table _Measures
 	lineageTag: d3706783-1965-5f84-a47d-42ab7c9e4731
 
@@ -621,6 +621,108 @@ table _Measures
 		formatString: #,0
 		displayFolder: 05. Giám sát ETL & Audit DQ
 		lineageTag: 8e19e129-2910-511c-8586-f24d5384d31a
+
+	/// Đọc tóm tắt Gemini/AI theo lát cắt Năm x Quận qua LOOKUPVALUE (0 quan hệ Many-to-Many) và tự động chuyển sang DAX động nếu lọc thêm Slicer phụ
+	measure 'Tóm tắt điều hành AI (Gemini)' =
+			```
+			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), IF(HASONEVALUE(dim_year_month[Năm]), FORMAT(SELECTEDVALUE(dim_year_month[Năm]), "0"), "MULTI"), "ALL")
+			VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]), SELECTEDVALUE(dim_borough[Quận]), "MULTI"), "Toàn NYC")
+			VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
+			VAR _key = _yr & "|" & _bo
+			VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
+			RETURN COALESCE(_ai, [Tóm tắt vận hành động])
+			```
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 27b51471-c023-5c61-9dd9-ad30b9dd5d48
+
+	/// Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)
+	measure 'Doanh thu thực tế (AI)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+			```
+		formatString: $#,0.00
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 2a0416c0-f537-52f4-a83f-e8aa6661c385
+
+	/// Đường dự báo ML Ridge mùa vụ + độ trễ AR cho từng ngày (gồm 30 ngày đầu 2026)
+	measure 'Doanh thu dự báo (AI)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+			```
+		formatString: $#,0.00
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: c7b9c151-00fd-5a1a-86a3-f85a4600a783
+
+	measure 'Biên dưới dự báo (90%)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_lower_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+			```
+		formatString: $#,0.00
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 5ea44a51-a5c2-589f-a2df-0722639da165
+
+	measure 'Biên trên dự báo (90%)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_upper_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+			```
+		formatString: $#,0.00
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 17df1448-dd00-5768-91c2-70b8c9200a9b
+
+	/// Tổng doanh thu dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+	measure 'Dự báo DT 30 ngày 01/2026' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+			```
+		formatString: $#,0.00
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 18ceec5d-4b2f-5fd6-9be2-1fe8ef5161ff
+
+	/// Tổng số chuyến dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+	measure 'Dự báo Chuyến 30 ngày 01/2026' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+			```
+		formatString: #,0
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 88e03c4f-e425-5eef-89fc-a0adfdd2fd5a
+
+	/// Tổng số ngày biến động bất thường do IsolationForest + Z-score phát hiện trong 2024–2025
+	measure 'Số ngày bất thường (AI)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())
+			```
+		formatString: #,0
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: c3854cc9-b8bf-56cb-af8f-cd63c6718f77
+
+	/// Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu
+	measure 'Sai số Backtest Q4 (MAPE %)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
+			```
+		formatString: 0.00%
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: ee8f0b9c-32d7-5966-92a5-73d464aec1b9
+
+	/// Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7
+	measure 'Chuyến thực tế (AI)' =
+			```
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+			```
+		formatString: #,0
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 5eea51c5-4cb2-5ed0-bd3d-c55c3f488687
 
 	column Dummy
 		dataType: string
