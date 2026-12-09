@@ -22,6 +22,8 @@ services:
       - DUCKDB_TEMP_DIR=/home/src/tmp/duckdb_spill
       - DBT_PROFILES_DIR=/home/src/etl/dbt_taxi
       - EXPORT_PARQUET_DIR=/home/src/data/exports/parquet
+      - SCOPE_START_DATE=${SCOPE_START_DATE:-2024-01-01 00:00:00}
+      - SCOPE_END_DATE=${SCOPE_END_DATE:-2026-01-01 00:00:00}
       - REQUIRE_USER_AUTHENTICATION=0
     volumes:
       - .:/home/src
