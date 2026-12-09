@@ -24,6 +24,8 @@ services:
       - EXPORT_PARQUET_DIR=/home/src/data/exports/parquet
       - SCOPE_START_DATE=${SCOPE_START_DATE:-2024-01-01 00:00:00}
       - SCOPE_END_DATE=${SCOPE_END_DATE:-2026-01-01 00:00:00}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
       - REQUIRE_USER_AUTHENTICATION=0
     volumes:
       - .:/home/src

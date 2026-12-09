@@ -10,3 +10,8 @@ python-dotenv>=1.0.0
 pyshp==3.1.13
 pyproj==3.7.2
 shapely==2.2.0
+
+# AI & Predictive Analytics Layer (Grounded Gemini Copilot + ML Forecasting)
+scikit-learn==1.7.2
+google-genai>=1.10.0,<2.0.0
+streamlit>=1.41.0,<2.0.0
