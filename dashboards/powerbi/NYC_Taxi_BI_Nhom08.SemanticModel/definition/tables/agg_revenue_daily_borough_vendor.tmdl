@@ -1,107 +1,105 @@
 table agg_revenue_daily_borough_vendor
-	lineageTag: d7d3956f-4ba2-4ca0-acfb-76215f31646d
+	lineageTag: 8ab491c9-f6cb-5489-878d-cc221fa39d6a
 
-	column Năm
+	column 'Năm'
 		dataType: int64
 		isHidden
-		lineageTag: ca8cc26a-c835-48a1-8ffc-f68dd9fe3013
-		summarizeBy: sum
+		lineageTag: ff36f9a5-db05-5423-a473-6e458bfe1a83
+		summarizeBy: none
 		sourceColumn: year
 
-		annotation SummarizationSetBy = Automatic
-
-	column Tháng
+	column 'Tháng'
 		dataType: int64
 		isHidden
-		lineageTag: c7bec3a9-c1d1-4a9a-8a0d-05a07fb240f2
-		summarizeBy: sum
+		lineageTag: 8382b73a-8146-5081-a413-db382f2cb920
+		summarizeBy: none
 		sourceColumn: month
 
-		annotation SummarizationSetBy = Automatic
-
-	column year_month_key
-		dataType: int64
-		isHidden
-		lineageTag: ba0aab46-2367-4cb9-98ba-7a66caf3c042
-		summarizeBy: none
-		sourceColumn: year_month_key
-
-	column Ngày
+	column 'Ngày'
 		dataType: dateTime
+		isHidden
 		formatString: yyyy-MM-dd
-		lineageTag: f7194a0b-3d28-4015-a4c1-47ba10c530c1
+		lineageTag: 750cb740-db97-54b3-b170-34c75379fb25
 		summarizeBy: none
 		sourceColumn: full_date
 
-		variation Variation
-			isDefault
-			relationship: 2c57bcb5-6f97-4fee-954a-bcfafa88afae
-			defaultHierarchy: LocalDateTable_b92be5eb-5706-431f-bfaf-7a8e53747181.'Date Hierarchy'
-
 		annotation UnderlyingDateTimeDataType = Date
 
-	column Quận
+	column 'Quận'
 		dataType: string
-		lineageTag: d9959820-29df-4fbc-87d0-126de47e149f
+		isHidden
+		lineageTag: a876228f-5de2-51a2-ae5c-f2b6a94eccef
 		summarizeBy: none
 		sourceColumn: borough_vi
 
 	column 'Nhà cung cấp'
 		dataType: string
-		lineageTag: 37fa0766-72e9-40f1-a3a0-977568dbe7a5
+		isHidden
+		lineageTag: c032dd0b-9910-50a0-8875-3abeed7da77b
 		summarizeBy: none
 		sourceColumn: vendor_abbr
 
 	column trip_count
 		dataType: int64
 		isHidden
-		lineageTag: bbc2c6e7-a495-4076-9db9-0de8e31a6851
+		lineageTag: 018de410-2a22-5823-9f91-8174c9be26b0
 		summarizeBy: sum
 		sourceColumn: trip_count
+
+	column passenger_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: 60587f5b-453b-57bf-b20b-0afb534261ce
+		summarizeBy: sum
+		sourceColumn: passenger_valid_trips
+
+	column recorded_passengers
+		dataType: double
+		isHidden
+		lineageTag: 98cd016e-668c-5602-85f3-d7b5ab96f4a1
+		summarizeBy: sum
+		sourceColumn: recorded_passengers
+
+	column missing_passenger_trips
+		dataType: int64
+		isHidden
+		lineageTag: e50ce7fe-ef48-5ec2-a0ef-14d3c42338eb
+		summarizeBy: sum
+		sourceColumn: missing_passenger_trips
 
 	column total_amount_nonnull_trips
 		dataType: int64
 		isHidden
-		lineageTag: 6465bc7e-94ab-41fb-8741-06353d1c00ce
+		lineageTag: b75f4725-ab14-5860-b391-03f37053ce1f
 		summarizeBy: sum
 		sourceColumn: total_amount_nonnull_trips
 
 	column total_amount_sum
 		dataType: double
 		isHidden
-		lineageTag: 375ecaf9-a73c-4d63-8168-0d16e52cace8
+		lineageTag: 5e05455a-fdaa-533a-9cd0-e0b8e21722ea
 		summarizeBy: sum
 		sourceColumn: total_amount_sum
 
 	column gross_total_amount_sum
 		dataType: double
 		isHidden
-		lineageTag: 9fc99887-908d-4a7f-8e2f-5900217a717b
+		lineageTag: 76cc37fa-de35-5837-af9a-06493e8c3d17
 		summarizeBy: sum
 		sourceColumn: gross_total_amount_sum
 
 	column fare_amount_sum
 		dataType: double
 		isHidden
-		lineageTag: 5d450202-1d60-4fa5-962f-d5d8cb116ddf
+		lineageTag: 5c4b26b1-6240-510a-b1fd-749bd76c69a5
 		summarizeBy: sum
 		sourceColumn: fare_amount_sum
-
-	column pickup_borough
-		dataType: string
-		lineageTag: 22e839c8-14d1-476c-bb9f-9810fa5362b3
-		summarizeBy: none
-		sourceColumn: pickup_borough
-
-		annotation SummarizationSetBy = Automatic
 
 	partition agg_revenue_daily_borough_vendor = m
 		mode: import
 		source =
 				let
 				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\agg_revenue_daily_borough_vendor.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
-				    AddedYM = Table.AddColumn(Source, "year_month_key", each if [year] <> null and [month] <> null and Int64.From([year]) >= 2024 and Int64.From([year]) <= 2025 then Int64.From([year]) * 100 + Int64.From([month]) else null, Int64.Type),
-				    AddedBoroughVi = Table.AddColumn(AddedYM, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text)
+				    AddedBoroughVi = Table.AddColumn(Source, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text)
 				in
 				    AddedBoroughVi
-

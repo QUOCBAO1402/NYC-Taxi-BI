@@ -4,5 +4,102 @@
   "displayName": "5. Doanh thu Ngày & Giờ",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "dt_p5_borough",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_borough"
+              }
+            },
+            "Property": "Quận"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "dt_p5_vendor",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_vendor"
+              }
+            },
+            "Property": "Nhà cung cấp"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "dt_p5_ym",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_year_month"
+              }
+            },
+            "Property": "Tháng–Năm"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "DrillthroughPage5",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "param_p5_borough",
+        "boundFilter": "dt_p5_borough",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_borough"
+              }
+            },
+            "Property": "Quận"
+          }
+        }
+      },
+      {
+        "name": "param_p5_vendor",
+        "boundFilter": "dt_p5_vendor",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_vendor"
+              }
+            },
+            "Property": "Nhà cung cấp"
+          }
+        }
+      },
+      {
+        "name": "param_p5_ym",
+        "boundFilter": "dt_p5_ym",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_year_month"
+              }
+            },
+            "Property": "Tháng–Năm"
+          }
+        }
+      }
+    ]
+  }
 }

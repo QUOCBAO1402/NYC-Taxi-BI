@@ -1,0 +1,60 @@
+/// Danh mục 9 quy tắc chất lượng dữ liệu động (nhóm R/A/F, Severity 1-5) phục vụ Trang 6.
+table etl_dq_rules
+	lineageTag: 0f09c764-56c2-51fb-98ff-aecb4f563c60
+
+	column 'Mã quy tắc'
+		dataType: string
+		lineageTag: 1b464f41-6e34-5abe-bbc4-861e457152a8
+		summarizeBy: none
+		sourceColumn: rule_code
+
+	column 'Tên kỹ thuật'
+		dataType: string
+		lineageTag: bb1d1ce3-4ffc-5c85-b3e7-4ec64fbb68e1
+		summarizeBy: none
+		sourceColumn: rule_name
+
+	column 'Nhóm quy tắc'
+		dataType: string
+		lineageTag: a4ecaab9-1920-58c4-b667-2654ed1ba980
+		summarizeBy: none
+		sourceColumn: rule_group_vi
+
+	column 'Mức độ (1–5)'
+		dataType: int64
+		lineageTag: 08b5850d-34ea-5e87-bd03-3fd65e035797
+		summarizeBy: none
+		sourceColumn: severity_level
+
+	column 'Hành động'
+		dataType: string
+		lineageTag: 4efe5101-7dbc-5457-8fb8-bfc75c398eb5
+		summarizeBy: none
+		sourceColumn: action
+
+	column 'Ngưỡng'
+		dataType: double
+		lineageTag: 82df98bf-9d2d-5c43-863a-9be4d7588693
+		summarizeBy: none
+		sourceColumn: threshold_value
+
+	column 'Mô tả quy tắc'
+		dataType: string
+		lineageTag: e3407eea-3887-52c6-9d03-028a26a721d0
+		summarizeBy: none
+		sourceColumn: description
+
+	column 'Đang bật'
+		dataType: boolean
+		lineageTag: 112aea27-aa6f-5c2a-81dd-5da1790eb039
+		summarizeBy: none
+		sourceColumn: is_enabled
+
+	partition etl_dq_rules = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\etl_dq_rules.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedGrpVi = Table.AddColumn(Source, "rule_group_vi", each if [rule_group] = "R" then "R — Cách ly cứng" else if [rule_group] = "A" then "A — Ngoại lệ vận hành" else "F — Tài chính & Trường thiếu", type text)
+				in
+				    AddedGrpVi

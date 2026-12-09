@@ -1,196 +1,136 @@
 table cube_pickup_dropoff_time
-	lineageTag: 372c9415-fe06-4c80-b67b-aa1590df6613
+	lineageTag: e7cf945f-0490-5fe9-823c-5179bb37ad5c
 
 	column 'Vai trò'
 		dataType: string
-		lineageTag: b37ed1ce-9f82-4a04-8807-f802223f260f
+		isHidden
+		lineageTag: 3173b7a8-4d92-5c4a-98a0-18cdd594bbe3
 		summarizeBy: none
 		sourceColumn: role_vi
 
 	column date_level
 		dataType: string
 		isHidden
-		lineageTag: a31a5df0-f890-4bc5-994a-0a6e4168d213
+		lineageTag: ac13e86f-1a4e-57f8-b8bc-a522d3466f77
 		summarizeBy: none
 		sourceColumn: date_level
 
-	column Năm
+	column 'Năm'
 		dataType: int64
 		isHidden
-		lineageTag: 7b62aaa8-1753-4549-81fe-a860be7b0b3d
-		summarizeBy: sum
+		lineageTag: a4e3ca3e-7609-5793-9647-307a1bb5d567
+		summarizeBy: none
 		sourceColumn: year
 
-		annotation SummarizationSetBy = Automatic
-
-	column Quý
+	column 'Quý'
 		dataType: int64
 		isHidden
-		lineageTag: 554c6c93-46d4-4e81-a1a0-95cb695de837
-		summarizeBy: sum
+		lineageTag: 2e70d0e1-f337-5dc2-9dc2-8a938d769a04
+		summarizeBy: none
 		sourceColumn: quarter
 
-		annotation SummarizationSetBy = Automatic
-
-	column Tháng
+	column 'Tháng'
 		dataType: int64
 		isHidden
-		lineageTag: 82f5edf5-c3d2-4795-b627-e5f296489968
-		summarizeBy: sum
+		lineageTag: 8ec21c5b-1d55-5a38-a2aa-6b07e4b3dacc
+		summarizeBy: none
 		sourceColumn: month
-
-		annotation SummarizationSetBy = Automatic
 
 	column year_month_key
 		dataType: int64
 		isHidden
-		lineageTag: 4998f737-1205-4cba-a06c-1bff343123a6
+		lineageTag: d8e4c434-09fa-58ca-8edf-372490b9877a
 		summarizeBy: none
 		sourceColumn: year_month_key
-
-	column Ngày
-		dataType: dateTime
-		isHidden
-		formatString: yyyy-MM-dd
-		lineageTag: f59ad041-fbbd-4f23-b133-2b8244f27b90
-		summarizeBy: none
-		sourceColumn: full_date
-
-		variation Variation
-			isDefault
-			relationship: 0abad19d-71aa-4a0d-8490-677ebeacbe72
-			defaultHierarchy: LocalDateTable_2fb56fc2-04d1-4751-a3dc-88c5a943281b.'Date Hierarchy'
-
-		annotation UnderlyingDateTimeDataType = Date
 
 	column day_of_week_iso
 		dataType: int64
 		isHidden
-		lineageTag: 51f60054-ddd2-4671-b16d-5cd9f1dbba78
-		summarizeBy: sum
+		lineageTag: 7d2eba46-c6ff-59b8-969d-4571100cc7f4
+		summarizeBy: none
 		sourceColumn: day_of_week_iso
-
-		annotation SummarizationSetBy = Automatic
 
 	column 'Thứ trong tuần'
 		dataType: string
-		lineageTag: ac87306d-3bc8-4852-bb16-98ba5039c0c0
+		lineageTag: 62c935ec-6361-5de7-84a3-3586ff8865e6
 		summarizeBy: none
 		sourceColumn: day_name_vi
 		sortByColumn: day_of_week_iso
 
 	column 'Loại ngày'
 		dataType: string
-		lineageTag: 40cfea78-d347-4dc6-bc3b-4d3281ae9b7e
+		lineageTag: ad8a7a06-3987-5cdd-8ef0-be0f472a4984
 		summarizeBy: none
 		sourceColumn: day_type_vi
 
 	column tod_order
 		dataType: int64
 		isHidden
-		lineageTag: d30427fb-b3d8-402e-869b-25b83446fa5b
-		summarizeBy: sum
+		lineageTag: 7ce6f27f-9feb-57d6-bdfe-78723b6ca48b
+		summarizeBy: none
 		sourceColumn: tod_order
-
-		annotation SummarizationSetBy = Automatic
 
 	column 'Khung giờ'
 		dataType: string
-		lineageTag: 14b67d90-6801-4819-84bd-4b3437a42f3d
+		lineageTag: 12599eac-0e04-59f7-85a7-45afd86a8f99
 		summarizeBy: none
 		sourceColumn: tod_vi
 		sortByColumn: tod_order
 
 	column 'Giờ trong ngày'
 		dataType: int64
-		lineageTag: 4fe872e8-eca6-4b4e-ab3c-1bad38c97f19
-		summarizeBy: sum
+		lineageTag: dff6e51e-ce0f-57ec-a65e-9d9dfa665fad
+		summarizeBy: none
 		sourceColumn: hour
-
-		annotation SummarizationSetBy = Automatic
 
 	column grouping_id
 		dataType: int64
 		isHidden
-		lineageTag: 7f16d875-0257-40a5-b5d7-da500f371d72
-		summarizeBy: sum
+		lineageTag: e8e6712d-fa0b-594f-b53f-1586efebdefa
+		summarizeBy: none
 		sourceColumn: grouping_id
-
-		annotation SummarizationSetBy = Automatic
 
 	column event_count
 		dataType: int64
 		isHidden
-		lineageTag: 18df2544-a79d-4ab6-af28-f295d82169d2
+		lineageTag: b8f3f0b7-d8d7-513a-9b79-8b8183dcb49b
 		summarizeBy: sum
 		sourceColumn: event_count
 
 	column passenger_valid_events
 		dataType: int64
 		isHidden
-		lineageTag: 22e65bf7-8656-4861-bb7c-b2b03fb3c33d
+		lineageTag: 79d19287-f62c-5866-b30f-ea4a1a0575f8
 		summarizeBy: sum
 		sourceColumn: passenger_valid_events
 
 	column recorded_passengers
 		dataType: double
 		isHidden
-		lineageTag: 4dc92a62-9644-4de4-ab66-ecf6e54d91e3
+		lineageTag: 59c61c91-201d-5be3-8c59-8aa1f2502851
 		summarizeBy: sum
 		sourceColumn: recorded_passengers
 
 	column missing_passenger_events
 		dataType: int64
 		isHidden
-		lineageTag: 617ac0b3-cc01-499f-b9ec-021927540ceb
+		lineageTag: 3986685b-eaaa-5e33-be37-aab11a3b0271
 		summarizeBy: sum
 		sourceColumn: missing_passenger_events
 
 	column total_amount_nonnull_events
 		dataType: int64
 		isHidden
-		lineageTag: 3e2b6209-4fd2-479b-a03e-00aa21cc8ae7
+		lineageTag: 56b88e73-db6e-589d-ab25-4a3a12776c8a
 		summarizeBy: sum
 		sourceColumn: total_amount_nonnull_events
 
 	column total_amount_sum
 		dataType: double
 		isHidden
-		lineageTag: 4d9422c0-64ab-42aa-8bd3-fc1238bd5990
+		lineageTag: 7f70ccc3-2b4b-593b-942d-f259b82d6de5
 		summarizeBy: sum
 		sourceColumn: total_amount_sum
-
-	column event_role
-		dataType: string
-		lineageTag: 8f3ce958-3471-491d-9078-556d5f6ce360
-		summarizeBy: none
-		sourceColumn: event_role
-
-		annotation SummarizationSetBy = Automatic
-
-	column day_name
-		dataType: string
-		lineageTag: 238cb1be-6309-4490-acad-253a7447dd23
-		summarizeBy: none
-		sourceColumn: day_name
-
-		annotation SummarizationSetBy = Automatic
-
-	column day_type
-		dataType: string
-		lineageTag: ed92c439-7ea9-4b43-a85e-6ab4d0dd3ec0
-		summarizeBy: none
-		sourceColumn: day_type
-
-		annotation SummarizationSetBy = Automatic
-
-	column time_of_day
-		dataType: string
-		lineageTag: 5735f825-6969-4c4c-bfe0-3510ebcbf457
-		summarizeBy: none
-		sourceColumn: time_of_day
-
-		annotation SummarizationSetBy = Automatic
 
 	partition cube_pickup_dropoff_time = m
 		mode: import
@@ -206,4 +146,3 @@ table cube_pickup_dropoff_time
 				    AddedTodOrd = Table.AddColumn(AddedTodVi, "tod_order", each if [time_of_day] = "Early Morning (00:00-05:59)" then 1 else if [time_of_day] = "Morning Rush (06:00-09:59)" then 2 else if [time_of_day] = "Midday (10:00-15:59)" then 3 else if [time_of_day] = "Evening Rush (16:00-19:59)" then 4 else if [time_of_day] = "Night (20:00-23:59)" then 5 else 0, Int64.Type)
 				in
 				    AddedTodOrd
-

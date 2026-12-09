@@ -1,0 +1,25 @@
+/// Chiều Vai trò (Đón khách / Trả khách) dùng chung cho cả Bản đồ GIS, KPI 264/265, Xu hướng 24h và Heatmap.
+table dim_role
+	lineageTag: 0d09e5ea-d683-5a0e-affb-0d4ca0b9c884
+
+	column role_order
+		dataType: int64
+		isHidden
+		lineageTag: a1efadbe-1c8c-5af8-95cb-36ea70c61cfc
+		summarizeBy: none
+		sourceColumn: role_order
+
+	column 'Vai trò'
+		dataType: string
+		lineageTag: 4358d713-2fd9-552c-87ec-de64d7d40d43
+		summarizeBy: none
+		sourceColumn: role_vi
+		sortByColumn: role_order
+
+	partition dim_role = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [role_order = Int64.Type, role_vi = text], {{1, "Đón khách"}, {2, "Trả khách"}})
+				in
+				    Source

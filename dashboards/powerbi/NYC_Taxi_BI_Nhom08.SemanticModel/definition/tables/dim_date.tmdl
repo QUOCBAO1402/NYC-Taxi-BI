@@ -1,0 +1,148 @@
+/// Bảng Lịch chuẩn (Mark as Date Table) gồm 731 ngày liên tục 2024-01-01 -> 2025-12-31 (đã lọc bỏ sentinel DateKey=-1 / 1900-01-01).
+table dim_date
+	lineageTag: 000c9f83-5f9d-55be-9882-701f7237116e
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 0707132a-b946-5b5d-8817-25aee0deb7e3
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Ngày'
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: a150163e-c7fb-5e95-b0d7-7ebbfd2655b1
+		summarizeBy: none
+		sourceColumn: FullDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month_key
+		dataType: int64
+		isHidden
+		lineageTag: c3864516-1dab-5310-8390-b798493cac72
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+	column 'Năm'
+		dataType: int64
+		lineageTag: f719c325-7aa5-5ed2-b0a4-6f894dc850fd
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Năm hiển thị'
+		dataType: string
+		lineageTag: 2b31a519-d446-5441-9c20-d6f760e46bd4
+		summarizeBy: none
+		sourceColumn: year_label_vi
+		sortByColumn: 'Năm'
+
+	column 'Số quý'
+		dataType: int64
+		isHidden
+		lineageTag: 226a148f-12e4-52d7-a1eb-ec48fd811639
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column yq_order
+		dataType: int64
+		isHidden
+		lineageTag: e9224f4d-0964-56c8-b5ba-3e232418cc93
+		summarizeBy: none
+		sourceColumn: yq_order
+
+	column 'Quý–Năm'
+		dataType: string
+		lineageTag: 21974d2a-5cb8-5110-88ce-71be7e12870f
+		summarizeBy: none
+		sourceColumn: year_quarter_vi
+		sortByColumn: yq_order
+
+	column 'Tháng'
+		dataType: int64
+		lineageTag: 0bac52de-93e2-52d5-9926-0d9001f679cc
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Tháng–Năm'
+		dataType: string
+		lineageTag: 4073440c-3911-5687-83e5-56f5ff12ab83
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: year_month_key
+
+	column 'Tên tháng'
+		dataType: string
+		lineageTag: fbed823f-ee49-5536-b72c-549e3bc36327
+		summarizeBy: none
+		sourceColumn: month_name_vi
+		sortByColumn: 'Tháng'
+
+	column 'Ngày trong tháng'
+		dataType: int64
+		lineageTag: 3f8814c9-7705-5017-b90d-27289501af33
+		summarizeBy: none
+		sourceColumn: Day
+
+	column DayOfWeekISO
+		dataType: int64
+		isHidden
+		lineageTag: a2f6f28a-cc68-526b-9b3c-173cd96f958f
+		summarizeBy: none
+		sourceColumn: DayOfWeekISO
+
+	column 'Thứ trong tuần'
+		dataType: string
+		lineageTag: 1c79d25a-6989-5b27-b5fd-014476f5081d
+		summarizeBy: none
+		sourceColumn: day_name_vi
+		sortByColumn: DayOfWeekISO
+
+	column 'Cuối tuần'
+		dataType: boolean
+		lineageTag: 04968633-f911-57b4-bbe8-0835e6b9f57a
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+	column 'Ngày lễ Mỹ'
+		dataType: boolean
+		lineageTag: 1e48812c-45d3-5778-b5ff-72d1f37d660b
+		summarizeBy: none
+		sourceColumn: IsHoliday
+
+	hierarchy 'Lịch thời gian (Năm → Quý → Tháng → Ngày)'
+		lineageTag: dd0ffe3d-5ae6-5787-89be-70cdfa6bdf95
+
+		level 'Năm'
+			lineageTag: 082156c1-5843-58d5-8f5a-2d5d64626e4a
+			column: 'Năm hiển thị'
+
+		level 'Quý'
+			lineageTag: 37d20f71-0b70-5ad4-a9ae-cc435e18ec67
+			column: 'Quý–Năm'
+
+		level 'Tháng'
+			lineageTag: d7dc3a16-a73b-5b2b-bde4-873a4ccb7dc5
+			column: 'Tháng–Năm'
+
+		level 'Ngày'
+			lineageTag: ff574a8d-274c-5ba2-b792-bdbf58e98aa0
+			column: 'Ngày'
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\dim_date.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    FilteredRows = Table.SelectRows(Source, each [DateKey] >= 20240101 and [DateKey] <= 20251231),
+				    AddedYMKey = Table.AddColumn(FilteredRows, "year_month_key", each Int64.From([Year]) * 100 + Int64.From([Month]), Int64.Type),
+				    AddedYearLbl = Table.AddColumn(AddedYMKey, "year_label_vi", each "Năm " & Text.From([Year]), type text),
+				    AddedMonthVi = Table.AddColumn(AddedYearLbl, "month_name_vi", each "Tháng " & Text.From([Month]), type text),
+				    AddedYQOrd = Table.AddColumn(AddedMonthVi, "yq_order", each Int64.From([Year]) * 10 + Int64.From([Quarter]), Int64.Type),
+				    AddedYQVi = Table.AddColumn(AddedYQOrd, "year_quarter_vi", each Text.From([Year]) & "-" & Text.From([QuarterName]), type text),
+				    AddedDayVi = Table.AddColumn(AddedYQVi, "day_name_vi", each if [DayOfWeekISO] = 1 then "Thứ Hai" else if [DayOfWeekISO] = 2 then "Thứ Ba" else if [DayOfWeekISO] = 3 then "Thứ Tư" else if [DayOfWeekISO] = 4 then "Thứ Năm" else if [DayOfWeekISO] = 5 then "Thứ Sáu" else if [DayOfWeekISO] = 6 then "Thứ Bảy" else "Chủ Nhật", type text)
+				in
+				    AddedDayVi

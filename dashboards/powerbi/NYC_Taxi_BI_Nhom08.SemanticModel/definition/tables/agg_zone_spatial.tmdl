@@ -1,93 +1,86 @@
 table agg_zone_spatial
-	lineageTag: a476a395-ca0c-4a82-8ad8-8a35455eeb93
+	lineageTag: 4b2829cb-b471-5c51-9ca9-7f848b37472a
 
-	column Năm
+	column 'Năm'
 		dataType: int64
 		isHidden
-		lineageTag: 568fa052-814b-4553-8373-e8e26cb399ea
+		lineageTag: e83fc4fa-8609-5243-af80-0720eed874cb
 		summarizeBy: none
 		sourceColumn: year
 
-	column Tháng
+	column 'Tháng'
 		dataType: int64
 		isHidden
-		lineageTag: 95d4c17d-e3fd-4c5e-a1b3-2107638311a3
+		lineageTag: 6fffa99b-2564-5ebd-b7a6-f4bcab0e5887
 		summarizeBy: none
 		sourceColumn: month
 
 	column year_month_key
 		dataType: int64
 		isHidden
-		lineageTag: f2d02cf3-a2f6-4c8e-bcec-8d310f6b26d6
+		lineageTag: c090ea3b-05d4-55d5-9c94-73a51b01d421
 		summarizeBy: none
 		sourceColumn: year_month_key
 
 	column 'Mã khu vực'
 		dataType: int64
-		lineageTag: 6c15c3ed-aa68-49e0-bc5e-f60fdc981b48
+		lineageTag: 06f2ea81-5588-5311-aec9-3d54830a716b
 		summarizeBy: none
 		sourceColumn: LocationID
 
-	column Quận
+	column 'Quận'
 		dataType: string
-		lineageTag: 33d92c5c-7ac9-4046-bc3c-4ae71486b75f
+		isHidden
+		lineageTag: 08f8e367-dea9-5476-b45a-52aaa63dcf1a
 		summarizeBy: none
 		sourceColumn: borough_vi
 
 	column 'Khu vực'
 		dataType: string
-		lineageTag: 72344ed4-a97b-4912-8240-25d373ed592a
+		lineageTag: 33ad60b7-7834-5f2e-887f-55beec2a62d8
 		summarizeBy: none
 		sourceColumn: Zone
 
 	column 'Có đa giác bản đồ'
 		dataType: boolean
-		lineageTag: 08e885eb-1bd1-4774-997b-c0c8cb49193c
+		lineageTag: 37c5807f-bfa9-573a-bc24-2ea79e5e8143
 		summarizeBy: none
 		sourceColumn: HasPolygonGeometry
 
 	column pickup_count
 		dataType: int64
 		isHidden
-		lineageTag: b60d5092-e1ab-44f1-982e-7283205648c9
+		lineageTag: bec39d1a-3d80-538d-bd9f-d77bd6798da5
 		summarizeBy: sum
 		sourceColumn: pickup_count
 
 	column dropoff_count
 		dataType: int64
 		isHidden
-		lineageTag: a0ce28d3-ccb8-4c39-88dd-8eda0e670357
+		lineageTag: 9f73f9c2-8eec-5c40-96ee-c6b9425aa2a9
 		summarizeBy: sum
 		sourceColumn: dropoff_count
 
 	column pickup_revenue
 		dataType: double
 		isHidden
-		lineageTag: efbb24ec-0cfb-44bd-b64a-ebd39d489dc7
+		lineageTag: fd9bdae3-2fb5-522e-9196-78b70d64e424
 		summarizeBy: sum
 		sourceColumn: pickup_revenue
 
 	column 'Vĩ độ'
 		dataType: double
-		lineageTag: e02c12b1-15c1-4645-a26b-938b42b9d227
+		lineageTag: 24ef945e-5c6e-5921-91d5-0818cb47063c
 		dataCategory: Latitude
 		summarizeBy: average
 		sourceColumn: centroid_lat
 
 	column 'Kinh độ'
 		dataType: double
-		lineageTag: 6ea4c4ff-b385-4d95-97a9-6d889af2b32e
+		lineageTag: 86f3139c-0e31-5084-8fbd-dd4d709046c0
 		dataCategory: Longitude
 		summarizeBy: average
 		sourceColumn: centroid_lon
-
-	column Borough
-		dataType: string
-		lineageTag: c42270ad-cb6e-478c-986f-46b5f3b7ada8
-		summarizeBy: none
-		sourceColumn: Borough
-
-		annotation SummarizationSetBy = Automatic
 
 	partition agg_zone_spatial = m
 		mode: import
@@ -98,4 +91,3 @@ table agg_zone_spatial
 				    AddedBoroughVi = Table.AddColumn(FilteredRows, "borough_vi", each if [Borough] = "Unknown" then "Chưa rõ vùng" else if [Borough] = "N/A" then "Ngoài NYC (N/A)" else if [Borough] = "EWR" then "Sân bay Newark" else [Borough], type text)
 				in
 				    AddedBoroughVi
-

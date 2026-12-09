@@ -1,0 +1,115 @@
+/// Bảng vận hành cô lập phục vụ Trang 6 (Giám sát ETL & Audit DQ) — không nối vào Star Schema nghiệp vụ.
+table etl_batch_run
+	lineageTag: 79eab4ea-cdaa-5b41-9b3c-d016ddfd2936
+
+	column 'Mã mẻ'
+		dataType: int64
+		lineageTag: dbc4e23f-4445-557c-932e-c883466800c6
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column 'Tên mẻ nạp'
+		dataType: string
+		lineageTag: 0dec3f3a-f970-5514-8178-0460174a4530
+		summarizeBy: none
+		sourceColumn: batch_name
+
+	column 'Bước nạp'
+		dataType: string
+		lineageTag: 2a8ba00a-e6f8-5aa1-9294-bff720433c89
+		summarizeBy: none
+		sourceColumn: stage_name
+
+	column 'Nguồn dữ liệu'
+		dataType: string
+		lineageTag: ed4fdded-fccc-5e93-9a8e-5e180fe96f76
+		summarizeBy: none
+		sourceColumn: source_name
+
+	column 'Tệp nguồn'
+		dataType: string
+		lineageTag: ce5a2d02-4129-53e8-8129-64ec1dd5b4c6
+		summarizeBy: none
+		sourceColumn: source_file
+
+	column 'SHA-256'
+		dataType: string
+		isHidden
+		lineageTag: 62c8194c-7ea1-5f23-b7cb-ad639340bf85
+		summarizeBy: none
+		sourceColumn: source_file_sha256
+
+	column 'Năm nguồn'
+		dataType: int64
+		lineageTag: bf8e2115-5906-5637-9787-4c9ae94fc7ae
+		summarizeBy: none
+		sourceColumn: source_file_year
+
+	column 'Tháng nguồn'
+		dataType: int64
+		lineageTag: 858cdebe-463b-5284-b1fc-9e5ed373ea0f
+		summarizeBy: none
+		sourceColumn: source_file_month
+
+	column 'Kỳ tệp'
+		dataType: string
+		lineageTag: 8a4c8323-0354-5fc4-8e7e-ea73316e2822
+		summarizeBy: none
+		sourceColumn: file_ym
+
+	column 'Trạng thái'
+		dataType: string
+		lineageTag: d74efbbd-6b97-57d3-b46c-6caff6f2a75a
+		summarizeBy: none
+		sourceColumn: status
+
+	column rows_read
+		dataType: int64
+		isHidden
+		lineageTag: 5021c5cd-8ce2-55b4-b204-54743547b057
+		summarizeBy: sum
+		sourceColumn: rows_read
+
+	column rows_loaded_stage
+		dataType: int64
+		isHidden
+		lineageTag: 2f6cd811-cb78-5010-823a-c71c23de6c04
+		summarizeBy: sum
+		sourceColumn: rows_loaded_stage
+
+	column rows_quarantined
+		dataType: int64
+		isHidden
+		lineageTag: 3e0907a1-45e9-5d14-bdd1-a2cee32ebb32
+		summarizeBy: sum
+		sourceColumn: rows_quarantined
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: fee6b82c-371b-5d33-b055-e4fac819fbec
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column 'Thời điểm bắt đầu'
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: c2aea8cb-e632-5a01-9cc7-f89a773380e2
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column 'Thời điểm hoàn tất'
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: a1647d00-e5fb-57ab-aaea-451e158cc508
+		summarizeBy: none
+		sourceColumn: completed_at
+
+	partition etl_batch_run = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\etl_batch_run.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedFileYM = Table.AddColumn(Source, "file_ym", each if [source_file_year] <> null and [source_file_month] <> null then Text.From([source_file_year]) & "-" & Text.PadStart(Text.From([source_file_month]), 2, "0") else "Lookup/GIS", type text)
+				in
+				    AddedFileYM

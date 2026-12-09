@@ -4,5 +4,73 @@
   "displayName": "4. Phân tích chuyên sâu",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "dt_p4_borough",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_borough"
+              }
+            },
+            "Property": "Quận"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "dt_p4_ym",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_year_month"
+              }
+            },
+            "Property": "Tháng–Năm"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "DrillthroughPage4",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "param_p4_borough",
+        "boundFilter": "dt_p4_borough",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_borough"
+              }
+            },
+            "Property": "Quận"
+          }
+        }
+      },
+      {
+        "name": "param_p4_ym",
+        "boundFilter": "dt_p4_ym",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_year_month"
+              }
+            },
+            "Property": "Tháng–Năm"
+          }
+        }
+      }
+    ]
+  }
 }

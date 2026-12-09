@@ -1,0 +1,115 @@
+/// Nhật ký kiểm toán DQ tổng hợp 2 nhánh Reject (Sev 4–5) & Suspect (Sev 1–3) phục vụ Trang 6.
+table etl_dq_audit_log
+	lineageTag: 059c479d-7c5b-5eba-b24c-0d5670a518f3
+
+	column audit_id
+		dataType: int64
+		isHidden
+		lineageTag: 159c0560-ee8b-5bba-a123-d810d2f69c17
+		summarizeBy: none
+		sourceColumn: audit_id
+
+	column batch_id
+		dataType: int64
+		isHidden
+		lineageTag: ceab96fa-4884-5193-8298-5db185285826
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column 'Tệp nguồn'
+		dataType: string
+		lineageTag: 7b6c4263-8ae6-5782-8c42-d06bf2d97f18
+		summarizeBy: none
+		sourceColumn: source_file
+
+	column 'Năm nguồn'
+		dataType: int64
+		lineageTag: 9c32c995-7851-5391-b55d-9490d4bfb7a4
+		summarizeBy: none
+		sourceColumn: source_file_year
+
+	column 'Tháng nguồn'
+		dataType: int64
+		lineageTag: a642bc86-a924-5609-af2b-0b21828b36af
+		summarizeBy: none
+		sourceColumn: source_file_month
+
+	column 'Kỳ tệp'
+		dataType: string
+		lineageTag: 1353d01b-72c9-50b9-bed1-4da5b7797b04
+		summarizeBy: none
+		sourceColumn: file_ym
+
+	column 'Mã quy tắc'
+		dataType: string
+		lineageTag: 3608e6bd-75b3-5e81-92e7-11946ed47f6e
+		summarizeBy: none
+		sourceColumn: rule_code
+
+	column 'Tên quy tắc'
+		dataType: string
+		lineageTag: cbe5aa8a-6869-5889-8a5b-27dd78d6e8ea
+		summarizeBy: none
+		sourceColumn: rule_name
+
+	column 'Nhóm'
+		dataType: string
+		lineageTag: ccbe626a-be30-5e6b-aaa0-e66aa1f6087f
+		summarizeBy: none
+		sourceColumn: rule_group
+
+	column Severity
+		dataType: int64
+		lineageTag: 37587107-6ace-5b4a-a5c7-28b83d2de358
+		summarizeBy: none
+		sourceColumn: severity_level
+
+	column 'Mức độ nghiêm trọng'
+		dataType: string
+		lineageTag: bb802169-6c6d-5d2e-a9d8-7ee8456ce995
+		summarizeBy: none
+		sourceColumn: sev_label
+		sortByColumn: Severity
+
+	column 'Hành động'
+		dataType: string
+		lineageTag: 85817338-0aec-586b-aaa1-ce4cd4e16d24
+		summarizeBy: none
+		sourceColumn: action
+
+	column 'Mô tả'
+		dataType: string
+		lineageTag: 38c845ea-6b0d-5c68-b371-9043878e7f8b
+		summarizeBy: none
+		sourceColumn: rule_description
+
+	column affected_rows
+		dataType: int64
+		isHidden
+		lineageTag: 9b101197-aaa7-518e-ba2a-e495bb1ac023
+		summarizeBy: sum
+		sourceColumn: affected_rows
+
+	column total_rows_in_batch
+		dataType: int64
+		isHidden
+		lineageTag: 42dfb97d-61e9-5d7d-9e6b-baedee10b450
+		summarizeBy: sum
+		sourceColumn: total_rows_in_batch
+
+	column affected_pct
+		dataType: double
+		isHidden
+		lineageTag: ed4d76a3-bf3a-5cef-9f29-3eb93e121641
+		summarizeBy: average
+		sourceColumn: affected_pct
+
+	partition etl_dq_audit_log = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\etl_dq_audit_log.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    AddedFileYM = Table.AddColumn(Source, "file_ym", each Text.From([source_file_year]) & "-" & Text.PadStart(Text.From([source_file_month]), 2, "0"), type text),
+				    AddedSevLbl = Table.AddColumn(AddedFileYM, "sev_label", each "Mức " & Text.From([severity_level]) & " (" & [action] & ")", type text)
+				in
+				    AddedSevLbl

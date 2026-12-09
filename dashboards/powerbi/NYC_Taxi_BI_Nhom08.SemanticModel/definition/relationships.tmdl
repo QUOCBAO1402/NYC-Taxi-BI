@@ -1,3 +1,11 @@
+relationship rel_ym_dim_date
+	fromColumn: dim_date.year_month_key
+	toColumn: dim_year_month.year_month_key
+
+relationship rel_date_agg_daily
+	fromColumn: agg_revenue_daily_borough_vendor.'Ngày'
+	toColumn: dim_date.'Ngày'
+
 relationship rel_ym_cube_trip_revenue
 	fromColumn: cube_trip_revenue.year_month_key
 	toColumn: dim_year_month.year_month_key
@@ -10,33 +18,62 @@ relationship rel_ym_cube_passenger_rate
 	fromColumn: cube_passenger_rate.year_month_key
 	toColumn: dim_year_month.year_month_key
 
-relationship rel_ym_agg_revenue_daily_borough_vendor
-	fromColumn: agg_revenue_daily_borough_vendor.year_month_key
-	toColumn: dim_year_month.year_month_key
-
-relationship rel_ym_agg_revenue_location_vendor_hourly
+relationship rel_ym_agg_hourly
 	fromColumn: agg_revenue_location_vendor_hourly.year_month_key
 	toColumn: dim_year_month.year_month_key
 
-relationship rel_ym_agg_routes_monthly
+relationship rel_ym_agg_routes
 	fromColumn: agg_routes_monthly.year_month_key
 	toColumn: dim_year_month.year_month_key
 
-relationship rel_ym_agg_zone_spatial
+relationship rel_ym_agg_spatial
 	fromColumn: agg_zone_spatial.year_month_key
 	toColumn: dim_year_month.year_month_key
+
+relationship rel_boro_cube_trip_revenue
+	fromColumn: cube_trip_revenue.'Quận'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_boro_cube_passenger_rate
+	fromColumn: cube_passenger_rate.'Quận'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_boro_agg_daily
+	fromColumn: agg_revenue_daily_borough_vendor.'Quận'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_boro_agg_hourly
+	fromColumn: agg_revenue_location_vendor_hourly.'Quận'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_boro_agg_routes
+	fromColumn: agg_routes_monthly.'Quận đón'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_boro_agg_spatial
+	fromColumn: agg_zone_spatial.'Quận'
+	toColumn: dim_borough.'Quận'
+
+relationship rel_vendor_cube_trip_revenue
+	fromColumn: cube_trip_revenue.'Nhà cung cấp'
+	toColumn: dim_vendor.'Nhà cung cấp'
+
+relationship rel_vendor_agg_daily
+	fromColumn: agg_revenue_daily_borough_vendor.'Nhà cung cấp'
+	toColumn: dim_vendor.'Nhà cung cấp'
+
+relationship rel_vendor_agg_hourly
+	fromColumn: agg_revenue_location_vendor_hourly.'Nhà cung cấp'
+	toColumn: dim_vendor.'Nhà cung cấp'
 
 relationship rel_loc_spatial
 	fromColumn: agg_zone_spatial.'Mã khu vực'
 	toColumn: dim_location.'Mã khu vực'
 
-relationship 0abad19d-71aa-4a0d-8490-677ebeacbe72
-	joinOnDateBehavior: datePartOnly
-	fromColumn: cube_pickup_dropoff_time.Ngày
-	toColumn: LocalDateTable_2fb56fc2-04d1-4751-a3dc-88c5a943281b.Date
+relationship rel_role_cube_time
+	fromColumn: cube_pickup_dropoff_time.'Vai trò'
+	toColumn: dim_role.'Vai trò'
 
-relationship 2c57bcb5-6f97-4fee-954a-bcfafa88afae
-	joinOnDateBehavior: datePartOnly
-	fromColumn: agg_revenue_daily_borough_vendor.Ngày
-	toColumn: LocalDateTable_b92be5eb-5706-431f-bfaf-7a8e53747181.Date
-
+relationship rel_audit_dq_rules
+	fromColumn: etl_dq_audit_log.'Mã quy tắc'
+	toColumn: etl_dq_rules.'Mã quy tắc'

@@ -1,16 +1,16 @@
 table _PhanRa_T5_T6
-	lineageTag: 70579d10-bfd1-4ff9-aab0-1de6a1125cc9
+	lineageTag: 05f381e4-a804-5a44-85ce-1a80b8741666
 
 	column STT
 		dataType: int64
 		isHidden
-		lineageTag: 0416074e-7f91-4272-94f0-e0332cd17239
+		lineageTag: b019eb59-1767-5da1-b1b0-ce480cf383e6
 		summarizeBy: none
 		sourceColumn: STT
 
 	column 'Thành phần phân rã'
 		dataType: string
-		lineageTag: 9c1f37e7-e62f-47b3-80fb-2caa0e8e9e55
+		lineageTag: 21ac9863-84ce-5d5c-94de-d0954b85fda6
 		summarizeBy: none
 		sourceColumn: Thành phần phân rã
 		sortByColumn: STT
@@ -22,4 +22,3 @@ table _PhanRa_T5_T6
 				    Source = #table(type table [STT = Int64.Type, #"Thành phần phân rã" = text], {{1, "Doanh thu T5"}, {2, "Lượng chuyến"}, {3, "Giá bình quân"}, {4, "Tương tác"}})
 				in
 				    Source
-
