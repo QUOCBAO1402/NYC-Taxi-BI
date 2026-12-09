@@ -1,5 +1,5 @@
 """Step 7 (Transformer / dbt OLAP Block): Build all 3 OLAP Cubes + 4 Agg tables
-in schema olap, run dbt OLAP tests & 8-check Stage <-> DDS <-> OLAP reconciliation.
+in schema olap, run dbt OLAP tests & full Raw <-> Stage <-> DDS <-> OLAP reconciliation.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def run_dbt_olap_cubes(gate_res=None, *args, **kwargs):
     # 2. Run dbt tests on OLAP models & reconciliation singular test
     test_log = run_dbt_command(["test", "--select", "models/olap", "assert_staging_dds_olap_reconcile"])
 
-    # 3. Collect OLAP row counts and 8-check reconciliation report
+    # 3. Collect OLAP row counts and full reconciliation report
     con = open_duckdb(read_only=True)
     try:
         olap_tables = [
@@ -77,5 +77,5 @@ def run_dbt_olap_cubes(gate_res=None, *args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None and output["status"] == "PASS"
-    assert output["reconcile_checks_passed"] == 8
+    assert output["reconcile_checks_passed"] >= 8
     assert all(v > 0 for v in output["olap_counts"].values())

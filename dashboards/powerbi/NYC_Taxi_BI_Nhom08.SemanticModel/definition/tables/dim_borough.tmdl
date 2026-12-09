@@ -1,0 +1,28 @@
+/// Chiều Quận đón chuẩn hóa dùng chung xuyên suốt 5 trang nghiệp vụ (chống đứt liên kết Slicer).
+table dim_borough
+	lineageTag: ea79d86d-5774-5d40-af4f-612df12a6f98
+
+	column borough_order
+		dataType: int64
+		isHidden
+		lineageTag: c7a0f084-44c6-5473-a235-0b36ffef58e8
+		summarizeBy: none
+		sourceColumn: borough_order
+
+	column 'Quận'
+		dataType: string
+		lineageTag: 06f25c03-62af-5d19-a905-217936f02895
+		summarizeBy: none
+		sourceColumn: borough_vi
+		sortByColumn: borough_order
+
+	partition dim_borough = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [borough_order = Int64.Type, borough_vi = text], {
+				        {1, "Manhattan"}, {2, "Queens"}, {3, "Brooklyn"}, {4, "Bronx"},
+				        {5, "Staten Island"}, {6, "Sân bay Newark"}, {7, "Chưa rõ vùng"}, {8, "Ngoài NYC (N/A)"}
+				    })
+				in
+				    Source

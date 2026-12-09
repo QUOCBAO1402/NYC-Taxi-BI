@@ -1,5 +1,6 @@
 """Step 1 (Custom Block): Initialize warehouse.duckdb, 4 schemas (etl, stage, dds, olap),
-etl.metadata (lset/cet watermark), etl.batch_run, and staging tables.
+etl.metadata (lset/cet watermark), etl.batch_run, dynamic etl.dq_rules (9 rules R/A/F, Sev 1-5),
+etl.dq_audit_log (Reject vs Suspect), and staging tables.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ _MAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
+import duckdb
 from utils.etl_helpers import get_project_root, open_duckdb
 
 if "custom" not in globals():
@@ -25,8 +27,13 @@ def init_duckdb(*args, **kwargs):
     try:
         # 1. Create schemas + etl.metadata (idempotent)
         con.execute((root / "sql/database/01_create_database.sql").read_text(encoding="utf-8"))
-        # 2. Create etl.batch_run audit log (idempotent)
+        # 2. Create etl.batch_run, etl.dq_rules (dynamic), and etl.dq_audit_log (idempotent)
         con.execute((root / "sql/staging/04_stg_batch_run.sql").read_text(encoding="utf-8"))
+        # Backward-compatible migration if existing warehouse.duckdb has older etl.batch_run schema
+        con.execute("ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS stage_name VARCHAR DEFAULT 'stage_load';")
+        con.execute("ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS lset TIMESTAMP;")
+        con.execute("ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS cet TIMESTAMP;")
+
         # 3. Create staging tables if they do not exist yet (preserving incremental data)
         con.execute("""
             CREATE TABLE IF NOT EXISTS stage.yellow_tripdata (
@@ -117,7 +124,14 @@ def init_duckdb(*args, **kwargs):
             ).fetchall()
         ]
         meta_cnt = con.execute("SELECT COUNT(*) FROM etl.metadata").fetchone()[0]
-        return {"status": "OK", "schemas": schemas, "metadata_sources": meta_cnt}
+        dq_rules_cnt = con.execute("SELECT COUNT(*) FROM etl.dq_rules WHERE is_enabled").fetchone()[0]
+        return {
+            "status": "OK",
+            "duckdb_version": duckdb.__version__,
+            "schemas": schemas,
+            "metadata_sources": meta_cnt,
+            "enabled_dq_rules": dq_rules_cnt,
+        }
     finally:
         con.close()
 
@@ -127,3 +141,4 @@ def test_output(output, *args) -> None:
     assert output is not None, "init_duckdb returned None"
     assert output["schemas"] == ["dds", "etl", "olap", "stage"], f"Unexpected schemas: {output['schemas']}"
     assert output["metadata_sources"] >= 4, "etl.metadata not seeded"
+    assert output["enabled_dq_rules"] >= 9, f"Expected >= 9 enabled DQ rules, got {output['enabled_dq_rules']}"

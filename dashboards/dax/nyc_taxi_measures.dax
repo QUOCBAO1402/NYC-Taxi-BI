@@ -1,328 +1,546 @@
 /* ==============================================================================
-   BỘ CÔNG THỨC DAX CHUẨN — NYC YELLOW TAXI BI 2024-2025 (NHÓM 08 - CSC12107)
-   Nguồn dữ liệu: 14 tệp Parquet trong data/exports/parquet/ + taxi_zones_wgs84.geojson
-
-   LƯU Ý QUAN TRỌNG VỀ CHỐNG CỘNG TRÙNG OLAP CUBE:
-   Các bảng olap.cube_* chứa sẵn các dòng tổng hợp ('ALL' / 'Year' / 'Quarter').
-   Tất cả các Measure dưới đây đều tự động lọc về đúng mức lá chi tiết nhất
-   (leaf grain) nên KÉO THẢ VÀO MỌI BIỂU ĐỒ/SLICER KHÔNG BAO GIỜ BỊ NHÂN ĐÔI SỐ LIỆU!
+   BỘ CÔNG THỨC DAX CHUẨN — NYC YELLOW TAXI BI 2024–2025 (NHÓM 08 - CSC12107)
+   ĐỒNG BỘ TỰ ĐỘNG 100% VỚI _Measures.tmdl (scripts/build_powerbi_project.py)
+   Nguồn dữ liệu: 22 tệp xuất trong data/exports/parquet/ (Parquet ZSTD + GIS + AI)
+   Lưu ý: Power Query đã lọc sẵn mức lá (leaf grain) trên các bảng OLAP Cube,
+          Dim_Date đã lọc DateKey 20240101..20251231 & bật Mark as Date Table.
    ============================================================================== */
 
 /* ------------------------------------------------------------------------------
-   NHÓM 1: KPI CỐT LÕI (BR-01, BR-02, BR-03, BR-06) — trên cube_trip_revenue
-   (Leaf grain: date_level="Month", location_level="Zone", vendor_abbr<>"ALL", payment_type_name<>"ALL")
+   01. CHỈ TIÊU CHÍNH
    ------------------------------------------------------------------------------ */
 
-Total Trips =
-CALCULATE(
-    SUM(cube_trip_revenue[trip_count]),
-    cube_trip_revenue[date_level] = "Month",
-    cube_trip_revenue[location_level] = "Zone",
-    cube_trip_revenue[vendor_abbr] <> "ALL",
-    cube_trip_revenue[payment_type_name] <> "ALL"
-)
+// Tổng số chuyến hợp lệ sau cách ly & khử trùng
+Số chuyến =
+SUM(cube_trip_revenue[trip_count])
+// Format: #,0
 
-Net Revenue ($) =
-CALCULATE(
-    SUM(cube_trip_revenue[total_amount_sum]),
-    cube_trip_revenue[date_level] = "Month",
-    cube_trip_revenue[location_level] = "Zone",
-    cube_trip_revenue[vendor_abbr] <> "ALL",
-    cube_trip_revenue[payment_type_name] <> "ALL"
-)
+// Tổng doanh thu Net (bao gồm điều chỉnh âm để đối soát)
+Doanh thu thực (USD) =
+SUM(cube_trip_revenue[total_amount_sum])
+// Format: $#,0.00
 
-Gross Revenue ($) =
-CALCULATE(
-    SUM(cube_trip_revenue[gross_total_amount_sum]),
-    cube_trip_revenue[date_level] = "Month",
-    cube_trip_revenue[location_level] = "Zone",
-    cube_trip_revenue[vendor_abbr] <> "ALL",
-    cube_trip_revenue[payment_type_name] <> "ALL"
-)
+// Tổng doanh thu Net làm tròn USD cho ma trận Quận × Tháng
+Doanh thu quận (USD) =
+SUM(cube_trip_revenue[total_amount_sum])
+// Format: $#,0
 
-Recorded Passengers =
-CALCULATE(
-    SUM(cube_trip_revenue[recorded_passengers]),
-    cube_trip_revenue[date_level] = "Month",
-    cube_trip_revenue[location_level] = "Zone",
-    cube_trip_revenue[vendor_abbr] <> "ALL",
-    cube_trip_revenue[payment_type_name] <> "ALL"
-)
+// Tổng doanh thu Gross (total_amount > 0)
+Doanh thu gộp (USD) =
+SUM(cube_trip_revenue[gross_total_amount_sum])
+// Format: $#,0.00
 
-Missing Passenger Trips =
-CALCULATE(
-    SUM(cube_trip_revenue[missing_passenger_trips]),
-    cube_trip_revenue[date_level] = "Month",
-    cube_trip_revenue[location_level] = "Zone",
-    cube_trip_revenue[vendor_abbr] <> "ALL",
-    cube_trip_revenue[payment_type_name] <> "ALL"
-)
+// Tổng hành khách ghi nhận (không tự điền cho các dòng NULL)
+Lượt hành khách =
+SUM(cube_trip_revenue[recorded_passengers])
+// Format: #,0
 
-Missing Passenger % =
-DIVIDE([Missing Passenger Trips], [Total Trips], 0)
+// Số chuyến có passenger_count IS NULL (chủ yếu Flex Fare = 0)
+Chuyến thiếu số khách =
+SUM(cube_trip_revenue[missing_passenger_trips])
+// Format: #,0
 
-Avg Revenue per Trip ($) =
-VAR _num = [Net Revenue ($)]
-VAR _den =
-    CALCULATE(
-        SUM(cube_trip_revenue[total_amount_nonnull_trips]),
-        cube_trip_revenue[date_level] = "Month",
-        cube_trip_revenue[location_level] = "Zone",
-        cube_trip_revenue[vendor_abbr] <> "ALL",
-        cube_trip_revenue[payment_type_name] <> "ALL"
-    )
-RETURN DIVIDE(_num, _den, BLANK())
+// Tỷ lệ chuyến khuyết passenger_count trên tổng số chuyến
+Tỷ lệ khuyết hành khách =
+DIVIDE([Chuyến thiếu số khách], [Số chuyến], 0)
+// Format: 0.00%
 
-Payment Share % =
-VAR _cur = [Total Trips]
-VAR _all =
-    CALCULATE(
-        [Total Trips],
-        REMOVEFILTERS(cube_trip_revenue[payment_type_name])
-    )
-RETURN DIVIDE(_cur, _all, 0)
+// Doanh thu bình quân mỗi chuyến (RPT)
+Doanh thu BQ/chuyến =
+DIVIDE([Doanh thu thực (USD)], SUM(cube_trip_revenue[total_amount_nonnull_trips]), BLANK())
+// Format: $#,0.00
 
+Tỷ trọng thanh toán =
+DIVIDE([Số chuyến], CALCULATE([Số chuyến], REMOVEFILTERS(cube_trip_revenue[Hình thức thanh toán])), 0)
+// Format: 0.00%
+
+// Nhận định điều hành động tự cập nhật theo Slicer trên Trang 1 (Bonus Tuần 10)
+Tóm tắt vận hành động =
+VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), dim_year_month[Năm], ", "), "2024–2025")
+VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+VAR _trips = [Số chuyến]
+VAR _rev = [Doanh thu thực (USD)]
+VAR _rpt = [Doanh thu BQ/chuyến]
+VAR _miss = [Tỷ lệ khuyết hành khách]
+RETURN
+    "Phạm vi [" & _yr & " · " & _boro & "]: "
+    & FORMAT(_trips / 1000000, "#,0.00") & " triệu chuyến · Doanh thu thực $"
+    & FORMAT(_rev / 1000000, "#,0.0") & "M · RPT $"
+    & FORMAT(_rpt, "0.00") & "/chuyến · Khuyết số khách "
+    & FORMAT(_miss, "0.00%") & " (chuột phải vào Quận hoặc Tháng để Drill-through phân tích sâu)."
+// Format: @
 
 /* ------------------------------------------------------------------------------
-   NHÓM 2: ĐÓN & TRẢ THEO THỜI GIAN + HEATMAP (BR-04, AR-05b) — trên cube_pickup_dropoff_time
+   02. KHÔNG GIAN & THỜI GIAN
    ------------------------------------------------------------------------------ */
 
-Pickup Events (24h/DayType) =
-CALCULATE(
+Lượt theo giờ =
+VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
+RETURN CALCULATE(
     SUM(cube_pickup_dropoff_time[event_count]),
-    cube_pickup_dropoff_time[event_role] = "Pickup",
-    cube_pickup_dropoff_time[date_level] = "Month",
-    cube_pickup_dropoff_time[year] IN {2024, 2025},
-    NOT ISBLANK(cube_pickup_dropoff_time[hour]),
-    cube_pickup_dropoff_time[time_of_day] <> "ALL",
-    cube_pickup_dropoff_time[day_type] <> "ALL"
+    dim_role[Vai trò] = _role,
+    KEEPFILTERS(NOT ISBLANK(cube_pickup_dropoff_time[Giờ trong ngày])),
+    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
+    KEEPFILTERS(cube_pickup_dropoff_time[Loại ngày] <> "ALL")
 )
+// Format: #,0
 
-Dropoff Events (24h/DayType) =
-CALCULATE(
+Lượt đón & trả =
+VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
+RETURN CALCULATE(
     SUM(cube_pickup_dropoff_time[event_count]),
-    cube_pickup_dropoff_time[event_role] = "Dropoff",
-    cube_pickup_dropoff_time[date_level] = "Month",
-    cube_pickup_dropoff_time[year] IN {2024, 2025},
-    NOT ISBLANK(cube_pickup_dropoff_time[hour]),
-    cube_pickup_dropoff_time[time_of_day] <> "ALL",
-    cube_pickup_dropoff_time[day_type] <> "ALL"
+    dim_role[Vai trò] = _role,
+    KEEPFILTERS(NOT ISBLANK(cube_pickup_dropoff_time[day_of_week_iso])),
+    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
+    ISBLANK(cube_pickup_dropoff_time[Giờ trong ngày])
 )
+// Format: #,0
 
-Heatmap Events (DayOfWeek x TimeOfDay) =
-CALCULATE(
-    SUM(cube_pickup_dropoff_time[event_count]),
-    cube_pickup_dropoff_time[date_level] = "Month",
-    cube_pickup_dropoff_time[year] IN {2024, 2025},
-    NOT ISBLANK(cube_pickup_dropoff_time[day_of_week_iso]),
-    cube_pickup_dropoff_time[time_of_day] <> "ALL",
-    ISBLANK(cube_pickup_dropoff_time[hour])
-)
+Doanh thu theo ngày =
+SUM(agg_revenue_daily_borough_vendor[total_amount_sum])
+// Format: $#,0.00
 
+// Doanh thu lũy kế từ đầu năm đến ngày đang xét (Time Intelligence chuẩn trên bảng dim_date Mark as Date Table)
+Doanh thu YTD (Ngày) =
+TOTALYTD([Doanh thu theo ngày], dim_date[Ngày])
+// Format: $#,0.00
+
+// Doanh thu cùng kỳ năm trước theo ngày (Time Intelligence SAMEPERIODLASTYEAR trên dim_date[Ngày])
+Doanh thu SPLY (Ngày) =
+CALCULATE([Doanh thu theo ngày], SAMEPERIODLASTYEAR(dim_date[Ngày]))
+// Format: $#,0.00
+
+// Tỷ lệ tăng trưởng doanh thu ngày so với cùng kỳ năm trước dùng SAMEPERIODLASTYEAR(dim_date[Ngày])
+Tăng trưởng YoY theo ngày (%) =
+VAR _sply = [Doanh thu SPLY (Ngày)]
+RETURN IF(ISBLANK(_sply), BLANK(), DIVIDE([Doanh thu theo ngày] - _sply, _sply))
+// Format: +0.00%;-0.00%;0.00%
+
+Số chuyến theo ngày =
+SUM(agg_revenue_daily_borough_vendor[trip_count])
+// Format: #,0
+
+// Tổng hành khách ghi nhận theo từng Ngày (BR-01 Ngày -> Tháng -> Năm)
+Hành khách theo ngày =
+SUM(agg_revenue_daily_borough_vendor[recorded_passengers])
+// Format: #,0
+
+Doanh thu theo giờ =
+SUM(agg_revenue_location_vendor_hourly[total_amount_sum])
+// Format: $#,0.00
+
+Số chuyến theo giờ =
+SUM(agg_revenue_location_vendor_hourly[trip_count])
+// Format: #,0
+
+DT bình quân theo giờ =
+DIVIDE([Doanh thu theo giờ], SUM(agg_revenue_location_vendor_hourly[total_amount_nonnull_trips]), BLANK())
+// Format: $#,0.00
+
+Lượt đón khu vực =
+SUM(agg_zone_spatial[pickup_count])
+// Format: #,0
+
+Lượt trả khu vực =
+SUM(agg_zone_spatial[dropoff_count])
+// Format: #,0
+
+// Tự động chuyển đổi Lượt đón / Lượt trả trên Bản đồ GIS theo Slicer Vai trò
+Lượt khu vực (Đón/Trả) =
+IF(SELECTEDVALUE(dim_role[Vai trò], "Đón khách") = "Trả khách", [Lượt trả khu vực], [Lượt đón khu vực])
+// Format: #,0
+
+Doanh thu khu vực =
+SUM(agg_zone_spatial[pickup_revenue])
+// Format: $#,0.00
+
+Lượt đón ngoài bản đồ =
+CALCULATE([Lượt đón khu vực], agg_zone_spatial[Có đa giác bản đồ] = FALSE())
+// Format: #,0
+
+// Lượt đón hoặc trả thuộc mã 264/265 không có hình học đa giác (tự đổi theo Slicer Vai trò)
+Ngoài bản đồ (Đón/Trả) =
+CALCULATE([Lượt khu vực (Đón/Trả)], agg_zone_spatial[Có đa giác bản đồ] = FALSE())
+// Format: #,0
 
 /* ------------------------------------------------------------------------------
-   NHÓM 3: NHÓM HÀNH KHÁCH, % TIP (THẺ) & TỐC ĐỘ TB (BR-05, AR-01) — trên cube_passenger_rate
-   (Leaf grain: date_level="Month", passenger_group_name<>"ALL", rate_code_name<>"ALL", trip_distance_bucket<>"ALL")
+   03. TUYẾN & DỊCH VỤ
    ------------------------------------------------------------------------------ */
 
-Rate Trips =
-CALCULATE(
-    SUM(cube_passenger_rate[trip_count]),
-    cube_passenger_rate[date_level] = "Month",
-    cube_passenger_rate[passenger_group_name] <> "ALL",
-    cube_passenger_rate[rate_code_name] <> "ALL",
-    cube_passenger_rate[trip_distance_bucket] <> "ALL"
-)
+Lượt di chuyển =
+SUM(agg_routes_monthly[route_trip_count])
+// Format: #,0
 
-Tip Eligible Trips (Credit Card) =
-CALCULATE(
-    SUM(cube_passenger_rate[tip_eligible_trips]),
-    cube_passenger_rate[date_level] = "Month",
-    cube_passenger_rate[passenger_group_name] <> "ALL",
-    cube_passenger_rate[rate_code_name] <> "ALL",
-    cube_passenger_rate[trip_distance_bucket] <> "ALL"
-)
+Doanh thu tuyến =
+SUM(agg_routes_monthly[route_total_revenue])
+// Format: $#,0.00
 
-Avg Tip % (Credit Card) =
-VAR _sum =
-    CALCULATE(
-        SUM(cube_passenger_rate[tip_pct_sum]),
-        cube_passenger_rate[date_level] = "Month",
-        cube_passenger_rate[passenger_group_name] <> "ALL",
-        cube_passenger_rate[rate_code_name] <> "ALL",
-        cube_passenger_rate[trip_distance_bucket] <> "ALL"
+Bình quân/chuyến =
+DIVIDE([Doanh thu tuyến], SUM(agg_routes_monthly[total_amount_nonnull_trips]), BLANK())
+// Format: $#,0.00
+
+// Xếp hạng DENSE_RANK động theo ngữ cảnh Slicer (BR-06 / Basic 7)
+Hạng tuyến (DENSE) =
+VAR _cur = [Lượt di chuyển]
+RETURN IF(
+    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]) && NOT ISBLANK(_cur),
+    RANKX(
+        ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+        [Lượt di chuyển],
+        _cur,
+        DESC,
+        DENSE
     )
-RETURN DIVIDE(_sum, [Tip Eligible Trips (Credit Card)], BLANK()) / 100.0
-
-Speed Eligible Trips (<=80 mph) =
-CALCULATE(
-    SUM(cube_passenger_rate[speed_eligible_trips]),
-    cube_passenger_rate[date_level] = "Month",
-    cube_passenger_rate[passenger_group_name] <> "ALL",
-    cube_passenger_rate[rate_code_name] <> "ALL",
-    cube_passenger_rate[trip_distance_bucket] <> "ALL"
 )
+// Format: #,0
 
-Avg Speed (MPH) =
-VAR _sum =
-    CALCULATE(
-        SUM(cube_passenger_rate[speed_mph_sum]),
-        cube_passenger_rate[date_level] = "Month",
-        cube_passenger_rate[passenger_group_name] <> "ALL",
-        cube_passenger_rate[rate_code_name] <> "ALL",
-        cube_passenger_rate[trip_distance_bucket] <> "ALL"
+// Chỉ hiển thị hạng 1..15 (ẩn các tuyến > 15 trên bảng Top 15 động)
+Hạng (Top 15) =
+VAR _r = [Hạng tuyến (DENSE)]
+RETURN IF(NOT ISBLANK(_r) && _r <= 15, _r, BLANK())
+// Format: #,0
+
+// Số chuyến trên Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
+Lượt di chuyển (Top 15) =
+IF(
+    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+    IF([Hạng tuyến (DENSE)] <= 15, [Lượt di chuyển], BLANK()),
+    SUMX(
+        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
+        [Lượt di chuyển]
     )
-RETURN DIVIDE(_sum, [Speed Eligible Trips (<=80 mph)], BLANK())
-
-
-/* ------------------------------------------------------------------------------
-   NHÓM 4: TOP N TUYẾN ĐƯỜNG (BR-06 / Basic 7) — trên agg_routes_monthly
-   ------------------------------------------------------------------------------ */
-
-Route Trips = SUM(agg_routes_monthly[route_trip_count])
-Route Revenue ($) = SUM(agg_routes_monthly[route_total_revenue])
-
-Route Rank (DENSE) =
-RANKX(
-    ALLSELECTED(agg_routes_monthly[pickup_zone], agg_routes_monthly[dropoff_zone]),
-    [Route Trips],
-    ,
-    DESC,
-    DENSE
 )
+// Format: #,0
 
-
-/* ------------------------------------------------------------------------------
-   NHÓM 5: BẢN ĐỒ KHÔNG GIAN GIS & THẺ MÃ 264/265 (AR-05a) — trên agg_zone_spatial
-   ------------------------------------------------------------------------------ */
-
-Spatial Pickups = SUM(agg_zone_spatial[pickup_count])
-Spatial Dropoffs = SUM(agg_zone_spatial[dropoff_count])
-Spatial Pickup Revenue ($) = SUM(agg_zone_spatial[pickup_revenue])
-
-Missing Polygon Pickups (Zone 264/265) =
-CALCULATE(
-    [Spatial Pickups],
-    agg_zone_spatial[HasPolygonGeometry] = FALSE()
+// Doanh thu của Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
+Doanh thu tuyến (Top 15) =
+IF(
+    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+    IF([Hạng tuyến (DENSE)] <= 15, [Doanh thu tuyến], BLANK()),
+    SUMX(
+        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
+        [Doanh thu tuyến]
+    )
 )
+// Format: $#,0.00
 
+// Doanh thu bình quân mỗi chuyến trên Top 15 tuyến phổ biến nhất
+Bình quân/chuyến (Top 15) =
+IF(ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]), IF([Hạng tuyến (DENSE)] <= 15, [Bình quân/chuyến], BLANK()), DIVIDE([Doanh thu tuyến (Top 15)], [Lượt di chuyển (Top 15)], BLANK()))
+// Format: $#,0.00
+
+Sản lượng chuyến =
+SUM(cube_passenger_rate[trip_count])
+// Format: #,0
+
+Chuyến tính Tip =
+SUM(cube_passenger_rate[tip_eligible_trips])
+// Format: #,0
+
+// Tỷ lệ Tip gia quyền chuẩn = SUM(tip_amount)/SUM(fare_amount) trên giao dịch thẻ hợp lệ (chống nổ outlier fare=$0.01)
+Tip TB (Thẻ) =
+DIVIDE(SUM(cube_passenger_rate[tip_eligible_tip_sum]), SUM(cube_passenger_rate[tip_eligible_fare_sum]), BLANK())
+// Format: 0.00%
+
+Chuyến tính Tốc độ =
+SUM(cube_passenger_rate[speed_eligible_trips])
+// Format: #,0
+
+// Tốc độ bình quân gia quyền theo thời gian = SUM(distance)/SUM(hours) trên chuyến sạch <=80 mph
+Tốc độ TB (mph) =
+DIVIDE(SUM(cube_passenger_rate[speed_eligible_distance_sum]), SUM(cube_passenger_rate[speed_eligible_duration_sec_sum]) / 3600.0, BLANK())
+// Format: 0.00
+
+// Quãng đường bình quân sạch (lọc bỏ ngoại lệ GPS >80 mph / <=0)
+Cự ly TB sạch (dặm) =
+DIVIDE(SUM(cube_passenger_rate[clean_distance_sum]), SUM(cube_passenger_rate[clean_distance_trips]), BLANK())
+// Format: 0.00
 
 /* ------------------------------------------------------------------------------
-   NHÓM 6: PHÂN RÃ THÁNG 5 vs THÁNG 6 (AR-02) & THÀNH PHẦN RPT (AR-03)
+   04. PHÂN TÍCH CHUYÊN SÂU
    ------------------------------------------------------------------------------ */
 
-May Revenue ($) =
-CALCULATE([Net Revenue ($)], cube_trip_revenue[month] = 5)
+// Doanh thu Tháng 5 của năm đang chọn (mặc định năm gần nhất 2025 để không cộng gộp 2 năm)
+Doanh thu Tháng 5 =
+VAR _yr = MAX(dim_year_month[Năm])
+RETURN CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 5)
+// Format: $#,0.00
 
-June Revenue ($) =
-CALCULATE([Net Revenue ($)], cube_trip_revenue[month] = 6)
+Doanh thu Tháng 6 =
+VAR _yr = MAX(dim_year_month[Năm])
+RETURN CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 6)
+// Format: $#,0.00
 
-May Trips =
-CALCULATE([Total Trips], cube_trip_revenue[month] = 5)
+Số chuyến Tháng 5 =
+VAR _yr = MAX(dim_year_month[Năm])
+RETURN CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 5)
+// Format: #,0
 
-June Trips =
-CALCULATE([Total Trips], cube_trip_revenue[month] = 6)
+Số chuyến Tháng 6 =
+VAR _yr = MAX(dim_year_month[Năm])
+RETURN CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 6)
+// Format: #,0
 
-AR02 Delta Revenue (Jun - May) =
-[June Revenue ($)] - [May Revenue ($)]
+Mức chênh lệch (T6 − T5) =
+[Doanh thu Tháng 6] - [Doanh thu Tháng 5]
+// Format: $+#,0.00;-$#,0.00;$0.00
 
-AR02 Volume Effect ($) =
-VAR _q5 = [May Trips]
-VAR _q6 = [June Trips]
-VAR _p5 = DIVIDE([May Revenue ($)], _q5)
+Tác động từ lượng chuyến =
+VAR _q5 = [Số chuyến Tháng 5]
+VAR _q6 = [Số chuyến Tháng 6]
+VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
 RETURN (_q6 - _q5) * _p5
+// Format: $+#,0.00;-$#,0.00;$0.00
 
-AR02 Price Effect ($) =
-VAR _q5 = [May Trips]
-VAR _p5 = DIVIDE([May Revenue ($)], _q5)
-VAR _p6 = DIVIDE([June Revenue ($)], [June Trips])
+Tác động từ giá bình quân =
+VAR _q5 = [Số chuyến Tháng 5]
+VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
+VAR _p6 = DIVIDE([Doanh thu Tháng 6], [Số chuyến Tháng 6])
 RETURN _q5 * (_p6 - _p5)
+// Format: $+#,0.00;-$#,0.00;$0.00
 
-AR02 Interaction Effect ($) =
-VAR _q5 = [May Trips]
-VAR _q6 = [June Trips]
-VAR _p5 = DIVIDE([May Revenue ($)], _q5)
-VAR _p6 = DIVIDE([June Revenue ($)], _q6)
+Tác động tương tác =
+VAR _q5 = [Số chuyến Tháng 5]
+VAR _q6 = [Số chuyến Tháng 6]
+VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
+VAR _p6 = DIVIDE([Doanh thu Tháng 6], _q6)
 RETURN (_q6 - _q5) * (_p6 - _p5)
+// Format: $+#,0.00;-$#,0.00;$0.00
 
-/* Thành phần USD/chuyến (AR-03) */
-RPT Fare ($) =
-DIVIDE(
-    CALCULATE(SUM(cube_trip_revenue[fare_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
-    [Total Trips]
+Cước cơ bản =
+DIVIDE(SUM(cube_trip_revenue[fare_amount_sum]), [Số chuyến])
+// Format: $#,0.00
+
+Tiền tip =
+DIVIDE(SUM(cube_trip_revenue[tip_amount_sum]), [Số chuyến])
+// Format: $#,0.00
+
+Phụ phí tắc nghẽn NY =
+DIVIDE(SUM(cube_trip_revenue[congestion_surcharge_sum]), [Số chuyến])
+// Format: $#,0.00
+
+Phí CBD mới (2025) =
+DIVIDE(SUM(cube_trip_revenue[cbd_congestion_fee_sum]), [Số chuyến])
+// Format: $#,0.00
+
+Phí cầu đường =
+DIVIDE(SUM(cube_trip_revenue[tolls_amount_sum]), [Số chuyến])
+// Format: $#,0.00
+
+Phụ phí khác =
+[Doanh thu BQ/chuyến] - [Cước cơ bản] - [Tiền tip] - [Phụ phí tắc nghẽn NY] - [Phí CBD mới (2025)] - [Phí cầu đường]
+// Format: $#,0.00
+
+Giá trị phân rã (T5 → T6) =
+SWITCH(
+    SELECTEDVALUE(_PhanRa_T5_T6[STT]),
+    1, [Doanh thu Tháng 5],
+    2, [Tác động từ lượng chuyến],
+    3, [Tác động từ giá bình quân],
+    4, [Tác động tương tác]
 )
+// Format: $#,0.00
 
-RPT Tip ($) =
-DIVIDE(
-    CALCULATE(SUM(cube_trip_revenue[tip_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
-    [Total Trips]
-)
+Chuyến tháng trước =
+VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
+RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+// Format: #,0
 
-RPT CBD Congestion Fee ($) =
-DIVIDE(
-    CALCULATE(SUM(cube_trip_revenue[cbd_congestion_fee_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
-    [Total Trips]
-)
+Chuyến MoM (%) =
+VAR _prev = [Chuyến tháng trước]
+RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
+// Format: +0.00%;-0.00%;0.00%
 
-RPT Congestion Surcharge ($) =
-DIVIDE(
-    CALCULATE(SUM(cube_trip_revenue[congestion_surcharge_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
-    [Total Trips]
-)
+Chuyến MoM =
+VAR _val = [Chuyến MoM (%)]
+RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
+// Format: @
 
-RPT Tolls ($) =
-DIVIDE(
-    CALCULATE(SUM(cube_trip_revenue[tolls_amount_sum]), cube_trip_revenue[date_level] = "Month", cube_trip_revenue[location_level] = "Zone", cube_trip_revenue[vendor_abbr] <> "ALL", cube_trip_revenue[payment_type_name] <> "ALL"),
-    [Total Trips]
-)
+Chuyến cùng kỳ năm trước =
+VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+VAR _prevKey = (_yr - 1) * 100 + _mo
+RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+// Format: #,0
 
-RPT Extra & Others ($) =
-[Avg Revenue per Trip ($)] - [RPT Fare ($)] - [RPT Tip ($)] - [RPT CBD Congestion Fee ($)] - [RPT Congestion Surcharge ($)] - [RPT Tolls ($)]
+Chuyến YoY (%) =
+VAR _prev = [Chuyến cùng kỳ năm trước]
+RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
+// Format: +0.00%;-0.00%;0.00%
 
+Chuyến YoY =
+VAR _val = [Chuyến YoY (%)]
+RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
+// Format: @
+
+Doanh thu tháng trước =
+VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
+RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+// Format: $#,0.00
+
+Doanh thu MoM (%) =
+VAR _prev = [Doanh thu tháng trước]
+RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
+// Format: +0.00%;-0.00%;0.00%
+
+Doanh thu MoM =
+VAR _val = [Doanh thu MoM (%)]
+RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
+// Format: @
+
+Doanh thu cùng kỳ năm trước =
+VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
+VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
+VAR _prevKey = (_yr - 1) * 100 + _mo
+RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
+// Format: $#,0.00
+
+Doanh thu YoY (%) =
+VAR _prev = [Doanh thu cùng kỳ năm trước]
+RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
+// Format: +0.00%;-0.00%;0.00%
+
+Doanh thu YoY =
+VAR _val = [Doanh thu YoY (%)]
+RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
+// Format: @
+
+// Khung diễn giải tự động theo ngữ cảnh Slicer / Drill-through trên Trang 4
+Diễn giải động (T5→T6 & CBD) =
+VAR _yr = MAX(dim_year_month[Năm])
+VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+VAR _dRev = [Mức chênh lệch (T6 − T5)]
+VAR _dPct = DIVIDE(_dRev, [Doanh thu Tháng 5], 0)
+VAR _vol = [Tác động từ lượng chuyến]
+VAR _prc = [Tác động từ giá bình quân]
+VAR _cbd = CALCULATE([Phí CBD mới (2025)], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = 2025)
+VAR _rpt24 = CALCULATE([Doanh thu BQ/chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = 2024)
+VAR _rpt25 = CALCULATE([Doanh thu BQ/chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = 2025)
+RETURN
+    "Khu vực: " & _boro & " · Năm phân rã T5→T6: " & _yr & UNICHAR(10)
+    & "• Biến động T5 → T6 (" & _yr & "): " & FORMAT(_dRev / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (" & FORMAT(_dPct, "+0.00%;-0.00%;0.00%")
+    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
+    & "• Động lực RPT 2024 → 2025: Phí CBD mới đóng góp +$" & FORMAT(_cbd, "0.00") & "/chuyến năm 2025; RPT chung chuyển từ $"
+    & FORMAT(_rpt24, "0.00") & " → $" & FORMAT(_rpt25, "0.00") & " do tỷ trọng Cước linh hoạt (Flex Fare) tăng mạnh làm pha loãng cơ cấu."
+// Format: @
 
 /* ------------------------------------------------------------------------------
-   NHÓM 7: TĂNG TRƯỞNG CÙNG KỲ MoM & YoY (AR-04) — Hiển thị rõ "Chưa có dữ liệu"
-   (Cần nối cột YearMonthIndex = year * 12 + month hoặc dùng Dim_Date)
+   05. GIÁM SÁT ETL & AUDIT DQ
    ------------------------------------------------------------------------------ */
 
-Revenue Prev Month ($) =
-VAR _yr = SELECTEDVALUE(cube_trip_revenue[year])
-VAR _mo = SELECTEDVALUE(cube_trip_revenue[month])
-VAR _prevYr = IF(_mo = 1, _yr - 1, _yr)
-VAR _prevMo = IF(_mo = 1, 12, _mo - 1)
-RETURN
-IF(
-    ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1),
-    BLANK(),
-    CALCULATE(
-        [Net Revenue ($)],
-        REMOVEFILTERS(cube_trip_revenue[year], cube_trip_revenue[month]),
-        cube_trip_revenue[year] = _prevYr,
-        cube_trip_revenue[month] = _prevMo
-    )
-)
+Tổng mẻ nạp thành công =
+CALCULATE(COUNTROWS(etl_batch_run), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+// Format: #,0
 
-Revenue MoM % Label =
-VAR _prev = [Revenue Prev Month ($)]
-VAR _cur = [Net Revenue ($)]
-RETURN
-IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE(_cur - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+Tổng dòng đọc thô (ETL) =
+CALCULATE(SUM(etl_batch_run[rows_read]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+// Format: #,0
 
-Revenue Prev Year ($) =
-VAR _yr = SELECTEDVALUE(cube_trip_revenue[year])
-RETURN
-IF(
-    ISBLANK(_yr) || _yr = 2024,
-    BLANK(),
-    CALCULATE(
-        [Net Revenue ($)],
-        REMOVEFILTERS(cube_trip_revenue[year]),
-        cube_trip_revenue[year] = _yr - 1
-    )
-)
+Tổng dòng nạp sạch =
+CALCULATE(SUM(etl_batch_run[rows_loaded_stage]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+// Format: #,0
 
-Revenue YoY % Label =
-VAR _prev = [Revenue Prev Year ($)]
-VAR _cur = [Net Revenue ($)]
-RETURN
-IF(ISBLANK(_prev), "Chưa có dữ liệu", FORMAT(DIVIDE(_cur - _prev, _prev), "+0.00%;-0.00%;0.00%"))
+Dòng cách ly (Reject Sev 4–5) =
+CALCULATE(SUM(etl_dq_audit_log[affected_rows]), etl_dq_audit_log[Hành động] = "REJECT")
+// Format: #,0
+
+Lượt nghi ngờ (Suspect Sev 1–3) =
+CALCULATE(SUM(etl_dq_audit_log[affected_rows]), etl_dq_audit_log[Hành động] = "SUSPECT")
+// Format: #,0
+
+Lượt vi phạm Audit =
+SUM(etl_dq_audit_log[affected_rows])
+// Format: #,0
+
+Tỷ lệ dữ liệu sạch (%) =
+DIVIDE([Tổng dòng nạp sạch], [Tổng dòng đọc thô (ETL)], 0)
+// Format: 0.0000%
+
+Số quy tắc DQ đang bật =
+CALCULATE(COUNTROWS(etl_dq_rules), etl_dq_rules[Đang bật] = TRUE())
+// Format: #,0
+
+// Số dòng đọc thô của từng mẻ nạp (dùng trên bảng chi tiết etl.batch_run)
+Dòng đọc mẻ =
+SUM(etl_batch_run[rows_read])
+// Format: #,0
+
+// Số dòng nạp sạch vào Staging của từng mẻ nạp
+Dòng nạp sạch mẻ =
+SUM(etl_batch_run[rows_loaded_stage])
+// Format: #,0
+
+// Số dòng bị cách ly (Quarantine) của từng mẻ nạp
+Dòng cách ly mẻ =
+SUM(etl_batch_run[rows_quarantined])
+// Format: #,0
+
+/* ------------------------------------------------------------------------------
+   06. PHÂN TÍCH AI & DỰ BÁO
+   ------------------------------------------------------------------------------ */
+
+// Đọc tóm tắt Gemini/AI theo lát cắt Năm x Quận qua LOOKUPVALUE (0 quan hệ Many-to-Many) và tự động chuyển sang DAX động nếu lọc thêm Slicer phụ
+Tóm tắt điều hành AI (Gemini) =
+VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), IF(HASONEVALUE(dim_year_month[Năm]), FORMAT(SELECTEDVALUE(dim_year_month[Năm]), "0"), "MULTI"), "ALL")
+VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]), SELECTEDVALUE(dim_borough[Quận]), "MULTI"), "Toàn NYC")
+VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
+VAR _key = _yr & "|" & _bo
+VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
+RETURN COALESCE(_ai, [Tóm tắt vận hành động])
+// Format: @
+
+// Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)
+Doanh thu thực tế (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+// Đường dự báo ML Ridge mùa vụ + độ trễ AR cho từng ngày (gồm 30 ngày đầu 2026)
+Doanh thu dự báo (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+Biên dưới dự báo (90%) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_lower_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+Biên trên dự báo (90%) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_upper_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: $#,0.00
+
+// Tổng doanh thu dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+Dự báo DT 30 ngày 01/2026 =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+// Format: $#,0.00
+
+// Tổng số chuyến dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
+Dự báo Chuyến 30 ngày 01/2026 =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
+// Format: #,0
+
+// Tổng số ngày biến động bất thường do IsolationForest + Z-score phát hiện trong 2024–2025
+Số ngày bất thường (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())
+// Format: #,0
+
+// Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu
+Sai số Backtest Q4 (MAPE %) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
+// Format: 0.00%
+
+// Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7
+Chuyến thực tế (AI) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
+// Format: #,0

@@ -1,4 +1,6 @@
-"""Step 5 (Transformer / dbt Block): Build dds.Fact_Taxi_Trip (89,888,448 rows)."""
+"""Step 5 (Transformer / dbt Block): Build dds.Fact_Taxi_Trip and verify exact
+row-count conservation against stage.yellow_tripdata (no hardcoded 2024-2025 constant).
+"""
 from __future__ import annotations
 
 import sys
@@ -22,12 +24,21 @@ def run_dbt_dds_fact(dims_res=None, *args, **kwargs):
     con = open_duckdb(read_only=True)
     try:
         fact_cnt = con.execute("SELECT COUNT(*) FROM dds.Fact_Taxi_Trip").fetchone()[0]
+        stage_cnt = con.execute("SELECT COUNT(*) FROM stage.yellow_tripdata").fetchone()[0]
     finally:
         con.close()
-    return {"status": "OK", "fact_rows": fact_cnt, "dbt_log_tail": log[-1200:]}
+    return {
+        "status": "OK",
+        "fact_rows": fact_cnt,
+        "stage_valid_rows": stage_cnt,
+        "dbt_log_tail": log[-1200:],
+    }
 
 
 @test
 def test_output(output, *args) -> None:
     assert output is not None, "run_dbt_dds_fact returned None"
-    assert output["fact_rows"] == 89_888_448, f"Expected 89,888,448 fact rows, got {output['fact_rows']:,}"
+    assert output["fact_rows"] > 0, "dds.Fact_Taxi_Trip is empty"
+    assert output["fact_rows"] == output["stage_valid_rows"], (
+        f"Fact ({output['fact_rows']:,}) != Stage ({output['stage_valid_rows']:,})"
+    )

@@ -1,64 +1,57 @@
+/// Chiều 265 khu vực Taxi Zone NYC + Unknown (-1) kèm tâm hình học Shapely WGS84.
 table dim_location
-	lineageTag: fe16f168-2bbd-4c1f-a7ce-53685ff02a41
+	lineageTag: 4ab9765c-fca1-561f-9fae-1cf022375225
 
 	column LocationKey
 		dataType: int64
 		isHidden
-		lineageTag: dcb39d46-96dd-49d8-bb33-689476214c16
+		lineageTag: 2d0b700d-967c-59fb-85d1-24d3f5b9bc01
 		summarizeBy: none
 		sourceColumn: LocationKey
 
 	column 'Mã khu vực'
 		dataType: int64
-		lineageTag: 6b9b4f33-712f-4af5-9dd1-854cd12d2326
+		lineageTag: 5321b7ae-11f0-55be-a9d1-cdeed7632566
 		summarizeBy: none
 		sourceColumn: LocationID
 
-	column Quận
+	column 'Quận'
 		dataType: string
-		lineageTag: 1afd029d-fdcf-4a8e-8969-e6908c7a6923
+		lineageTag: f8ba285d-af03-5b00-b105-0c9dd7194835
 		summarizeBy: none
 		sourceColumn: borough_vi
 
 	column 'Khu vực'
 		dataType: string
-		lineageTag: d92992df-49d3-4a65-bb8c-c649632055c3
+		lineageTag: d6239b8e-c8fa-56fd-ad2d-2091bcce3104
 		summarizeBy: none
 		sourceColumn: Zone
 
 	column 'Phân vùng dịch vụ'
 		dataType: string
-		lineageTag: 88ed1fb2-b8a9-473e-b4fd-b6969c645046
+		lineageTag: 63f2e207-e97b-5dc9-b1ea-a4f577d25c2d
 		summarizeBy: none
 		sourceColumn: ServiceZone
 
 	column 'Có đa giác bản đồ'
 		dataType: boolean
-		lineageTag: f21c0db3-6ed1-4e3d-9a32-bcd3cd4c4f75
+		lineageTag: f93b6959-f661-5b94-9b65-1463863b3c86
 		summarizeBy: none
 		sourceColumn: HasPolygonGeometry
 
 	column 'Vĩ độ'
 		dataType: double
-		lineageTag: 087e06eb-876c-413e-93a8-d58554523f11
+		lineageTag: 42c22049-8402-5f18-ae9c-f4e8c1b58edd
 		dataCategory: Latitude
 		summarizeBy: average
 		sourceColumn: centroid_lat
 
 	column 'Kinh độ'
 		dataType: double
-		lineageTag: ae67190f-359b-46b2-9e42-f0f85a665c13
+		lineageTag: cf5c9083-8ef5-5976-91e4-55dba9364b3d
 		dataCategory: Longitude
 		summarizeBy: average
 		sourceColumn: centroid_lon
-
-	column Borough
-		dataType: string
-		lineageTag: 6dbef519-64c9-4d2a-a316-333912045b0b
-		summarizeBy: none
-		sourceColumn: Borough
-
-		annotation SummarizationSetBy = Automatic
 
 	partition dim_location = m
 		mode: import
@@ -68,4 +61,3 @@ table dim_location
 				    AddedBoroughVi = Table.AddColumn(Source, "borough_vi", each if [Borough] = "Unknown" then "Chưa rõ vùng" else if [Borough] = "N/A" then "Ngoài NYC (N/A)" else if [Borough] = "EWR" then "Sân bay Newark" else [Borough], type text)
 				in
 				    AddedBoroughVi
-

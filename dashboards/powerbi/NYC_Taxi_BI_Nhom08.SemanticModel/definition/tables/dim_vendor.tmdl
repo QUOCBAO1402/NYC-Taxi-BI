@@ -1,0 +1,37 @@
+/// Chiều Nhà cung cấp TPEP chuẩn hóa (4 mã thực tế TLC 2025: CMT, VTS / Curb, Myle, Helix + Unknown).
+table dim_vendor
+	lineageTag: 8f14d9fa-1c4d-5592-b211-687f02c1e7bf
+
+	column VendorKey
+		dataType: int64
+		isHidden
+		lineageTag: 3b91952e-bc0f-5ff6-87f2-7f4321fafd0d
+		summarizeBy: none
+		sourceColumn: VendorKey
+
+	column VendorID
+		dataType: int64
+		isHidden
+		lineageTag: f5b83b21-dfaf-53fc-9776-9ef013faee59
+		summarizeBy: none
+		sourceColumn: VendorID
+
+	column 'Tên đầy đủ nhà cung cấp'
+		dataType: string
+		lineageTag: 87794463-dcd8-52b1-bd7d-ef24cf5b29fa
+		summarizeBy: none
+		sourceColumn: VendorName
+
+	column 'Nhà cung cấp'
+		dataType: string
+		lineageTag: ace38df5-f1b4-51f3-896f-0ee0650a664e
+		summarizeBy: none
+		sourceColumn: VendorAbbreviation
+
+	partition dim_vendor = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\dim_vendor.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source

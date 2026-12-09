@@ -1,69 +1,70 @@
+/// Chiều Tháng–Năm chuẩn hóa (24 tháng 2024–2025) dùng chung cho toàn bộ bảng tổng hợp.
 table dim_year_month
-	lineageTag: f9def15c-2246-4832-983f-db4743fccd51
+	lineageTag: 3ae96032-ec86-5801-8c78-3229f816a303
 
 	column year_month_key
 		dataType: int64
 		isHidden
-		lineageTag: 3501627f-901a-4eee-ba4f-5d7c1ec65ce6
+		lineageTag: df8d36e1-5b07-5fcc-b7b3-d1e4677e0ea7
 		summarizeBy: none
 		sourceColumn: year_month_key
 
-	column Năm
+	column 'Năm'
 		dataType: int64
-		lineageTag: 3373f200-ee29-460f-b00c-4009531ceddd
+		lineageTag: b22a5e09-df39-58a6-9072-8d027f507893
 		summarizeBy: none
 		sourceColumn: year
 
 	column 'Năm hiển thị'
 		dataType: string
-		lineageTag: 0a8968b0-6d35-4c9d-b180-4d429007c0ae
+		lineageTag: 453966f0-e859-5dd9-9745-3a2302dc7b8b
 		summarizeBy: none
 		sourceColumn: year_label_vi
-		sortByColumn: Năm
+		sortByColumn: 'Năm'
 
-	column Tháng
+	column 'Tháng'
 		dataType: int64
-		lineageTag: fa6a64ae-7f4f-4f70-8d5c-cc370fa2d5fc
+		lineageTag: bae32124-7f43-5945-ac18-26d9c3fe5866
 		summarizeBy: none
 		sourceColumn: month
 
-	column Tháng–Năm
+	column 'Tháng–Năm'
 		dataType: string
-		lineageTag: 5795f345-7495-4e12-b16a-442b46055649
+		lineageTag: 670f815f-b97e-5100-a046-76e5259973c8
 		summarizeBy: none
 		sourceColumn: year_month
 		sortByColumn: year_month_key
 
 	column 'Tên tháng'
 		dataType: string
-		lineageTag: 032d5984-9611-4d24-bec6-da9494bdc7e1
+		lineageTag: e723d273-3db9-50ba-868c-23c101b44370
 		summarizeBy: none
 		sourceColumn: month_name_vi
-		sortByColumn: Tháng
+		sortByColumn: 'Tháng'
 
 	column 'Tháng ngắn'
 		dataType: string
-		lineageTag: 3a5d016c-f5ce-40e3-9bda-66ee714ce8e7
+		lineageTag: 3c41f446-eefd-513d-a925-f1080c569d8d
 		summarizeBy: none
 		sourceColumn: month_short_vi
-		sortByColumn: Tháng
+		sortByColumn: 'Tháng'
 
-	column Quý
+	column 'Quý'
 		dataType: string
-		lineageTag: 59df0981-ced4-4bc6-80a7-276f8418bbd6
+		lineageTag: cc0eea9c-e0d4-5a83-bfd7-396d6bb7ec59
 		summarizeBy: none
 		sourceColumn: quarter_name
 
 	column yq_order
 		dataType: int64
 		isHidden
-		lineageTag: 66026148-2400-4c7b-a3b1-c3f35b8e1196
+		lineageTag: 8ba6ee3f-7652-5aa6-bd6a-a6544a393e83
 		summarizeBy: none
 		sourceColumn: yq_order
 
-	column Quý–Năm
+	column 'Quý–Năm'
 		dataType: string
-		lineageTag: c7387572-76eb-498b-be52-09f6523e0c8b
+		lineageTag: cd367be6-3b96-5b13-ad8f-87361614a34e
 		summarizeBy: none
 		sourceColumn: year_quarter_vi
 		sortByColumn: yq_order
@@ -71,17 +72,9 @@ table dim_year_month
 	column 'Số quý'
 		dataType: int64
 		isHidden
-		lineageTag: 96167908-64be-4f7a-b5c1-9a676e04b238
+		lineageTag: 2d4fd2aa-9711-5ef9-9ad7-1a0302c02e47
 		summarizeBy: none
 		sourceColumn: quarter
-
-	column month_name
-		dataType: string
-		lineageTag: d50ff9e7-900e-4efa-947f-5dbd4a5e2021
-		summarizeBy: none
-		sourceColumn: month_name
-
-		annotation SummarizationSetBy = Automatic
 
 	partition dim_year_month = m
 		mode: import
@@ -95,4 +88,3 @@ table dim_year_month
 				    AddedYQVi = Table.AddColumn(AddedYQOrd, "year_quarter_vi", each Text.From([year]) & "-" & Text.From([quarter_name]), type text)
 				in
 				    AddedYQVi
-

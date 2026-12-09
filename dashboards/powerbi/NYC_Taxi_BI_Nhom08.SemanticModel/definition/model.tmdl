@@ -6,14 +6,18 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["dim_year_month","dim_location","cube_trip_revenue","cube_pickup_dropoff_time","cube_passenger_rate","agg_revenue_daily_borough_vendor","agg_revenue_location_vendor_hourly","agg_routes_monthly","agg_zone_spatial","_PhanRa_T5_T6","_Measures","ExportFolderPath"]
+annotation PBI_QueryOrder = ["dim_year_month", "dim_date", "dim_borough", "dim_vendor", "dim_location", "dim_role", "cube_trip_revenue", "cube_pickup_dropoff_time", "cube_passenger_rate", "agg_revenue_daily_borough_vendor", "agg_revenue_location_vendor_hourly", "agg_routes_monthly", "agg_zone_spatial", "_PhanRa_T5_T6", "etl_batch_run", "etl_dq_rules", "etl_dq_audit_log", "ai_executive_summary", "ai_daily_forecast_anomaly", "_Measures", "ExportFolderPath"]
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table dim_year_month
+ref table dim_date
+ref table dim_borough
+ref table dim_vendor
 ref table dim_location
+ref table dim_role
 ref table cube_trip_revenue
 ref table cube_pickup_dropoff_time
 ref table cube_passenger_rate
@@ -22,8 +26,9 @@ ref table agg_revenue_location_vendor_hourly
 ref table agg_routes_monthly
 ref table agg_zone_spatial
 ref table _PhanRa_T5_T6
+ref table etl_batch_run
+ref table etl_dq_rules
+ref table etl_dq_audit_log
+ref table ai_executive_summary
+ref table ai_daily_forecast_anomaly
 ref table _Measures
-ref table DateTableTemplate_e50258c0-d197-4d8c-9aee-13c37ee1c066
-ref table LocalDateTable_2fb56fc2-04d1-4751-a3dc-88c5a943281b
-ref table LocalDateTable_b92be5eb-5706-431f-bfaf-7a8e53747181
-

@@ -1,20 +1,21 @@
 # Thiết kế Giao diện Dashboard Power BI (Dashboard UI Wireframe & Spec)
 
-Tài liệu này đáp ứng yêu cầu *"Design dashboard user interfaces"* (trang 2 đề bài **CSC12107**), mô tả chi tiết cấu trúc kết nối nguồn dữ liệu `.parquet` từ tầng `dds` / `olap` và bố cục wireframe **4 trang báo cáo tương tác** trên Power BI Desktop.
+Tài liệu này đáp ứng yêu cầu *"Design dashboard user interfaces"* (trang 2 đề bài **CSC12107**), mô tả chi tiết cấu trúc kết nối nguồn dữ liệu `.parquet` từ tầng `dds` / `olap` / `etl` và bố cục **6 trang báo cáo tương tác** (5 trang nghiệp vụ + 1 trang Giám sát ETL & Audit DQ cô lập) trên Power BI Desktop (định dạng chuẩn **v4.2 TMDL + v4.0 PBIR**).
 
 ---
 
 ## 1. Kiến trúc Kết nối & Mô hình Ngữ nghĩa (Power BI Semantic Model)
 
-- **Nguồn dữ liệu:** Kết nối trực tiếp vào thư mục `data/exports/parquet/` bằng **Get Data → File → Parquet** (theo Seminar Topic 3 bản DuckDB):
-  - 7 bảng Dimension: `dim_date.parquet`, `dim_time.parquet`, `dim_location.parquet`, `dim_vendor.parquet`, `dim_payment_type.parquet`, `dim_rate_code.parquet`, `dim_passenger_group.parquet`.
-  - Các bảng tổng hợp & OLAP Cube: `cube_trip_revenue.parquet`, `cube_pickup_dropoff_time.parquet`, `cube_passenger_rate.parquet`, `agg_revenue_location_vendor_hourly.parquet`, `agg_revenue_daily_borough_vendor.parquet`, `agg_routes_monthly.parquet`, `agg_zone_spatial.parquet`.
-  - Tệp bản đồ hình học: `taxi_zones_wgs84.geojson` (263 polygon chuẩn `EPSG:4326`) dùng cho Shape Map / Azure Map / Icon Map nối qua `LocationID`.
-- **Bộ lọc toàn cục (Global Slicers đồng bộ trên đầu mọi trang):** `Năm (2024 / 2025)`, `Tháng (1–12)`, `Borough`, `Vendor (CMT / Curb-VTS / Myle / Helix)`, `Payment Type`.
+- **Nguồn dữ liệu:** Kết nối trực tiếp vào thư mục `data/exports/parquet/` (tham số `ExportFolderPath`) gồm **20 tệp xuất** (18 Parquet ZSTD + `taxi_zones_wgs84.geojson` + `taxi_zones_wgs84.topojson`):
+  - **Conformed Dimensions (6 bảng trong Semantic Model):** `dim_year_month` (24 tháng 2024–2025), `dim_date` (lọc `DateKey 20240101..20251231`, loại sentinel `1900-01-01`, bật **Mark as Date Table**, tắt Auto Date/Time → `0` bảng `LocalDateTable_*`), `dim_borough`, `dim_vendor`, `dim_location` (tâm hình học Shapely WGS84), `dim_role` (`Đón khách / Trả khách`).
+  - **Các bảng tổng hợp & OLAP Cube (7 bảng):** `cube_trip_revenue`, `cube_pickup_dropoff_time`, `cube_passenger_rate`, `agg_revenue_location_vendor_hourly`, `agg_revenue_daily_borough_vendor`, `agg_routes_monthly` (phân biệt `#LocationID`), `agg_zone_spatial`.
+  - **Nhánh Kiểm toán ETL cô lập (3 bảng cho Trang 6, `0` quan hệ sang Star Schema nghiệp vụ):** `etl_batch_run`, `etl_dq_rules` (9 quy tắc động nhóm R/A/F), `etl_dq_audit_log` (Reject Sev 4–5 & Suspect Sev 1–3).
+  - **Tệp bản đồ hình học:** `taxi_zones_wgs84.geojson` và `taxi_zones_wgs84.topojson` (263 đa giác chuẩn `EPSG:4326`) sẵn sàng cho Bubble Map tâm Shapely hoặc Shape Map Choropleth.
+- **Bộ lọc đồng bộ & Drill-through:** Toàn bộ Slicer dùng Conformed Dimensions (`dim_year_month`, `dim_borough`, `dim_vendor`, `dim_role`) nên lọc chéo 100% biểu đồ trên trang; hỗ trợ **Drill-through** trực tiếp từ Trang 1 sang **Trang 4** (`Quận`, `Tháng–Năm`) và **Trang 5** (`Quận`, `Nhà cung cấp`, `Tháng–Năm`).
 
 ---
 
-## 2. Bố cục Wireframe 4 Trang Dashboard
+## 2. Bố cục Wireframe 6 Trang Dashboard
 
 ### Trang 1: Tổng quan Điều hành & Hiệu suất Vận chuyển (Executive Overview)
 *Phục vụ: **BR-01, BR-02, BR-06 (Basic 1, 2, 6, 8)** & **AR-04 (Advanced 4 – MoM/YoY)***
@@ -92,9 +93,45 @@ Tài liệu này đáp ứng yêu cầu *"Design dashboard user interfaces"* (tr
 +-----------------------------------------------------------------+---------------------------------+
 ```
 
+### Trang 5: Doanh thu & Hành khách theo Ngày, 24 Giờ và Nhà cung cấp (Drill-through Target)
+*Phục vụ: **BR-01 (Ngày → Tháng → Quý → Năm)**, **BR-02**, **BR-07** & **Drill-through (`Quận`, `Nhà cung cấp`, `Tháng–Năm`)***
+
+```text
++---------------------------------------------------------------------------------------------------+
+| Slicers: [Năm v] [Tháng v] [Quận đón v] [Nhà cung cấp v] [Giờ 0–23h v]   (Drill-through Target)   |
++---------------------------------------------+-----------------------------------------------------+
+| COMBO CHART THEO NGÀY (dim_date Date Table) | BIỂU ĐỒ CỘT CHỒNG 24 GIỜ THEO 4 HÃNG (BR-02)        |
+| Số chuyến + Hành khách + Doanh thu từng ngày| Trục X: Giờ 00 -> 23 | Chuỗi: CMT, VTS/Curb,        |
+| Hỗ trợ Drill-up: Ngày > Tháng > Quý > Năm   | Myle, Helix (đồng bộ qua dim_vendor)                |
++---------------------------------------------+-----------------------------------------------------+
+| BẢNG TRA CỨU CHI TIẾT: QUẬN x KHU VỰC ĐÓN x NHÀ CUNG CẤP x GIỜ (0–23h)                            |
+| Quận | Khu vực đón | Nhà cung cấp | Giờ | Số chuyến theo giờ | Doanh thu theo giờ | DT BQ/chuyến |
++---------------------------------------------------------------------------------------------------+
+```
+
+### Trang 6: Giám sát Vận hành ETL & Kiểm toán Chất lượng Dữ liệu (Severity 1–5 · Cô lập)
+*Phục vụ: **Quản trị Chất lượng Dữ liệu (Bonus Audit Tuần 9–10)** — tách biệt hoàn toàn khỏi Star Schema nghiệp vụ*
+
+```text
++---------------------------------------------------------------------------------------------------+
+| [GIÁM SÁT ETL & AUDIT DQ (SEVERITY 1-5)]  Slicers: [Năm nguồn v] [Nhánh Reject/Suspect v] [R/A/F] |
++---------------------+---------------------+---------------------+---------------------+-----------+
+| Mẻ nạp thành công   | Tổng dòng đọc thô   | Tỷ lệ sạch vào DDS  | Cách ly (Reject 4-5)| Suspect   |
+| (24 tệp stage_trips)| (89,892,322)        | (99.9957%)          | (3,874 dòng)        | (Sev 1-3) |
++---------------------+---------------------+---------------------+---------------------+-----------+
+| BIỂU ĐỒ CỘT NGANG: PHÁT HIỆN THEO QUY TẮC   | BIỂU ĐỒ CỘT: XU HƯỚNG CẢNH BÁO THEO 24 TỆP THÁNG    |
+| Phân bố lượt phát hiện theo Mã quy tắc      | So sánh xu hướng Reject vs Suspect theo từng kỳ     |
+| × Mức độ nghiêm trọng (Severity 1–5)        | tệp tháng (2024-01 → 2025-12)                       |
++---------------------------------------------+-----------------------------------------------------+
+| DANH MỤC 9 QUY TẮC DQ ĐỘNG (etl.dq_rules)   | NHẬT KÝ MẺ NẠP TỆP NGUỒN (etl.batch_run)            |
+| Mã | Severity | Hành động | Bật | Lượt | Mô | Kỳ tệp | Bước nạp | Trạng thái | Đọc | Sạch | Cách  |
++---------------------------------------------+-----------------------------------------------------+
+```
+
 ---
 
 ## 3. Nguyên tắc Thiết kế UX & Nhất quán Dữ liệu
-- **Minh bạch mẫu số & dữ liệu thiếu:** Mọi biểu đồ hành khách kèm chỉ số `% Missing`; mọi biểu đồ Tip/Tốc độ ghi chú rõ phạm vi lọc (`Credit Card`, `<= 80 mph`) và hiển thị số chuyến đủ điều kiện.
-- **Bảo toàn đối soát 100%:** Các mã `264 (Unknown)` và `265 (Outside NYC)` được hiển thị rõ bằng thẻ Card cạnh bản đồ GIS để tổng khối lượng trên trang luôn khớp 100% với tổng thành phố.
-- **Tối ưu hiệu năng:** Mọi biểu đồ tổng hợp đọc trực tiếp từ các bảng `olap.cube_*` và `olap.agg_*` (kích thước chỉ vài MB) nên thao tác lọc/drill-down trên Power BI phản hồi tức thì `< 1 giây`.
+- **Công thức gia quyền chuẩn & minh bạch mẫu số:** AR-01 dùng **Tip gia quyền = `SUM(tip)/SUM(fare)`** và **Tốc độ gia quyền = `SUM(dist)/SUM(hours)`** kèm Cự ly sạch (`is_speed_eligible`), loại bỏ hoàn toàn sai lệch outlier `>100%`; mọi biểu đồ hành khách hiển thị song song `% Khuyết hành khách`.
+- **Nhận định động theo ngữ cảnh:** Trang 1 và Trang 4 sử dụng thẻ `multiRowCard` với DAX động tự cập nhật theo Slicer / Drill-through, không chèn số liệu tĩnh dễ lệch khi lọc.
+- **Bảo toàn đối soát 100%:** Các mã `264 (Unknown)` và `265 (Outside NYC)` hiển thị bằng thẻ Card tự chuyển Đón/Trả cạnh bản đồ GIS để tổng khối lượng luôn khớp 100% với tổng thành phố.
+- **Tối ưu hiệu năng:** Toàn bộ 6 trang đọc từ các bảng `olap.cube_*`, `olap.agg_*` và `etl_*` nén Parquet ZSTD (chỉ vài MB), bảo đảm phản hồi lọc/drill-down `< 1 giây`.
