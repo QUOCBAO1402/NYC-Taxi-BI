@@ -4,10 +4,10 @@
   "position": {
     "x": 772,
     "y": 10,
-    "z": 1000,
-    "height": 54,
+    "z": 2000,
+    "height": 58,
     "width": 236,
-    "tabOrder": 1000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "slicer",
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Phạm vi địa lý (mặc định Toàn NYC)'"
+                  "Value": "'Phạm vi địa lý'"
                 }
               }
             },

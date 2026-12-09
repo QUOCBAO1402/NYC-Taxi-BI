@@ -581,84 +581,108 @@
       "payment_type_name": "Credit card",
       "trip_count": 30451248,
       "trip_share_pct": 73.97,
-      "net_revenue_usd": 910849201.96
+      "net_revenue_usd": 910849201.96,
+      "avg_rev_per_trip": 29.91,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2024,
       "payment_type_name": "Cash",
       "trip_count": 5540010,
       "trip_share_pct": 13.46,
-      "net_revenue_usd": 129985048.42
+      "net_revenue_usd": 129985048.42,
+      "avg_rev_per_trip": 23.46,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2024,
       "payment_type_name": "Flex Fare trip",
       "trip_count": 4090644,
       "trip_share_pct": 9.94,
-      "net_revenue_usd": 100667321.62
+      "net_revenue_usd": 100667321.62,
+      "avg_rev_per_trip": 24.61,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2024,
       "payment_type_name": "Dispute",
       "trip_count": 794474,
       "trip_share_pct": 1.93,
-      "net_revenue_usd": 1617102.11
+      "net_revenue_usd": 1617102.11,
+      "avg_rev_per_trip": 2.04,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2024,
       "payment_type_name": "No charge",
       "trip_count": 291726,
       "trip_share_pct": 0.71,
-      "net_revenue_usd": 2702453.12
+      "net_revenue_usd": 2702453.12,
+      "avg_rev_per_trip": 9.26,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2024,
       "payment_type_name": "Unknown",
       "trip_count": 4,
       "trip_share_pct": 0.0,
-      "net_revenue_usd": 62.0
+      "net_revenue_usd": 62.0,
+      "avg_rev_per_trip": 15.5,
+      "rpt_cbd_fee": 0.0
     },
     {
       "year": 2025,
       "payment_type_name": "Credit card",
       "trip_count": 31053019,
       "trip_share_pct": 63.74,
-      "net_revenue_usd": 939157777.5
+      "net_revenue_usd": 939157777.5,
+      "avg_rev_per_trip": 30.24,
+      "rpt_cbd_fee": 0.5574
     },
     {
       "year": 2025,
       "payment_type_name": "Flex Fare trip",
       "trip_count": 11610722,
       "trip_share_pct": 23.83,
-      "net_revenue_usd": 259941268.59
+      "net_revenue_usd": 259941268.59,
+      "avg_rev_per_trip": 22.39,
+      "rpt_cbd_fee": 0.533
     },
     {
       "year": 2025,
       "payment_type_name": "Cash",
       "trip_count": 4654260,
       "trip_share_pct": 9.55,
-      "net_revenue_usd": 107146966.15
+      "net_revenue_usd": 107146966.15,
+      "avg_rev_per_trip": 23.02,
+      "rpt_cbd_fee": 0.4725
     },
     {
       "year": 2025,
       "payment_type_name": "Dispute",
       "trip_count": 1094197,
       "trip_share_pct": 2.25,
-      "net_revenue_usd": 2410622.79
+      "net_revenue_usd": 2410622.79,
+      "avg_rev_per_trip": 2.2,
+      "rpt_cbd_fee": 0.0407
     },
     {
       "year": 2025,
       "payment_type_name": "No charge",
       "trip_count": 308141,
       "trip_share_pct": 0.63,
-      "net_revenue_usd": 2347683.85
+      "net_revenue_usd": 2347683.85,
+      "avg_rev_per_trip": 7.62,
+      "rpt_cbd_fee": 0.1763
     },
     {
       "year": 2025,
       "payment_type_name": "Unknown",
       "trip_count": 3,
       "trip_share_pct": 0.0,
-      "net_revenue_usd": 71.99
+      "net_revenue_usd": 71.99,
+      "avg_rev_per_trip": 24.0,
+      "rpt_cbd_fee": 0.25
     }
   ],
   "br04_by_timeofday": [
@@ -814,42 +838,42 @@
       "passenger_group_name": "1 Hành khách (Solo)",
       "trip_count": 58044533,
       "share_pct": 64.57,
-      "avg_distance_miles": 3.41,
+      "avg_distance_miles": 3.3,
       "avg_rev_per_trip": 27.51
     },
     {
       "passenger_group_name": "Khuyết thông tin (NULL)",
       "trip_count": 15701366,
       "share_pct": 17.47,
-      "avg_distance_miles": 17.69,
+      "avg_distance_miles": 3.66,
       "avg_rev_per_trip": 22.97
     },
     {
       "passenger_group_name": "Nhóm 2–4 Hành khách",
       "trip_count": 14670557,
       "share_pct": 16.32,
-      "avg_distance_miles": 3.97,
+      "avg_distance_miles": 4.02,
       "avg_rev_per_trip": 31.37
     },
     {
       "passenger_group_name": "Nhóm 5–6 Hành khách",
       "trip_count": 810162,
       "share_pct": 0.9,
-      "avg_distance_miles": 3.16,
+      "avg_distance_miles": 3.18,
       "avg_rev_per_trip": 27.47
     },
     {
       "passenger_group_name": "Ghi nhận 0 Hành khách",
       "trip_count": 661400,
       "share_pct": 0.74,
-      "avg_distance_miles": 2.64,
+      "avg_distance_miles": 2.75,
       "avg_rev_per_trip": 25.55
     },
     {
       "passenger_group_name": "Ngoài chuẩn (<0 hoặc >6 khách)",
       "trip_count": 430,
       "share_pct": 0.0,
-      "avg_distance_miles": 3.66,
+      "avg_distance_miles": 7.62,
       "avg_rev_per_trip": 88.71
     }
   ],
@@ -900,105 +924,135 @@
   "br06_top15_routes": [
     {
       "route_rank": 1,
-      "route_label": "Upper East Side South (Manhattan) -> Upper East Side North (Manhattan)",
+      "pickup_location_id": 237,
+      "dropoff_location_id": 236,
+      "route_label": "Upper East Side South (Manhattan, #237) -> Upper East Side North (Manhattan, #236)",
       "total_trips": 582155,
       "total_revenue_usd": 8993299.37,
       "avg_rev_per_trip": 15.45
     },
     {
       "route_rank": 2,
-      "route_label": "Upper East Side North (Manhattan) -> Upper East Side South (Manhattan)",
+      "pickup_location_id": 236,
+      "dropoff_location_id": 237,
+      "route_label": "Upper East Side North (Manhattan, #236) -> Upper East Side South (Manhattan, #237)",
       "total_trips": 500894,
       "total_revenue_usd": 7934182.39,
       "avg_rev_per_trip": 15.84
     },
     {
       "route_rank": 3,
-      "route_label": "Upper East Side South (Manhattan) -> Upper East Side South (Manhattan)",
+      "pickup_location_id": 237,
+      "dropoff_location_id": 237,
+      "route_label": "Upper East Side South (Manhattan, #237) -> Upper East Side South (Manhattan, #237)",
       "total_trips": 412662,
       "total_revenue_usd": 5642717.13,
       "avg_rev_per_trip": 13.67
     },
     {
       "route_rank": 4,
-      "route_label": "Upper East Side North (Manhattan) -> Upper East Side North (Manhattan)",
+      "pickup_location_id": 236,
+      "dropoff_location_id": 236,
+      "route_label": "Upper East Side North (Manhattan, #236) -> Upper East Side North (Manhattan, #236)",
       "total_trips": 389162,
       "total_revenue_usd": 5062821.45,
       "avg_rev_per_trip": 13.01
     },
     {
       "route_rank": 5,
-      "route_label": "Midtown Center (Manhattan) -> Upper East Side South (Manhattan)",
+      "pickup_location_id": 161,
+      "dropoff_location_id": 237,
+      "route_label": "Midtown Center (Manhattan, #161) -> Upper East Side South (Manhattan, #237)",
       "total_trips": 274950,
       "total_revenue_usd": 4835829.55,
       "avg_rev_per_trip": 17.59
     },
     {
       "route_rank": 6,
-      "route_label": "Upper East Side South (Manhattan) -> Midtown Center (Manhattan)",
+      "pickup_location_id": 237,
+      "dropoff_location_id": 161,
+      "route_label": "Upper East Side South (Manhattan, #237) -> Midtown Center (Manhattan, #161)",
       "total_trips": 250864,
       "total_revenue_usd": 4410970.95,
       "avg_rev_per_trip": 17.58
     },
     {
       "route_rank": 7,
-      "route_label": "Midtown Center (Manhattan) -> Upper East Side North (Manhattan)",
+      "pickup_location_id": 161,
+      "dropoff_location_id": 236,
+      "route_label": "Midtown Center (Manhattan, #161) -> Upper East Side North (Manhattan, #236)",
       "total_trips": 225171,
       "total_revenue_usd": 5033077.95,
       "avg_rev_per_trip": 22.35
     },
     {
       "route_rank": 8,
-      "route_label": "Upper East Side South (Manhattan) -> Midtown East (Manhattan)",
+      "pickup_location_id": 237,
+      "dropoff_location_id": 162,
+      "route_label": "Upper East Side South (Manhattan, #237) -> Midtown East (Manhattan, #162)",
       "total_trips": 214794,
       "total_revenue_usd": 3545153.82,
       "avg_rev_per_trip": 16.5
     },
     {
       "route_rank": 9,
-      "route_label": "JFK Airport (Queens) -> JFK Airport (Queens)",
+      "pickup_location_id": 132,
+      "dropoff_location_id": 132,
+      "route_label": "JFK Airport (Queens, #132) -> JFK Airport (Queens, #132)",
       "total_trips": 211046,
       "total_revenue_usd": 7622628.04,
       "avg_rev_per_trip": 36.12
     },
     {
       "route_rank": 10,
-      "route_label": "Lincoln Square East (Manhattan) -> Upper West Side South (Manhattan)",
+      "pickup_location_id": 142,
+      "dropoff_location_id": 239,
+      "route_label": "Lincoln Square East (Manhattan, #142) -> Upper West Side South (Manhattan, #239)",
       "total_trips": 210643,
       "total_revenue_usd": 3095747.61,
       "avg_rev_per_trip": 14.7
     },
     {
       "route_rank": 11,
-      "route_label": "Upper West Side South (Manhattan) -> Lincoln Square East (Manhattan)",
+      "pickup_location_id": 239,
+      "dropoff_location_id": 142,
+      "route_label": "Upper West Side South (Manhattan, #239) -> Lincoln Square East (Manhattan, #142)",
       "total_trips": 208016,
       "total_revenue_usd": 2958338.36,
       "avg_rev_per_trip": 14.22
     },
     {
       "route_rank": 12,
-      "route_label": "Upper West Side South (Manhattan) -> Upper West Side North (Manhattan)",
+      "pickup_location_id": 239,
+      "dropoff_location_id": 238,
+      "route_label": "Upper West Side South (Manhattan, #239) -> Upper West Side North (Manhattan, #238)",
       "total_trips": 202831,
       "total_revenue_usd": 2738024.43,
       "avg_rev_per_trip": 13.5
     },
     {
       "route_rank": 13,
-      "route_label": "Upper East Side North (Manhattan) -> Midtown Center (Manhattan)",
+      "pickup_location_id": 236,
+      "dropoff_location_id": 161,
+      "route_label": "Upper East Side North (Manhattan, #236) -> Midtown Center (Manhattan, #161)",
       "total_trips": 193112,
       "total_revenue_usd": 4299701.25,
       "avg_rev_per_trip": 22.27
     },
     {
       "route_rank": 14,
-      "route_label": "Lenox Hill West (Manhattan) -> Upper East Side North (Manhattan)",
+      "pickup_location_id": 141,
+      "dropoff_location_id": 236,
+      "route_label": "Lenox Hill West (Manhattan, #141) -> Upper East Side North (Manhattan, #236)",
       "total_trips": 188811,
       "total_revenue_usd": 2897085.15,
       "avg_rev_per_trip": 15.34
     },
     {
       "route_rank": 15,
-      "route_label": "Penn Station/Madison Sq West (Manhattan) -> Times Sq/Theatre District (Manhattan)",
+      "pickup_location_id": 186,
+      "dropoff_location_id": 230,
+      "route_label": "Penn Station/Madison Sq West (Manhattan, #186) -> Times Sq/Theatre District (Manhattan, #230)",
       "total_trips": 182851,
       "total_revenue_usd": 3700247.53,
       "avg_rev_per_trip": 20.24
@@ -1009,9 +1063,12 @@
       "rate_code_name": "Standard rate",
       "trip_count": 68942125,
       "tip_eligible_trips": 57109508,
-      "avg_tip_pct": 26.02,
+      "weighted_tip_pct": 23.7,
+      "median_tip_pct": 26.61,
+      "unweighted_mean_tip_pct": 26.02,
       "speed_eligible_trips": 67863759,
-      "avg_speed_mph": 10.21,
+      "weighted_speed_mph": 10.39,
+      "unweighted_mean_speed_mph": 10.21,
       "avg_distance_miles": 2.66,
       "avg_rev_per_trip": 24.65
     },
@@ -1019,9 +1076,12 @@
       "rate_code_name": "Unknown / Missing Rate Code",
       "trip_count": 15701366,
       "tip_eligible_trips": 0,
-      "avg_tip_pct": null,
+      "weighted_tip_pct": null,
+      "median_tip_pct": null,
+      "unweighted_mean_tip_pct": null,
       "speed_eligible_trips": 14516775,
-      "avg_speed_mph": 11.78,
+      "weighted_speed_mph": 12.17,
+      "unweighted_mean_speed_mph": 11.78,
       "avg_distance_miles": 3.66,
       "avg_rev_per_trip": 22.97
     },
@@ -1029,9 +1089,12 @@
       "rate_code_name": "JFK (Flat Rate)",
       "trip_count": 2704779,
       "tip_eligible_trips": 2150526,
-      "avg_tip_pct": 20.03,
+      "weighted_tip_pct": 20.03,
+      "median_tip_pct": 23.13,
+      "unweighted_mean_tip_pct": 20.03,
       "speed_eligible_trips": 2615173,
-      "avg_speed_mph": 22.19,
+      "weighted_speed_mph": 20.18,
+      "unweighted_mean_speed_mph": 22.19,
       "avg_distance_miles": 17.69,
       "avg_rev_per_trip": 87.65
     },
@@ -1039,9 +1102,12 @@
       "rate_code_name": "Null or Unknown rate",
       "trip_count": 1271194,
       "tip_eligible_trips": 1267025,
-      "avg_tip_pct": 0.0,
+      "weighted_tip_pct": 0.0,
+      "median_tip_pct": 0.0,
+      "unweighted_mean_tip_pct": 0.0,
       "speed_eligible_trips": 1226117,
-      "avg_speed_mph": 10.34,
+      "weighted_speed_mph": 9.92,
+      "unweighted_mean_speed_mph": 10.34,
       "avg_distance_miles": 8.46,
       "avg_rev_per_trip": 36.57
     },
@@ -1049,9 +1115,12 @@
       "rate_code_name": "Negotiated fare",
       "trip_count": 770350,
       "tip_eligible_trips": 630267,
-      "avg_tip_pct": 136.44,
+      "weighted_tip_pct": 14.94,
+      "median_tip_pct": 20.23,
+      "unweighted_mean_tip_pct": 136.44,
       "speed_eligible_trips": 452749,
-      "avg_speed_mph": 21.21,
+      "weighted_speed_mph": 19.78,
+      "unweighted_mean_speed_mph": 21.21,
       "avg_distance_miles": 9.02,
       "avg_rev_per_trip": 78.38
     },
@@ -1059,9 +1128,12 @@
       "rate_code_name": "Newark",
       "trip_count": 280641,
       "tip_eligible_trips": 190024,
-      "avg_tip_pct": 19.69,
+      "weighted_tip_pct": 19.39,
+      "median_tip_pct": 23.31,
+      "unweighted_mean_tip_pct": 19.69,
       "speed_eligible_trips": 262179,
-      "avg_speed_mph": 24.63,
+      "weighted_speed_mph": 23.45,
+      "unweighted_mean_speed_mph": 24.63,
       "avg_distance_miles": 14.86,
       "avg_rev_per_trip": 93.51
     },
@@ -1069,9 +1141,12 @@
       "rate_code_name": "Nassau or Westchester",
       "trip_count": 217866,
       "tip_eligible_trips": 153894,
-      "avg_tip_pct": 16.21,
+      "weighted_tip_pct": 15.02,
+      "median_tip_pct": 20.42,
+      "unweighted_mean_tip_pct": 16.21,
       "speed_eligible_trips": 216130,
-      "avg_speed_mph": 29.53,
+      "weighted_speed_mph": 27.91,
+      "unweighted_mean_speed_mph": 29.53,
       "avg_distance_miles": 20.92,
       "avg_rev_per_trip": 123.05
     },
@@ -1079,9 +1154,12 @@
       "rate_code_name": "Group ride",
       "trip_count": 127,
       "tip_eligible_trips": 7,
-      "avg_tip_pct": 327.28,
+      "weighted_tip_pct": 267.07,
+      "median_tip_pct": 142.86,
+      "unweighted_mean_tip_pct": 327.28,
       "speed_eligible_trips": 34,
-      "avg_speed_mph": 13.98,
+      "weighted_speed_mph": 0.53,
+      "unweighted_mean_speed_mph": 13.98,
       "avg_distance_miles": 1.16,
       "avg_rev_per_trip": 75.49
     }
@@ -1107,6 +1185,8 @@
       "june_days": 30,
       "may_weekends": 8,
       "june_weekends": 10,
+      "may_holidays": 1,
+      "june_holidays": 1,
       "may_rev_per_day": 3408414.67,
       "june_rev_per_day": 3295136.42,
       "rev_per_day_pct_change": -3.32
@@ -1131,6 +1211,8 @@
       "june_days": 30,
       "may_weekends": 9,
       "june_weekends": 9,
+      "may_holidays": 1,
+      "june_holidays": 1,
       "may_rev_per_day": 3981544.41,
       "june_rev_per_day": 3946255.62,
       "rev_per_day_pct_change": -0.89
@@ -1150,8 +1232,9 @@
       "rpt_congestion": 2.0104,
       "rpt_airport_fee": 0.1324,
       "rpt_cbd_fee": 0.0,
-      "avg_distance_miles": 4.976,
-      "avg_duration_min": 17.47
+      "rpt_residual": -0.2767,
+      "avg_distance_miles": 3.427,
+      "avg_duration_min": 17.6
     },
     {
       "year": 2025,
@@ -1166,8 +1249,9 @@
       "rpt_congestion": 1.6629,
       "rpt_airport_fee": 0.1106,
       "rpt_cbd_fee": 0.5295,
-      "avg_distance_miles": 6.843,
-      "avg_duration_min": 17.36
+      "rpt_residual": 0.2528,
+      "avg_distance_miles": 3.513,
+      "avg_duration_min": 17.64
     }
   ],
   "ar03_rpt_components_monthly": [
@@ -1934,6 +2018,89 @@
       "pickup_weekend": 1185530,
       "dropoff_weekday": 2943230,
       "dropoff_weekend": 1241256
+    }
+  ],
+  "dq_audit_summary": [
+    {
+      "rule_code": "R02_DROPOFF_BEFORE_PICKUP",
+      "rule_group": "R",
+      "severity_level": 5,
+      "action": "REJECT",
+      "total_affected_rows": 3810,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.0042
+    },
+    {
+      "rule_code": "R01_OUTSIDE_SCOPE",
+      "rule_group": "R",
+      "severity_level": 5,
+      "action": "REJECT",
+      "total_affected_rows": 59,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.0001
+    },
+    {
+      "rule_code": "R03_EXACT_DUPLICATE",
+      "rule_group": "R",
+      "severity_level": 4,
+      "action": "REJECT",
+      "total_affected_rows": 5,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.0
+    },
+    {
+      "rule_code": "A01_SPEED_OVER_80_MPH",
+      "rule_group": "A",
+      "severity_level": 3,
+      "action": "SUSPECT",
+      "total_affected_rows": 26943,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.03
+    },
+    {
+      "rule_code": "A02_EXTREME_DISTANCE",
+      "rule_group": "A",
+      "severity_level": 3,
+      "action": "SUSPECT",
+      "total_affected_rows": 4483,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.005
+    },
+    {
+      "rule_code": "A03_NON_POSITIVE_DISTANCE",
+      "rule_group": "A",
+      "severity_level": 2,
+      "action": "SUSPECT",
+      "total_affected_rows": 2179246,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 2.4243
+    },
+    {
+      "rule_code": "F01_NON_POSITIVE_TOTAL",
+      "rule_group": "F",
+      "severity_level": 2,
+      "action": "SUSPECT",
+      "total_affected_rows": 1594801,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 1.7741
+    },
+    {
+      "rule_code": "F03_MISSING_PASSENGER",
+      "rule_group": "F",
+      "severity_level": 1,
+      "action": "SUSPECT",
+      "total_affected_rows": 15701366,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 17.4669
+    },
+    {
+      "rule_code": "F02_ZERO_PASSENGER",
+      "rule_group": "F",
+      "severity_level": 1,
+      "action": "SUSPECT",
+      "total_affected_rows": 661400,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.7358
     }
   ]
 }

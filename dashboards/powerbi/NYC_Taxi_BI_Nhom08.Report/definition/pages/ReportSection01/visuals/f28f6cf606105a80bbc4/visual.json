@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "f28f6cf606105a80bbc4",
   "position": {
-    "x": 16,
-    "y": 458,
-    "z": 14000,
-    "height": 250,
-    "width": 756,
-    "tabOrder": 14000
+    "x": 14,
+    "y": 496,
+    "z": 15000,
+    "height": 218,
+    "width": 758,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "tableEx",
@@ -26,7 +26,8 @@
                   "Property": "Hạng (Top 15)"
                 }
               },
-              "queryRef": "_Measures.Hạng (Top 15)"
+              "queryRef": "_Measures.Hạng (Top 15)",
+              "displayName": "Hạng"
             },
             {
               "field": {
@@ -52,7 +53,8 @@
                   "Property": "Lượt di chuyển (Top 15)"
                 }
               },
-              "queryRef": "_Measures.Lượt di chuyển (Top 15)"
+              "queryRef": "_Measures.Lượt di chuyển (Top 15)",
+              "displayName": "Số chuyến"
             },
             {
               "field": {
@@ -65,7 +67,8 @@
                   "Property": "Doanh thu tuyến (Top 15)"
                 }
               },
-              "queryRef": "_Measures.Doanh thu tuyến (Top 15)"
+              "queryRef": "_Measures.Doanh thu tuyến (Top 15)",
+              "displayName": "Doanh thu"
             },
             {
               "field": {
@@ -78,7 +81,8 @@
                   "Property": "Bình quân/chuyến (Top 15)"
                 }
               },
-              "queryRef": "_Measures.Bình quân/chuyến (Top 15)"
+              "queryRef": "_Measures.Bình quân/chuyến (Top 15)",
+              "displayName": "BQ/chuyến"
             }
           ]
         }

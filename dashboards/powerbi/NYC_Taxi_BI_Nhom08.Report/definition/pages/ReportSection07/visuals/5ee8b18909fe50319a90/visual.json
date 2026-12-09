@@ -4,10 +4,10 @@
   "position": {
     "x": 1016,
     "y": 10,
-    "z": 2000,
-    "height": 54,
+    "z": 3000,
+    "height": 58,
     "width": 248,
-    "tabOrder": 2000
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "slicer",
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Giai đoạn (Thực tế / Dự báo 2026)'"
+                  "Value": "'Giai đoạn dữ liệu'"
                 }
               }
             },

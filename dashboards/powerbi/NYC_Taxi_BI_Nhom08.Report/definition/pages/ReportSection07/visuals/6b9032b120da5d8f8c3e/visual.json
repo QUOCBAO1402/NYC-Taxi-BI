@@ -3,11 +3,11 @@
   "name": "6b9032b120da5d8f8c3e",
   "position": {
     "x": 648,
-    "y": 74,
-    "z": 5000,
-    "height": 76,
+    "y": 76,
+    "z": 6000,
+    "height": 74,
     "width": 304,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "card",
@@ -23,10 +23,10 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Sai số Backtest Q4 (MAPE %)"
+                  "Property": "Sai số Backtest Q4 (wMAPE %)"
                 }
               },
-              "queryRef": "_Measures.Sai số Backtest Q4 (MAPE %)"
+              "queryRef": "_Measures.Sai số Backtest Q4 (wMAPE %)"
             }
           ]
         }
@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sai số kiểm định Q4/2025 (MAPE)'"
+                  "Value": "'Sai số Backtest Q4 (wMAPE · 1-step)'"
                 }
               }
             },
@@ -65,7 +65,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9.5D"
+                  "Value": "9.0D"
                 }
               }
             },
@@ -171,7 +171,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#D97706'"
                     }
                   }
                 }

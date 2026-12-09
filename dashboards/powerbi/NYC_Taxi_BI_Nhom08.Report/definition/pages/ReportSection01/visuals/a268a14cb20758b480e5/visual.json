@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "a268a14cb20758b480e5",
   "position": {
-    "x": 1130,
-    "y": 10,
+    "x": 1022,
+    "y": 66,
     "z": 5000,
-    "height": 54,
-    "width": 134,
+    "height": 52,
+    "width": 244,
     "tabOrder": 5000
   },
   "visual": {
@@ -48,7 +48,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Thanh toán'"
+                  "Value": "'Hình thức thanh toán'"
                 }
               }
             },

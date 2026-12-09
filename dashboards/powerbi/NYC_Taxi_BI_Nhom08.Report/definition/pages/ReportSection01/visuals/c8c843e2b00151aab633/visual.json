@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "c8c843e2b00151aab633",
   "position": {
-    "x": 16,
-    "y": 10,
+    "x": 14,
+    "y": 6,
     "z": 0,
-    "height": 54,
-    "width": 604,
+    "height": 56,
+    "width": 1252,
     "tabOrder": 0
   },
   "visual": {
@@ -20,12 +20,24 @@
               {
                 "textRuns": [
                   {
-                    "value": "TỔNG QUAN VẬN HÀNH & DOANH THU TAXI NYC (2024–2025)",
+                    "value": "PHÂN TÍCH VẬN HÀNH & DOANH THU TAXI NYC (2024–2025) — TỔNG QUAN ĐIỀU HÀNH",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontWeight": "bold",
                       "fontSize": "11.5pt",
                       "color": "#FFFFFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Trả lời BR-01, BR-02, BR-06 & BR-08 | Dữ liệu NYC TLC 01/2024 – 12/2025 (89,89 triệu chuyến hợp lệ · 4 Hãng xe · 265 Vùng)",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "8pt",
+                      "color": "#CBD5E1"
                     }
                   }
                 ]

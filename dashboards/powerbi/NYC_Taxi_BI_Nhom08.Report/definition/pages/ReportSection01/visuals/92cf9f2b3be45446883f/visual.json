@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "92cf9f2b3be45446883f",
   "position": {
-    "x": 784,
-    "y": 458,
-    "z": 15000,
-    "height": 250,
-    "width": 480,
-    "tabOrder": 15000
+    "x": 782,
+    "y": 496,
+    "z": 16000,
+    "height": 218,
+    "width": 484,
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -210,7 +210,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Doanh thu thực (USD)'"
+                  "Value": "'Doanh thu (USD)'"
                 }
               }
             }

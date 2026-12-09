@@ -490,7 +490,8 @@ VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]
 VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
 VAR _key = _yr & "|" & _bo
 VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
-RETURN COALESCE(_ai, [Tóm tắt vận hành động])
+VAR _mdl = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Mô hình AI], ai_executive_summary[summary_key], _key))
+RETURN IF(NOT ISBLANK(_ai), "[Gemini AI (" & COALESCE(_mdl, "gemini-3.5-flash-lite") & ")] " & _ai, "[DAX Động] " & [Tóm tắt vận hành động])
 // Format: @
 
 // Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)
@@ -533,10 +534,16 @@ VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC
 RETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())
 // Format: #,0
 
-// Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu
+// Chỉ số MAPE kiểm định 1-step-ahead trên Quý 4/2025 của mô hình dự báo doanh thu
 Sai số Backtest Q4 (MAPE %) =
 VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
+// Format: 0.00%
+
+// Chỉ số wMAPE = SUM(|Sai số|)/SUM(Thực tế) kiểm định 1-step-ahead trên Quý 4/2025 (ổn định cho cả quận nhỏ như Staten Island)
+Sai số Backtest Q4 (wMAPE %) =
+VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_wmape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
 // Format: 0.00%
 
 // Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7

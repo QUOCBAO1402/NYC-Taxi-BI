@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "f6a829c99cf559e28d48",
   "position": {
-    "x": 16,
-    "y": 202,
-    "z": 12000,
-    "height": 248,
-    "width": 756,
-    "tabOrder": 12000
+    "x": 14,
+    "y": 276,
+    "z": 13000,
+    "height": 216,
+    "width": 758,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
@@ -37,10 +37,10 @@
                       "Entity": "dim_year_month"
                     }
                   },
-                  "Property": "Quý–Năm"
+                  "Property": "Quý"
                 }
               },
-              "queryRef": "dim_year_month.Quý–Năm",
+              "queryRef": "dim_year_month.Quý",
               "active": true
             },
             {
@@ -252,7 +252,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Số chuyến'"
+                  "Value": "'Chuyến'"
                 }
               }
             }
@@ -279,7 +279,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Doanh thu (USD)'"
+                  "Value": "'DT (USD)'"
                 }
               }
             }

@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 424,
-    "z": 8000,
+    "z": 9000,
     "height": 282,
-    "width": 650,
-    "tabOrder": 8000
+    "width": 670,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "tableEx",
@@ -26,7 +26,8 @@
                   "Property": "Ngày"
                 }
               },
-              "queryRef": "ai_daily_forecast_anomaly.Ngày"
+              "queryRef": "ai_daily_forecast_anomaly.Ngày",
+              "displayName": "Ngày"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "Quận dự báo"
                 }
               },
-              "queryRef": "ai_daily_forecast_anomaly.Quận dự báo"
+              "queryRef": "ai_daily_forecast_anomaly.Quận dự báo",
+              "displayName": "Khu vực"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "Doanh thu thực tế (AI)"
                 }
               },
-              "queryRef": "_Measures.Doanh thu thực tế (AI)"
+              "queryRef": "_Measures.Doanh thu thực tế (AI)",
+              "displayName": "DT thực"
             },
             {
               "field": {
@@ -65,7 +68,8 @@
                   "Property": "Doanh thu dự báo (AI)"
                 }
               },
-              "queryRef": "_Measures.Doanh thu dự báo (AI)"
+              "queryRef": "_Measures.Doanh thu dự báo (AI)",
+              "displayName": "DT dự báo"
             },
             {
               "field": {
@@ -78,7 +82,8 @@
                   "Property": "Chuyến thực tế (AI)"
                 }
               },
-              "queryRef": "_Measures.Chuyến thực tế (AI)"
+              "queryRef": "_Measures.Chuyến thực tế (AI)",
+              "displayName": "Chuyến"
             },
             {
               "field": {
@@ -91,7 +96,8 @@
                   "Property": "Chỉ số Z-score"
                 }
               },
-              "queryRef": "ai_daily_forecast_anomaly.Chỉ số Z-score"
+              "queryRef": "ai_daily_forecast_anomaly.Chỉ số Z-score",
+              "displayName": "Z"
             },
             {
               "field": {
@@ -104,7 +110,8 @@
                   "Property": "Nguyên nhân bất thường"
                 }
               },
-              "queryRef": "ai_daily_forecast_anomaly.Nguyên nhân bất thường"
+              "queryRef": "ai_daily_forecast_anomaly.Nguyên nhân bất thường",
+              "displayName": "Nguyên nhân"
             }
           ]
         }

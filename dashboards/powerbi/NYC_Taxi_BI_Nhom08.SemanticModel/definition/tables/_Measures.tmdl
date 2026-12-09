@@ -57,7 +57,6 @@ table _Measures
 
 	/// Nhận định điều hành động tự cập nhật theo Slicer trên Trang 1 (Bonus Tuần 10)
 	measure 'Tóm tắt vận hành động' =
-			```
 			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), dim_year_month[Năm], ", "), "2024–2025")
 			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
 			VAR _trips = [Số chuyến]
@@ -70,13 +69,11 @@ table _Measures
 			    & FORMAT(_rev / 1000000, "#,0.0") & "M · RPT $"
 			    & FORMAT(_rpt, "0.00") & "/chuyến · Khuyết số khách "
 			    & FORMAT(_miss, "0.00%") & " (chuột phải vào Quận hoặc Tháng để Drill-through phân tích sâu)."
-			```
 		formatString: @
 		displayFolder: 01. Chỉ tiêu chính
 		lineageTag: 5109f3d2-ff39-571f-b72b-79dc77907efe
 
 	measure 'Lượt theo giờ' =
-			```
 			VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
 			RETURN CALCULATE(
 			    SUM(cube_pickup_dropoff_time[event_count]),
@@ -85,13 +82,11 @@ table _Measures
 			    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
 			    KEEPFILTERS(cube_pickup_dropoff_time[Loại ngày] <> "ALL")
 			)
-			```
 		formatString: #,0
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: 4d60b2a2-e4af-5945-aeca-968c6959df51
 
 	measure 'Lượt đón & trả' =
-			```
 			VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
 			RETURN CALCULATE(
 			    SUM(cube_pickup_dropoff_time[event_count]),
@@ -100,7 +95,6 @@ table _Measures
 			    KEEPFILTERS(cube_pickup_dropoff_time[Khung giờ] <> "ALL"),
 			    ISBLANK(cube_pickup_dropoff_time[Giờ trong ngày])
 			)
-			```
 		formatString: #,0
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: 38ffe135-85b4-563b-9dcc-d78d20aaf2cd
@@ -124,10 +118,8 @@ table _Measures
 
 	/// Tỷ lệ tăng trưởng doanh thu ngày so với cùng kỳ năm trước dùng SAMEPERIODLASTYEAR(dim_date[Ngày])
 	measure 'Tăng trưởng YoY theo ngày (%)' =
-			```
 			VAR _sply = [Doanh thu SPLY (Ngày)]
 			RETURN IF(ISBLANK(_sply), BLANK(), DIVIDE([Doanh thu theo ngày] - _sply, _sply))
-			```
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: 09006028-978e-529e-ba73-938f07d1e0f8
@@ -207,7 +199,6 @@ table _Measures
 
 	/// Xếp hạng DENSE_RANK động theo ngữ cảnh Slicer (BR-06 / Basic 7)
 	measure 'Hạng tuyến (DENSE)' =
-			```
 			VAR _cur = [Lượt di chuyển]
 			RETURN IF(
 			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]) && NOT ISBLANK(_cur),
@@ -219,24 +210,20 @@ table _Measures
 			        DENSE
 			    )
 			)
-			```
 		formatString: #,0
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: b0c7856f-4de0-5b62-a830-0c78960ad07a
 
 	/// Chỉ hiển thị hạng 1..15 (ẩn các tuyến > 15 trên bảng Top 15 động)
 	measure 'Hạng (Top 15)' =
-			```
 			VAR _r = [Hạng tuyến (DENSE)]
 			RETURN IF(NOT ISBLANK(_r) && _r <= 15, _r, BLANK())
-			```
 		formatString: #,0
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: 5596f2fb-7642-5d0d-a36e-30b0c0ef24e0
 
 	/// Số chuyến trên Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
 	measure 'Lượt di chuyển (Top 15)' =
-			```
 			IF(
 			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
 			    IF([Hạng tuyến (DENSE)] <= 15, [Lượt di chuyển], BLANK()),
@@ -245,14 +232,12 @@ table _Measures
 			        [Lượt di chuyển]
 			    )
 			)
-			```
 		formatString: #,0
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: 6b288b41-77e3-53ac-a5fd-d881d9b5e4d0
 
 	/// Doanh thu của Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
 	measure 'Doanh thu tuyến (Top 15)' =
-			```
 			IF(
 			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
 			    IF([Hạng tuyến (DENSE)] <= 15, [Doanh thu tuyến], BLANK()),
@@ -261,7 +246,6 @@ table _Measures
 			        [Doanh thu tuyến]
 			    )
 			)
-			```
 		formatString: $#,0.00
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: 0da1e05a-b55c-5540-939f-18a8bee65725
@@ -307,37 +291,29 @@ table _Measures
 
 	/// Doanh thu Tháng 5 của năm đang chọn (mặc định năm gần nhất 2025 để không cộng gộp 2 năm)
 	measure 'Doanh thu Tháng 5' =
-			```
 			VAR _yr = MAX(dim_year_month[Năm])
 			RETURN CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 5)
-			```
 		formatString: $#,0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: b6fcf635-91e0-53ff-8446-4ae28a36e863
 
 	measure 'Doanh thu Tháng 6' =
-			```
 			VAR _yr = MAX(dim_year_month[Năm])
 			RETURN CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 6)
-			```
 		formatString: $#,0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 35912440-d756-5c38-92ad-7355dfa4f71e
 
 	measure 'Số chuyến Tháng 5' =
-			```
 			VAR _yr = MAX(dim_year_month[Năm])
 			RETURN CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 5)
-			```
 		formatString: #,0
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 671a172a-d67c-53ec-b76f-0affcec115dd
 
 	measure 'Số chuyến Tháng 6' =
-			```
 			VAR _yr = MAX(dim_year_month[Năm])
 			RETURN CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[Năm] = _yr, dim_year_month[Tháng] = 6)
-			```
 		formatString: #,0
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 848ea071-38aa-5ba1-af09-675f0df45935
@@ -348,35 +324,29 @@ table _Measures
 		lineageTag: 0c5e7282-3cb6-598c-99a2-c2f14120ddb7
 
 	measure 'Tác động từ lượng chuyến' =
-			```
 			VAR _q5 = [Số chuyến Tháng 5]
 			VAR _q6 = [Số chuyến Tháng 6]
 			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
 			RETURN (_q6 - _q5) * _p5
-			```
 		formatString: $+#,0.00;-$#,0.00;$0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 727aeb1b-1c1d-5968-bfff-f47cc985c2cd
 
 	measure 'Tác động từ giá bình quân' =
-			```
 			VAR _q5 = [Số chuyến Tháng 5]
 			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
 			VAR _p6 = DIVIDE([Doanh thu Tháng 6], [Số chuyến Tháng 6])
 			RETURN _q5 * (_p6 - _p5)
-			```
 		formatString: $+#,0.00;-$#,0.00;$0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 8dbeeaba-a0fa-57cf-a481-2d8bb1da6c8f
 
 	measure 'Tác động tương tác' =
-			```
 			VAR _q5 = [Số chuyến Tháng 5]
 			VAR _q6 = [Số chuyến Tháng 6]
 			VAR _p5 = DIVIDE([Doanh thu Tháng 5], _q5)
 			VAR _p6 = DIVIDE([Doanh thu Tháng 6], _q6)
 			RETURN (_q6 - _q5) * (_p6 - _p5)
-			```
 		formatString: $+#,0.00;-$#,0.00;$0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 8f359e66-0fbf-5e32-9263-d89e078e4b28
@@ -412,7 +382,6 @@ table _Measures
 		lineageTag: 40b3cede-6b8c-5875-8041-37cad0917394
 
 	measure 'Giá trị phân rã (T5 → T6)' =
-			```
 			SWITCH(
 			    SELECTEDVALUE(_PhanRa_T5_T6[STT]),
 			    1, [Doanh thu Tháng 5],
@@ -420,130 +389,104 @@ table _Measures
 			    3, [Tác động từ giá bình quân],
 			    4, [Tác động tương tác]
 			)
-			```
 		formatString: $#,0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 7573c62a-5bcd-52ca-a153-f3516a67a7fb
 
 	measure 'Chuyến tháng trước' =
-			```
 			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
 			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
 			VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
 			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
-			```
 		formatString: #,0
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: e9d57a03-92ec-5419-90d9-922bf52865a4
 
 	measure 'Chuyến MoM (%)' =
-			```
 			VAR _prev = [Chuyến tháng trước]
 			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
-			```
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: abd7c06e-06bc-5761-b167-28478cabbd72
 
 	measure 'Chuyến MoM' =
-			```
 			VAR _val = [Chuyến MoM (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
-			```
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: d116b7e4-a1f8-5800-a182-5a83bd27b002
 
 	measure 'Chuyến cùng kỳ năm trước' =
-			```
 			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
 			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
 			VAR _prevKey = (_yr - 1) * 100 + _mo
 			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Số chuyến], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
-			```
 		formatString: #,0
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 27ec44b7-c79b-56db-a9ac-ce1e61441468
 
 	measure 'Chuyến YoY (%)' =
-			```
 			VAR _prev = [Chuyến cùng kỳ năm trước]
 			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
-			```
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 66ae2eef-dfd9-563d-a612-c6b27607bc9a
 
 	measure 'Chuyến YoY' =
-			```
 			VAR _val = [Chuyến YoY (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
-			```
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: e9e87fe7-3ded-579b-aa7b-f6cefd9e314c
 
 	measure 'Doanh thu tháng trước' =
-			```
 			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
 			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
 			VAR _prevKey = IF(_mo = 1, (_yr - 1) * 100 + 12, _yr * 100 + (_mo - 1))
 			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || (_yr = 2024 && _mo = 1), BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
-			```
 		formatString: $#,0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: deb3a8e3-24a7-5f14-b71d-01485e3a1581
 
 	measure 'Doanh thu MoM (%)' =
-			```
 			VAR _prev = [Doanh thu tháng trước]
 			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
-			```
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: a96f470c-7cd5-5c18-8f1a-989cf821afd1
 
 	measure 'Doanh thu MoM' =
-			```
 			VAR _val = [Doanh thu MoM (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
-			```
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 75f2b23c-8f59-5b7f-b6f6-0804fb129eb9
 
 	measure 'Doanh thu cùng kỳ năm trước' =
-			```
 			VAR _yr = SELECTEDVALUE(dim_year_month[Năm])
 			VAR _mo = SELECTEDVALUE(dim_year_month[Tháng])
 			VAR _prevKey = (_yr - 1) * 100 + _mo
 			RETURN IF(ISBLANK(_yr) || ISBLANK(_mo) || _yr = 2024, BLANK(), CALCULATE([Doanh thu thực (USD)], REMOVEFILTERS(dim_year_month), dim_year_month[year_month_key] = _prevKey))
-			```
 		formatString: $#,0.00
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 01915271-ac83-59ac-bda8-a95b3164a673
 
 	measure 'Doanh thu YoY (%)' =
-			```
 			VAR _prev = [Doanh thu cùng kỳ năm trước]
 			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
-			```
 		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: f8388175-e0d6-5354-bb00-262d11af65cf
 
 	measure 'Doanh thu YoY' =
-			```
 			VAR _val = [Doanh thu YoY (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
-			```
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: bb1ea234-d403-5e6c-b7f4-c1008860d279
 
 	/// Khung diễn giải tự động theo ngữ cảnh Slicer / Drill-through trên Trang 4
 	measure 'Diễn giải động (T5→T6 & CBD)' =
-			```
 			VAR _yr = MAX(dim_year_month[Năm])
 			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
 			VAR _dRev = [Mức chênh lệch (T6 − T5)]
@@ -559,7 +502,6 @@ table _Measures
 			    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
 			    & "• Động lực RPT 2024 → 2025: Phí CBD mới đóng góp +$" & FORMAT(_cbd, "0.00") & "/chuyến năm 2025; RPT chung chuyển từ $"
 			    & FORMAT(_rpt24, "0.00") & " → $" & FORMAT(_rpt25, "0.00") & " do tỷ trọng Cước linh hoạt (Flex Fare) tăng mạnh làm pha loãng cơ cấu."
-			```
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 4c27542a-968f-5e4d-be53-ef2e939ce5ea
@@ -624,102 +566,91 @@ table _Measures
 
 	/// Đọc tóm tắt Gemini/AI theo lát cắt Năm x Quận qua LOOKUPVALUE (0 quan hệ Many-to-Many) và tự động chuyển sang DAX động nếu lọc thêm Slicer phụ
 	measure 'Tóm tắt điều hành AI (Gemini)' =
-			```
 			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), IF(HASONEVALUE(dim_year_month[Năm]), FORMAT(SELECTEDVALUE(dim_year_month[Năm]), "0"), "MULTI"), "ALL")
 			VAR _bo = IF(ISFILTERED(dim_borough[Quận]), IF(HASONEVALUE(dim_borough[Quận]), SELECTEDVALUE(dim_borough[Quận]), "MULTI"), "Toàn NYC")
 			VAR _extra = ISFILTERED(dim_year_month[Tên tháng]) || ISFILTERED(dim_vendor[Nhà cung cấp]) || ISFILTERED(cube_trip_revenue[Hình thức thanh toán])
 			VAR _key = _yr & "|" & _bo
 			VAR _ai = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Nhận định AI (Grounded)], ai_executive_summary[summary_key], _key))
-			RETURN COALESCE(_ai, [Tóm tắt vận hành động])
-			```
+			VAR _mdl = IF(_extra || _yr = "MULTI" || _bo = "MULTI", BLANK(), LOOKUPVALUE(ai_executive_summary[Mô hình AI], ai_executive_summary[summary_key], _key))
+			RETURN IF(NOT ISBLANK(_ai), "[Gemini AI (" & COALESCE(_mdl, "gemini-3.5-flash-lite") & ")] " & _ai, "[DAX Động] " & [Tóm tắt vận hành động])
 		formatString: @
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 27b51471-c023-5c61-9dd9-ad30b9dd5d48
 
 	/// Doanh thu ngày thực tế trên Trang 7 (mặc định Toàn NYC để không cộng trùng 5 quận)
 	measure 'Doanh thu thực tế (AI)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
-			```
 		formatString: $#,0.00
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 2a0416c0-f537-52f4-a83f-e8aa6661c385
 
 	/// Đường dự báo ML Ridge mùa vụ + độ trễ AR cho từng ngày (gồm 30 ngày đầu 2026)
 	measure 'Doanh thu dự báo (AI)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
-			```
 		formatString: $#,0.00
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: c7b9c151-00fd-5a1a-86a3-f85a4600a783
 
 	measure 'Biên dưới dự báo (90%)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_lower_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
-			```
 		formatString: $#,0.00
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 5ea44a51-a5c2-589f-a2df-0722639da165
 
 	measure 'Biên trên dự báo (90%)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_rev_upper_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
-			```
 		formatString: $#,0.00
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 17df1448-dd00-5768-91c2-70b8c9200a9b
 
 	/// Tổng doanh thu dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
 	measure 'Dự báo DT 30 ngày 01/2026' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_revenue_usd]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
-			```
 		formatString: $#,0.00
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 18ceec5d-4b2f-5fd6-9be2-1fe8ef5161ff
 
 	/// Tổng số chuyến dự báo cho 30 ngày đầu năm 2026 theo phạm vi địa lý đang chọn
 	measure 'Dự báo Chuyến 30 ngày 01/2026' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[forecast_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Loại bản ghi] = "Dự báo AI (Tháng 01/2026)")
-			```
 		formatString: #,0
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 88e03c4f-e425-5eef-89fc-a0adfdd2fd5a
 
 	/// Tổng số ngày biến động bất thường do IsolationForest + Z-score phát hiện trong 2024–2025
 	measure 'Số ngày bất thường (AI)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(COUNTROWS(ai_daily_forecast_anomaly), ai_daily_forecast_anomaly[Quận dự báo] = _geo, ai_daily_forecast_anomaly[Ngày bất thường] = TRUE())
-			```
 		formatString: #,0
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: c3854cc9-b8bf-56cb-af8f-cd63c6718f77
 
-	/// Chỉ số MAPE kiểm định Out-of-Sample trên Quý 4/2025 của mô hình dự báo doanh thu
+	/// Chỉ số MAPE kiểm định 1-step-ahead trên Quý 4/2025 của mô hình dự báo doanh thu
 	measure 'Sai số Backtest Q4 (MAPE %)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_mape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
-			```
 		formatString: 0.00%
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: ee8f0b9c-32d7-5966-92a5-73d464aec1b9
 
+	/// Chỉ số wMAPE = SUM(|Sai số|)/SUM(Thực tế) kiểm định 1-step-ahead trên Quý 4/2025 (ổn định cho cả quận nhỏ như Staten Island)
+	measure 'Sai số Backtest Q4 (wMAPE %)' =
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			RETURN DIVIDE(CALCULATE(AVERAGE(ai_daily_forecast_anomaly[q4_rev_wmape_pct]), ai_daily_forecast_anomaly[Quận dự báo] = _geo), 100.0, BLANK())
+		formatString: 0.00%
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: b8baa21c-87cd-571f-860f-9ba641ed3294
+
 	/// Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7
 	measure 'Chuyến thực tế (AI)' =
-			```
 			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
 			RETURN CALCULATE(SUM(ai_daily_forecast_anomaly[actual_trips]), ai_daily_forecast_anomaly[Quận dự báo] = _geo)
-			```
 		formatString: #,0
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 5eea51c5-4cb2-5ed0-bd3d-c55c3f488687

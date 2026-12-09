@@ -26,7 +26,8 @@
                   "Property": "Kỳ tệp"
                 }
               },
-              "queryRef": "etl_batch_run.Kỳ tệp"
+              "queryRef": "etl_batch_run.Kỳ tệp",
+              "displayName": "Kỳ"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "Bước nạp"
                 }
               },
-              "queryRef": "etl_batch_run.Bước nạp"
+              "queryRef": "etl_batch_run.Bước nạp",
+              "displayName": "Bước"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "Trạng thái"
                 }
               },
-              "queryRef": "etl_batch_run.Trạng thái"
+              "queryRef": "etl_batch_run.Trạng thái",
+              "displayName": "TT"
             },
             {
               "field": {
@@ -65,7 +68,8 @@
                   "Property": "Dòng đọc mẻ"
                 }
               },
-              "queryRef": "_Measures.Dòng đọc mẻ"
+              "queryRef": "_Measures.Dòng đọc mẻ",
+              "displayName": "Đọc thô"
             },
             {
               "field": {
@@ -78,7 +82,8 @@
                   "Property": "Dòng nạp sạch mẻ"
                 }
               },
-              "queryRef": "_Measures.Dòng nạp sạch mẻ"
+              "queryRef": "_Measures.Dòng nạp sạch mẻ",
+              "displayName": "Nạp sạch"
             },
             {
               "field": {
@@ -91,7 +96,8 @@
                   "Property": "Dòng cách ly mẻ"
                 }
               },
-              "queryRef": "_Measures.Dòng cách ly mẻ"
+              "queryRef": "_Measures.Dòng cách ly mẻ",
+              "displayName": "Cách ly"
             },
             {
               "field": {
@@ -104,7 +110,8 @@
                   "Property": "Thời điểm hoàn tất"
                 }
               },
-              "queryRef": "etl_batch_run.Thời điểm hoàn tất"
+              "queryRef": "etl_batch_run.Thời điểm hoàn tất",
+              "displayName": "Hoàn tất"
             }
           ]
         }

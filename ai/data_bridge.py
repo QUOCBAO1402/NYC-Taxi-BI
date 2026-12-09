@@ -214,12 +214,22 @@ def _raw_trips_cte(con: duckdb.DuckDBPyConnection) -> str:
             CAST(t.cbd_congestion_fee AS DOUBLE) AS cbd_fee,
             CAST(t.total_amount AS DOUBLE) AS total_amt,
             epoch(t.tpep_dropoff_datetime - t.tpep_pickup_datetime) AS dur_sec
-        FROM read_parquet('{glob_p}', union_by_name=true) t
+        FROM read_parquet('{glob_p}', union_by_name=true, filename=true) t
         LEFT JOIN _zones z ON z.location_id = CAST(t.PULocationID AS INTEGER)
         WHERE t.tpep_pickup_datetime >= TIMESTAMP '2024-01-01 00:00:00'
           AND t.tpep_pickup_datetime <  TIMESTAMP '2026-01-01 00:00:00'
           AND t.tpep_dropoff_datetime IS NOT NULL
           AND t.tpep_dropoff_datetime >= t.tpep_pickup_datetime
+        QUALIFY ROW_NUMBER() OVER (
+            PARTITION BY
+                t.filename,
+                t.VendorID, t.tpep_pickup_datetime, t.tpep_dropoff_datetime, t.passenger_count,
+                t.trip_distance, t.RatecodeID, t.store_and_fwd_flag,
+                t.PULocationID, t.DOLocationID, t.payment_type,
+                t.fare_amount, t.extra, t.mta_tax, t.tip_amount,
+                t.tolls_amount, t.improvement_surcharge, t.total_amount,
+                t.congestion_surcharge, t.Airport_fee, t.cbd_congestion_fee
+        ) = 1
     )
     """
 
@@ -918,7 +928,7 @@ def call_gemini_grounded(
     Returns (response_text, source_mode, model_name).
     """
     safe_q = sanitize_user_question(question)
-    model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
 
     if offline or not api_key:

@@ -26,7 +26,8 @@
                   "Property": "Biểu giá cước"
                 }
               },
-              "queryRef": "cube_passenger_rate.Biểu giá cước"
+              "queryRef": "cube_passenger_rate.Biểu giá cước",
+              "displayName": "Biểu giá"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "Chuyến tính Tip"
                 }
               },
-              "queryRef": "_Measures.Chuyến tính Tip"
+              "queryRef": "_Measures.Chuyến tính Tip",
+              "displayName": "Mẫu Tip"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "Tip TB (Thẻ)"
                 }
               },
-              "queryRef": "_Measures.Tip TB (Thẻ)"
+              "queryRef": "_Measures.Tip TB (Thẻ)",
+              "displayName": "Tip (%)"
             },
             {
               "field": {
@@ -65,7 +68,8 @@
                   "Property": "Chuyến tính Tốc độ"
                 }
               },
-              "queryRef": "_Measures.Chuyến tính Tốc độ"
+              "queryRef": "_Measures.Chuyến tính Tốc độ",
+              "displayName": "Mẫu Tốc độ"
             },
             {
               "field": {
@@ -78,7 +82,8 @@
                   "Property": "Tốc độ TB (mph)"
                 }
               },
-              "queryRef": "_Measures.Tốc độ TB (mph)"
+              "queryRef": "_Measures.Tốc độ TB (mph)",
+              "displayName": "Tốc độ"
             },
             {
               "field": {
@@ -91,7 +96,8 @@
                   "Property": "Cự ly TB sạch (dặm)"
                 }
               },
-              "queryRef": "_Measures.Cự ly TB sạch (dặm)"
+              "queryRef": "_Measures.Cự ly TB sạch (dặm)",
+              "displayName": "Cự ly (mi)"
             }
           ]
         }

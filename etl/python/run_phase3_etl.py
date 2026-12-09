@@ -2,7 +2,7 @@
 Executes the exact 9 Mage.ai pipeline blocks sequentially with timing & evidence logging,
 producing:
   - data/duckdb/warehouse.duckdb (etl, stage, dds, olap schemas + SCD2 snapshot + Audit logs)
-  - data/exports/parquet/*.parquet + taxi_zones_wgs84.geojson + taxi_zones_wgs84.topojson (20 files)
+  - data/exports/parquet/*.parquet + taxi_zones_wgs84.geojson + taxi_zones_wgs84.topojson (22 files)
   - docs/reports/phase-03-final/evidence/phase3_milestone1_summary.json
 """
 from __future__ import annotations

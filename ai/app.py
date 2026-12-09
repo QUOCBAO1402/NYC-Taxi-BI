@@ -121,7 +121,7 @@ offline_mode = st.sidebar.toggle(
     value=not has_key,
     help="Khi bật hoặc chưa cài GEMINI_API_KEY trong .env, hệ thống trả về phân tích định lượng trực tiếp từ DuckDB.",
 )
-st.sidebar.caption(f"Model cấu hình: `{os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}`")
+st.sidebar.caption(f"Model cấu hình: `{os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}`")
 
 # ------------------------------------------------------------------------------
 # Header

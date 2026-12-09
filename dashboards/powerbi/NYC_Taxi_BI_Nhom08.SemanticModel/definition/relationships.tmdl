@@ -77,3 +77,7 @@ relationship rel_role_cube_time
 relationship rel_audit_dq_rules
 	fromColumn: etl_dq_audit_log.'Mã quy tắc'
 	toColumn: etl_dq_rules.'Mã quy tắc'
+
+relationship rel_audit_batch_run
+	fromColumn: etl_dq_audit_log.batch_id
+	toColumn: etl_batch_run.'Mã mẻ'

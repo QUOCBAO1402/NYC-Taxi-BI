@@ -98,7 +98,7 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
     train_mask = vdates < BACKTEST_SPLIT_DATE
     test_mask = vdates >= BACKTEST_SPLIT_DATE
 
-    # 1. Backtest on Q4/2025 holdout
+    # 1. Backtest on Q4/2025 holdout (1-step-ahead: reports both MAPE and wMAPE for low-volume robustness)
     bt_model = make_pipeline(StandardScaler(), Ridge(alpha=15.0))
     bt_model.fit(X.loc[train_mask], target[train_mask])
     bt_pred = np.clip(bt_model.predict(X.loc[test_mask]), a_min=0.0, a_max=None)
@@ -106,9 +106,37 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
 
     nonzero = y_test > 0
     mape = float(np.mean(np.abs((y_test[nonzero] - bt_pred[nonzero]) / y_test[nonzero])) * 100.0) if np.any(nonzero) else 0.0
+    wmape = float(np.sum(np.abs(y_test - bt_pred)) / np.sum(y_test) * 100.0) if float(np.sum(y_test)) > 0 else 0.0
     rmse = float(root_mean_squared_error(y_test, bt_pred))
     mae = float(mean_absolute_error(y_test, bt_pred))
     resid_std = float(np.std(y_test - bt_pred, ddof=1)) if len(y_test) > 1 else rmse
+
+    # 1b. True 30-day recursive holdout check on the final 30 days of 2025 (2025-12-02 -> 2025-12-31)
+    rec_split = pd.Timestamp("2025-12-02")
+    rec_train_mask = vdates < rec_split
+    rec_model = make_pipeline(StandardScaler(), Ridge(alpha=15.0))
+    rec_model.fit(X.loc[rec_train_mask], target[rec_train_mask])
+    rec_start_idx = int(np.searchsorted(dates, rec_split))
+    rec_hist = list(y[:rec_start_idx].astype(float))
+    rec_preds = []
+    for rdt in dates[rec_start_idx:]:
+        rf = _calendar_features(rdt)
+        rf["lag_1"] = rec_hist[-1]
+        rf["lag_7"] = rec_hist[-7]
+        rf["lag_14"] = rec_hist[-14]
+        rf["lag_28"] = rec_hist[-28]
+        rf["roll_7"] = float(np.mean(rec_hist[-7:]))
+        rf["roll_28"] = float(np.mean(rec_hist[-28:]))
+        ryhat = float(max(0.0, rec_model.predict(pd.DataFrame([rf]))[0]))
+        rec_preds.append(ryhat)
+        rec_hist.append(ryhat)
+    rec_actual = y[rec_start_idx:]
+    rec_preds_arr = np.array(rec_preds, dtype=float)
+    rec_wmape = (
+        float(np.sum(np.abs(rec_actual - rec_preds_arr)) / np.sum(rec_actual) * 100.0)
+        if float(np.sum(rec_actual)) > 0
+        else 0.0
+    )
 
     # 2. Refit on full 2024-2025 history for in-sample seasonal residuals + 30-day 2026 forecast
     full_model = make_pipeline(StandardScaler(), Ridge(alpha=15.0))
@@ -137,6 +165,8 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
 
     return {
         "mape_pct": round(mape, 2),
+        "wmape_pct": round(wmape, 2),
+        "dec_30d_recursive_wmape_pct": round(rec_wmape, 2),
         "rmse": round(rmse, 2),
         "mae": round(mae, 2),
         "resid_std": resid_std,
@@ -188,8 +218,8 @@ def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path
     all_rows: list[dict[str, Any]] = []
     metrics_summary: dict[str, Any] = {
         "model": "Ridge Regression (Seasonal Harmonics + AR Lags 1/7/14/28) + IsolationForest",
-        "backtest_window": "2025-10-01 -> 2025-12-31 (Q4/2025 Holdout)",
-        "forecast_window": "2026-01-01 -> 2026-01-30 (30 days)",
+        "backtest_window": "2025-10-01 -> 2025-12-31 (Q4/2025 1-step-ahead holdout) + 2025-12-02 -> 2025-12-31 (30-day recursive holdout)",
+        "forecast_window": "2026-01-01 -> 2026-01-30 (30 days recursive)",
         "borough_metrics": {},
     }
 
@@ -211,9 +241,12 @@ def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path
 
         boro_vi = "Toàn NYC" if boro_en == "ALL" else BOROUGH_EN_TO_VI.get(boro_en, boro_en)
         metrics_summary["borough_metrics"][boro_vi] = {
+            "revenue_q4_wmape_pct": rev_res["wmape_pct"],
             "revenue_q4_mape_pct": rev_res["mape_pct"],
+            "revenue_dec_30d_recursive_wmape_pct": rev_res["dec_30d_recursive_wmape_pct"],
             "revenue_q4_rmse_usd": rev_res["rmse"],
             "revenue_q4_mae_usd": rev_res["mae"],
+            "trips_q4_wmape_pct": trip_res["wmape_pct"],
             "trips_q4_mape_pct": trip_res["mape_pct"],
             "trips_q4_rmse": trip_res["rmse"],
             "anomaly_days_detected": int(np.sum(is_anom)),
@@ -238,6 +271,7 @@ def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path
                     "anomaly_z_score": float(rev_z[idx]),
                     "anomaly_reason": reasons[idx],
                     "q4_rev_mape_pct": rev_res["mape_pct"],
+                    "q4_rev_wmape_pct": rev_res["wmape_pct"],
                     "q4_trips_mape_pct": trip_res["mape_pct"],
                 }
             )
@@ -262,6 +296,7 @@ def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path
                     "anomaly_z_score": 0.0,
                     "anomaly_reason": "Dự báo 30 ngày đầu 2026",
                     "q4_rev_mape_pct": rev_res["mape_pct"],
+                    "q4_rev_wmape_pct": rev_res["wmape_pct"],
                     "q4_trips_mape_pct": trip_res["mape_pct"],
                 }
             )

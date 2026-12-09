@@ -91,6 +91,13 @@ table ai_daily_forecast_anomaly
 		summarizeBy: average
 		sourceColumn: q4_rev_mape_pct
 
+	column q4_rev_wmape_pct
+		dataType: double
+		isHidden
+		lineageTag: b7c1587a-1320-5dac-9c08-49389e299ba9
+		summarizeBy: average
+		sourceColumn: q4_rev_wmape_pct
+
 	column q4_trips_mape_pct
 		dataType: double
 		isHidden
