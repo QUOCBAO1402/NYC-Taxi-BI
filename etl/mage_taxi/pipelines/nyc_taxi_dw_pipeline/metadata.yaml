@@ -20,7 +20,6 @@ blocks:
   configuration: {}
   downstream_blocks:
   - load_stage_trips
-  - load_stage_zones_and_boundary
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -37,7 +36,7 @@ blocks:
   color: null
   configuration: {}
   downstream_blocks:
-  - run_dbt_dds_dims
+  - load_stage_zones_and_boundary
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -65,7 +64,7 @@ blocks:
   timeout: null
   type: data_loader
   upstream_blocks:
-  - get_lset_cet
+  - load_stage_trips
   uuid: load_stage_zones_and_boundary
 - all_upstream_blocks_executed: true
   color: null
@@ -82,7 +81,6 @@ blocks:
   timeout: null
   type: transformer
   upstream_blocks:
-  - load_stage_trips
   - load_stage_zones_and_boundary
   uuid: run_dbt_dds_dims
 - all_upstream_blocks_executed: true

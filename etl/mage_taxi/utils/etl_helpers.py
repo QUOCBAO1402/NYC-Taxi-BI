@@ -1,5 +1,5 @@
-"""Shared DuckDB, metadata, shapefile (EPSG:2263 -> EPSG:4326), and dbt helpers
-for the NYC-Taxi-BI Phase 3 Mage.ai pipeline and standalone CLI runner.
+"""Shared DuckDB, metadata, shapefile (EPSG:2263 -> EPSG:4326 GeoJSON/TopoJSON + Shapely
+geometric centroids), and dbt helpers for the NYC-Taxi-BI Phase 3 Mage.ai pipeline and CLI runner.
 """
 from __future__ import annotations
 
@@ -14,6 +14,11 @@ from typing import Any
 
 import duckdb
 from dotenv import load_dotenv
+
+
+def sql_quote_str(value: str) -> str:
+    """Safely quote a string literal for DuckDB SQL statements."""
+    return "'" + value.replace("'", "''") + "'"
 
 
 def get_project_root() -> Path:
@@ -58,14 +63,32 @@ def get_memory_limit() -> str:
     return os.environ.get("DUCKDB_MEMORY_LIMIT", "4GB")
 
 
+def get_scope_bounds() -> tuple[str, str]:
+    """Return configurable [start, end) timestamp bounds for valid pickup scope."""
+    load_project_env()
+    start = os.environ.get("SCOPE_START_DATE", "2024-01-01 00:00:00").strip()
+    end = os.environ.get("SCOPE_END_DATE", "2026-01-01 00:00:00").strip()
+    return start, end
+
+
+def get_sample_row_limit() -> int | None:
+    """Optional row cap per Parquet file for lightweight integration testing (None = full 100%)."""
+    load_project_env()
+    raw = os.environ.get("SAMPLE_ROW_LIMIT", "").strip()
+    if not raw:
+        return None
+    val = int(raw)
+    return val if val > 0 else None
+
+
 def open_duckdb(read_only: bool = False) -> duckdb.DuckDBPyConnection:
     db_path = get_db_path()
     tmp_dir = get_temp_dir()
     mem_limit = get_memory_limit()
     con = duckdb.connect(str(db_path), read_only=read_only)
     if not read_only:
-        con.execute(f"SET memory_limit = '{mem_limit}';")
-        con.execute(f"SET temp_directory = '{tmp_dir.as_posix()}';")
+        con.execute(f"SET memory_limit = {sql_quote_str(mem_limit)};")
+        con.execute(f"SET temp_directory = {sql_quote_str(tmp_dir.as_posix())};")
         con.execute("SET preserve_insertion_order = false;")
     return con
 
@@ -88,7 +111,10 @@ def discover_trip_parquet_files() -> list[dict[str, Any]]:
         if not m:
             continue
         yr, mo = int(m.group(1)), int(m.group(2))
-        rel = p.resolve().relative_to(root).as_posix()
+        try:
+            rel = p.resolve().relative_to(root).as_posix()
+        except ValueError:
+            rel = p.name
         records.append(
             {
                 "source_name": f"yellow_tripdata_{yr}",
@@ -100,6 +126,12 @@ def discover_trip_parquet_files() -> list[dict[str, Any]]:
             }
         )
     records.sort(key=lambda r: (r["year"], r["month"]))
+
+    # Optional file filter for lightweight sample testing (e.g., "2024-01,2025-05,2025-06,2025-12")
+    only_months_raw = os.environ.get("SAMPLE_MONTHS", "").strip()
+    if only_months_raw:
+        allowed = {x.strip() for x in only_months_raw.split(",") if x.strip()}
+        records = [r for r in records if f"{r['year']}-{r['month']:02d}" in allowed]
     return records
 
 
@@ -173,6 +205,7 @@ def read_shapefile_wgs84_features(shp_path: Path) -> tuple[list[dict[str, Any]],
         features.append(
             {
                 "type": "Feature",
+                "id": lid,
                 "properties": {
                     "LocationID": lid,
                     "Zone": item["zone_name"],
@@ -184,6 +217,74 @@ def read_shapefile_wgs84_features(shp_path: Path) -> tuple[list[dict[str, Any]],
 
     fc = {"type": "FeatureCollection", "features": features}
     return rows_by_location, fc
+
+
+def compute_geometric_centroids(fc: dict[str, Any]) -> dict[int, tuple[float, float]]:
+    """Compute true area-weighted geometric centroids (fallback representative_point if concave)
+    using Shapely instead of naive boundary vertex averaging.
+    Returns mapping {LocationID: (lat, lon)}.
+    """
+    from shapely.geometry import shape
+
+    centroids: dict[int, tuple[float, float]] = {}
+    for feat in fc["features"]:
+        lid = int(feat["properties"]["LocationID"])
+        geom = shape(feat["geometry"])
+        if not geom.is_valid:
+            geom = geom.buffer(0)
+        pt = geom.centroid
+        if not geom.contains(pt):
+            pt = geom.representative_point()
+        centroids[lid] = (round(float(pt.y), 6), round(float(pt.x), 6))
+    return centroids
+
+
+def build_topojson_from_fc(fc: dict[str, Any], simplify_tolerance: float = 0.0002) -> dict[str, Any]:
+    """Convert WGS84 GeoJSON FeatureCollection into compact RFC TopoJSON v1
+    (prequantize=False) suitable for Power BI Shape Map visual (matched on LocationID).
+    """
+    from shapely.geometry import mapping, shape
+
+    arcs: list[list[list[float]]] = []
+    geometries: list[dict[str, Any]] = []
+
+    def add_ring(ring_coords) -> int:
+        pts = [[round(float(c[0]), 5), round(float(c[1]), 5)] for c in ring_coords]
+        idx = len(arcs)
+        arcs.append(pts)
+        return idx
+
+    for feat in fc["features"]:
+        lid = int(feat["properties"]["LocationID"])
+        geom = shape(feat["geometry"])
+        if not geom.is_valid:
+            geom = geom.buffer(0)
+        if simplify_tolerance > 0:
+            geom = geom.simplify(simplify_tolerance, preserve_topology=True)
+        mapped = mapping(geom)
+        gtype = mapped["type"]
+        props = {
+            "LocationID": lid,
+            "Zone": feat["properties"]["Zone"],
+            "Borough": feat["properties"]["Borough"],
+        }
+        if gtype == "Polygon":
+            poly_arcs = [add_ring(ring) for ring in mapped["coordinates"]]
+            geometries.append({"type": "Polygon", "id": lid, "properties": props, "arcs": poly_arcs})
+        elif gtype == "MultiPolygon":
+            mp_arcs = [[add_ring(ring) for ring in poly] for poly in mapped["coordinates"]]
+            geometries.append({"type": "MultiPolygon", "id": lid, "properties": props, "arcs": mp_arcs})
+
+    return {
+        "type": "Topology",
+        "objects": {
+            "taxi_zones": {
+                "type": "GeometryCollection",
+                "geometries": geometries,
+            }
+        },
+        "arcs": arcs,
+    }
 
 
 def run_dbt_command(dbt_args: list[str]) -> str:

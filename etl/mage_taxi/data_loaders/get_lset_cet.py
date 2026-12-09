@@ -1,5 +1,5 @@
-"""Step 2 (Data Loader): Read watermarks (lset, cet) from etl.metadata and scan the
-24 NYC Yellow Taxi Parquet source files with SHA-256 verification.
+"""Step 2 (Data Loader): Read watermarks (lset, cet) from etl.metadata and scan all
+NYC Yellow Taxi Parquet source files with SHA-256 verification (supports incremental 2026+ files).
 """
 from __future__ import annotations
 
@@ -23,6 +23,16 @@ def get_lset_cet(init_result=None, *args, **kwargs):
     files = discover_trip_parquet_files()
     con = open_duckdb(read_only=False)
     try:
+        # Ensure etl.metadata has rows for any newly discovered year (e.g., yellow_tripdata_2026)
+        for src_name in sorted({f["source_name"] for f in files}):
+            con.execute(
+                """
+                INSERT INTO etl.metadata (source_name, lset, cet)
+                VALUES (?, TIMESTAMP '1900-01-01 00:00:00', TIMESTAMP '1900-01-01 00:00:00')
+                ON CONFLICT (source_name) DO NOTHING
+                """,
+                [src_name],
+            )
         meta_rows = con.execute(
             "SELECT source_name, CAST(lset AS VARCHAR), CAST(cet AS VARCHAR) FROM etl.metadata ORDER BY source_name"
         ).fetchall()
@@ -52,4 +62,4 @@ def get_lset_cet(init_result=None, *args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None, "get_lset_cet returned None"
-    assert output["file_count"] == 24, f"Expected 24 Parquet files, found {output['file_count']}"
+    assert output["file_count"] >= 1, f"Expected >= 1 Parquet file, found {output['file_count']}"
