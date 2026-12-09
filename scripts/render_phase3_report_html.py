@@ -965,7 +965,7 @@ def build_html_document(body_html: str, toc: list[tuple[int, str, str]]) -> str:
           <div class="kpi-tile"><div class="kpi-val">$2,46 tỷ</div><div class="kpi-lbl">Doanh thu Net (lệch $0,0025)</div></div>
           <div class="kpi-tile accent"><div class="kpi-val">98 / 98</div><div class="kpi-lbl">dbt Tests + 14/14 Đối soát</div></div>
           <div class="kpi-tile accent"><div class="kpi-val">1,95–8,20 ms</div><div class="kpi-lbl">9 Truy vấn 5 Phép toán OLAP</div></div>
-          <div class="kpi-tile"><div class="kpi-val">6 Trang · 80 DAX</div><div class="kpi-lbl">Power BI + Audit DQ Sev 1–5</div></div>
+          <div class="kpi-tile"><div class="kpi-val">7 Trang · 90 DAX</div><div class="kpi-lbl">Power BI + Audit + AI 30d</div></div>
         </section>
 
         <!-- Print-ready TOC -->
