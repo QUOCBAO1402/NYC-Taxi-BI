@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Tổng kết Đồ án CSC12107 — Nhóm 08 (NYC Yellow Taxi BI 2024–2025)</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #102440;
+      --teal: #0F766E;
+      --amber: #D97706;
+      --ink: #1F2937;
+      --muted: #4B5563;
+      --border: #D8E0EC;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    /* Sidebar TOC (Screen only) */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--navy-dark);
+      color: #E2E8F0;
+      padding: 20px 16px 32px;
+      border-right: 1px solid #1E3A5F;
+    }
+    .sidebar-brand {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .sidebar-brand .badge {
+      display: inline-block;
+      background: #F59E0B;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .sidebar-brand h1 {
+      font-size: 15px;
+      margin: 0 0 4px;
+      color: #FFFFFF;
+      line-height: 1.35;
+    }
+    .sidebar-brand p {
+      font-size: 12px;
+      margin: 0;
+      color: #94A3B8;
+    }
+    .print-btn {
+      width: 100%;
+      margin: 10px 0 16px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 6px;
+      background: #0F766E;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #115E59; }
+    .toc-link {
+      display: block;
+      text-decoration: none;
+      color: #CBD5E1;
+      padding: 5px 8px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      margin-bottom: 2px;
+    }
+    .toc-link:hover { background: rgba(255,255,255,0.09); color: #FFFFFF; }
+    .toc-link.lvl-2 { font-weight: 700; color: #F8FAFC; margin-top: 6px; }
+    .toc-link.lvl-3 { padding-left: 20px; font-size: 12px; color: #94A3B8; }
+
+    /* Main Paper Sheet */
+    .main {
+      padding: 28px 34px 64px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .paper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 48px 56px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Formal FIT-HCMUS Framed Cover Page */
+    .cover-page {
+      border: 3px double var(--navy);
+      padding: 36px 42px;
+      margin-bottom: 40px;
+      text-align: center;
+      background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 18%, #FFFFFF 100%);
+    }
+    .cover-uni {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.4px;
+      line-height: 1.5;
+    }
+    .cover-divider {
+      width: 160px;
+      height: 2px;
+      background: var(--navy);
+      margin: 14px auto 26px;
+    }
+    .cover-type {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .cover-title {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.4;
+      margin: 0 auto 28px;
+      max-width: 780px;
+    }
+    .cover-meta {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto 28px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    .cover-meta td {
+      padding: 7px 12px;
+      border: 1px solid #CBD5E1;
+      vertical-align: top;
+    }
+    .cover-meta td:first-child {
+      width: 195px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--navy);
+    }
+    .cover-footer {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 22px;
+    }
+
+    /* Executive KPI Highlight Ribbon */
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 32px;
+    }
+    .kpi-tile {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 6px;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .kpi-tile.accent { border-top-color: var(--teal); }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Print TOC block */
+    .print-toc {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 24px;
+      margin: 24px 0 32px;
+    }
+    .print-toc h2 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .print-toc ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 28px; }
+    .print-toc li { margin: 3px 0; break-inside: avoid; }
+    .print-toc li.ptoc-lvl-2 { font-weight: 700; margin-top: 8px; }
+    .print-toc li.ptoc-lvl-3 { padding-left: 14px; font-size: 13px; }
+    .print-toc a { color: var(--ink); text-decoration: none; }
+    .print-toc a:hover { color: var(--teal); text-decoration: underline; }
+
+    /* Typography */
+    h2 {
+      font-size: 20px;
+      color: var(--navy);
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 6px;
+      margin: 34px 0 14px;
+    }
+    h3 {
+      font-size: 16.5px;
+      color: #1E3A5F;
+      margin: 24px 0 10px;
+    }
+    h4 {
+      font-size: 15px;
+      color: var(--teal);
+      margin: 18px 0 8px;
+    }
+    p { text-align: justify; margin: 0 0 12px; }
+    .note-para { font-size: 13.5px; color: var(--muted); }
+    ul, ol { margin: 0 0 14px; padding-left: 24px; }
+    li { margin-bottom: 6px; text-align: justify; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #EEF2F7;
+      color: #0F172A;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre.code-block {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 14px 16px;
+      border-radius: 7px;
+      overflow-x: auto;
+      font-size: 12.3px;
+      line-height: 1.5;
+      margin: 14px 0 18px;
+    }
+    pre.code-block code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    hr.section-divider { border: none; border-top: 1px solid var(--border); margin: 26px 0; }
+
+    /* Tables (FIT-HCMUS: Caption ABOVE table!) */
+    .table-caption {
+      font-size: 13.5px;
+      color: var(--navy);
+      margin: 18px 0 6px;
+      text-align: left;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    thead th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--navy-dark);
+    }
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #E5E7EB;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Figures (FIT-HCMUS: Caption BELOW figure!) */
+    .report-figure {
+      margin: 18px 0 22px;
+      text-align: center;
+      background: #FAFCFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      break-inside: avoid;
+    }
+    .report-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .report-figure figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Numbered Equations */
+    .equation-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F8FAFC;
+      border-left: 3px solid var(--teal);
+      padding: 12px 18px;
+      margin: 14px 0 16px;
+      border-radius: 0 6px 6px 0;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 15.5px;
+    }
+    .equation-expr { flex: 1; text-align: center; }
+    .equation-num { font-weight: 700; color: var(--navy); padding-left: 16px; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+    .frac .num { border-bottom: 1px solid #1F2937; padding: 0 6px 2px; }
+    .frac .den { padding: 2px 6px 0; }
+
+    /* References */
+    .cite { color: var(--teal); font-weight: 700; text-decoration: none; }
+    .cite:hover { text-decoration: underline; }
+    .ref-item {
+      padding-left: 34px;
+      text-indent: -34px;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+    .ref-num { font-weight: 700; color: var(--navy); }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main { padding: 14px; }
+      .paper { padding: 22px 18px; }
+      .kpi-ribbon { grid-template-columns: repeat(2, 1fr); }
+      .print-toc ul { columns: 1; }
+    }
+
+    /* Crisp FIT-HCMUS A4 Print Rules */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 2.2cm 1.8cm 2.4cm 2.5cm;
+      }
+      body {
+        background: #FFFFFF;
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 12pt;
+        line-height: 1.48;
+      }
+      .sidebar, .print-btn { display: none !important; }
+      .layout { display: block; }
+      .main { padding: 0; max-width: 100%; }
+      .paper { border: none; box-shadow: none; padding: 0; }
+      .cover-page { page-break-after: always; min-height: 23.8cm; display: flex; flex-direction: column; justify-content: space-between; }
+      .chapter-heading { page-break-before: always; }
+      .table-wrap, .report-figure, pre.code-block, .equation-row { break-inside: avoid; }
+      pre.code-block { background: #F8FAFC; color: #111827; border: 1px solid #CBD5E1; white-space: pre-wrap; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="badge">CSC12107 · NHÓM 08</span>
+        <h1>Báo cáo Tổng kết Giai đoạn 3</h1>
+        <p>NYC Yellow Taxi BI (2024–2025)</p>
+      </div>
+      <button class="print-btn" onclick="window.print()">In / Xuất bản PDF chuẩn A4</button>
+      <nav aria-label="Mục lục báo cáo">
+        <a class="toc-link lvl-2" href="#thông-tin-nhóm-phân-công-công-việc-và-đánh-giá-đóng-góp">Thông tin Nhóm, Phân công Công việc và Đánh giá Đóng góp</a>
+<a class="toc-link lvl-2" href="#tóm-tắt">Tóm tắt</a>
+<a class="toc-link lvl-2" href="#danh-mục-chữ-viết-tắt">Danh mục Chữ viết tắt</a>
+<a class="toc-link lvl-2" href="#chương-1-tổng-quan-đề-tài-nguồn-dữ-liệu-và-phát-hiện-khảo-sát-gi">Chương 1. Tổng quan Đề tài, Nguồn dữ liệu và Phát hiện Khảo sát (Giai đoạn 1)</a>
+<a class="toc-link lvl-3" href="#1-1-bối-cảnh-mục-tiêu-và-phạm-vi-đề-tài">1.1. Bối cảnh, Mục tiêu và Phạm vi Đề tài</a>
+<a class="toc-link lvl-3" href="#1-2-đặc-điểm-ba-nguồn-dữ-liệu-gốc-và-hiện-tượng-lệch-cấu-trúc">1.2. Đặc điểm Ba Nguồn Dữ liệu Gốc và Hiện tượng Lệch Cấu trúc</a>
+<a class="toc-link lvl-3" href="#1-3-năm-phát-hiện-chất-lượng-dữ-liệu-cốt-lõi-từ-giai-đoạn-1">1.3. Năm Phát hiện Chất lượng Dữ liệu Cốt lõi từ Giai đoạn 1</a>
+<a class="toc-link lvl-3" href="#1-4-hệ-thống-13-yêu-cầu-nghiệp-vụ-và-ma-trận-định-nghĩa-kpi">1.4. Hệ thống 13 Yêu cầu Nghiệp vụ và Ma trận Định nghĩa KPI</a>
+<a class="toc-link lvl-2" href="#chương-2-kiến-trúc-hệ-thống-4-tầng-công-nghệ-và-thiết-kế-kho-dữ-">Chương 2. Kiến trúc Hệ thống 4 Tầng, Công nghệ và Thiết kế Kho Dữ liệu (Giai đoạn 2)</a>
+<a class="toc-link lvl-3" href="#2-1-kiến-trúc-tổng-thể-4-tầng-source-staging-dds-olap-bi">2.1. Kiến trúc Tổng thể 4 Tầng (Source → Staging → DDS → OLAP → BI)</a>
+<a class="toc-link lvl-3" href="#2-2-bảng-công-nghệ-phiên-bản-ghim-cứng-và-đính-chính-xử-lý-gis">2.2. Bảng Công nghệ, Phiên bản Ghim cứng và Đính chính Xử lý GIS</a>
+<a class="toc-link lvl-3" href="#2-3-thiết-kế-mô-hình-star-schema-dds-và-cơ-chế-scd-type-2">2.3. Thiết kế Mô hình Star Schema DDS và Cơ chế SCD Type 2</a>
+<a class="toc-link lvl-3" href="#2-4-thiết-kế-tầng-olap-cube-và-khắc-phục-ngoại-lệ-thống-kê">2.4. Thiết kế Tầng OLAP Cube và Khắc phục Ngoại lệ Thống kê</a>
+<a class="toc-link lvl-3" href="#2-5-so-sánh-ba-phương-án-khôi-phục-dữ-liệu-recovery-từ-dimension">2.5. So sánh Ba Phương án Khôi phục Dữ liệu (Recovery) từ Dimension sang Fact</a>
+<a class="toc-link lvl-2" href="#chương-3-triển-khai-pipeline-etl-tự-động-kiểm-toán-dq-đa-mức-và-">Chương 3. Triển khai Pipeline ETL Tự động, Kiểm toán DQ Đa mức và Kiểm thử (Giai đoạn 3)</a>
+<a class="toc-link lvl-3" href="#3-1-điều-phối-pipeline-9-bước-tuần-tự-trên-mage-ai-idempotency-v">3.1. Điều phối Pipeline 9 Bước Tuần tự trên Mage.ai, Idempotency và Lịch CRON</a>
+<a class="toc-link lvl-3" href="#3-2-hệ-thống-quy-tắc-động-etl-dq-rules-và-kiểm-toán-hai-nhánh-se">3.2. Hệ thống Quy tắc Động `etl.dq_rules` và Kiểm toán Hai Nhánh `Severity 1–5`</a>
+<a class="toc-link lvl-3" href="#3-3-tính-xác-định-của-khóa-tripkey-và-kiểm-chứng-scd-type-2">3.3. Tính Xác định của Khóa `TripKey` và Kiểm chứng SCD Type 2</a>
+<a class="toc-link lvl-3" href="#3-4-kết-quả-kiểm-thử-toàn-diện-98-dbt-tests-16-toàn-vẹn-14-đối-s">3.4. Kết quả Kiểm thử Toàn diện (`98` dbt tests, `16` Toàn vẹn, `14` Đối soát) và Data Catalog</a>
+<a class="toc-link lvl-2" href="#chương-4-kết-quả-thực-thi-5-phép-toán-olap-và-phân-tích-định-lượ">Chương 4. Kết quả Thực thi 5 Phép toán OLAP và Phân tích Định lượng 13 Yêu cầu</a>
+<a class="toc-link lvl-3" href="#4-1-hiệu-năng-thực-thi-9-truy-vấn-5-phép-toán-olap-trên-89-89-tr">4.1. Hiệu năng Thực thi 9 Truy vấn 5 Phép toán OLAP trên 89,89 Triệu Bản ghi</a>
+<a class="toc-link lvl-3" href="#4-2-phân-tích-các-yêu-cầu-cơ-bản-br-01-đến-br-06">4.2. Phân tích Các Yêu cầu Cơ bản (`BR-01` đến `BR-06`)</a>
+<a class="toc-link lvl-3" href="#4-3-phân-tích-chuyên-sâu-tỷ-lệ-tip-và-tốc-độ-theo-biểu-giá-cước-">4.3. Phân tích Chuyên sâu Tỷ lệ Tip và Tốc độ theo Biểu giá Cước (`AR-01`)</a>
+<a class="toc-link lvl-3" href="#4-4-phân-rã-nguyên-nhân-biến-động-doanh-thu-tháng-5-so-với-tháng">4.4. Phân rã Nguyên nhân Biến động Doanh thu Tháng 5 so với Tháng 6 (`AR-02`)</a>
+<a class="toc-link lvl-3" href="#4-5-động-lực-doanh-thu-chuyến-2024-vs-2025-phí-cbd-và-bẫy-ngoại-">4.5. Động lực Doanh thu/Chuyến 2024 vs 2025, Phí CBD và Bẫy Ngoại lệ GPS (`AR-03`)</a>
+<a class="toc-link lvl-3" href="#4-6-biến-động-tăng-trưởng-24-tháng-mom-và-yoy-ar-04">4.6. Biến động Tăng trưởng 24 Tháng `MoM` và `YoY` (`AR-04`)</a>
+<a class="toc-link lvl-3" href="#4-7-phân-tích-không-gian-gis-263-vùng-và-bảo-toàn-đối-soát-mã-26">4.7. Phân tích Không gian GIS 263 Vùng và Bảo toàn Đối soát Mã `264/265` (`AR-05`)</a>
+<a class="toc-link lvl-2" href="#chương-5-thiết-kế-và-hiện-thực-power-bi-executive-dashboard-6-tr">Chương 5. Thiết kế và Hiện thực Power BI Executive Dashboard 6 Trang</a>
+<a class="toc-link lvl-3" href="#5-1-kiến-trúc-semantic-model-chuẩn-hóa-18-bảng-20-quan-hệ-dim-da">5.1. Kiến trúc Semantic Model Chuẩn hóa (18 Bảng, 20 Quan hệ, `dim_date` Mark as Date Table)</a>
+<a class="toc-link lvl-3" href="#5-2-đặc-tả-6-trang-báo-cáo-drill-through-và-nhận-định-dax-động">5.2. Đặc tả 6 Trang Báo cáo, Drill-through và Nhận định DAX Động</a>
+<a class="toc-link lvl-3" href="#5-3-đối-soát-chỉ-số-giữa-duckdb-và-power-bi-cùng-kiến-nghị-quản-">5.3. Đối soát Chỉ số Giữa DuckDB và Power BI cùng Kiến nghị Quản trị</a>
+<a class="toc-link lvl-2" href="#chương-6-kết-luận-hạn-chế-và-hướng-phát-triển">Chương 6. Kết luận, Hạn chế và Hướng phát triển</a>
+<a class="toc-link lvl-3" href="#6-1-kết-luận">6.1. Kết luận</a>
+<a class="toc-link lvl-3" href="#6-2-hạn-chế-và-hướng-phát-triển">6.2. Hạn chế và Hướng phát triển</a>
+<a class="toc-link lvl-2" href="#tài-liệu-tham-khảo">Tài liệu tham khảo</a>
+<a class="toc-link lvl-2" href="#phụ-lục-a-hướng-dẫn-tái-lập-hệ-thống-và-danh-mục-ảnh-chụp-minh-c">Phụ lục A. Hướng dẫn Tái lập Hệ thống và Danh mục Ảnh chụp Minh chứng</a>
+<a class="toc-link lvl-3" href="#a-1-chuỗi-lệnh-tái-lập-toàn-bộ-hệ-thống-windows-powershell-docke">A.1. Chuỗi lệnh Tái lập Toàn bộ Hệ thống (Windows PowerShell / Docker)</a>
+<a class="toc-link lvl-3" href="#a-2-danh-mục-14-ảnh-chụp-giao-diện-thực-thi-bổ-sung-khi-xuất-bản">A.2. Danh mục 14 Ảnh chụp Giao diện Thực thi Bổ sung khi Xuất Bản in (`.docx` / `.pdf`)</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <article class="paper">
+        <!-- Formal FIT-HCMUS Cover Page -->
+        <section class="cover-page">
+          <div>
+            <div class="cover-uni">
+              ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH<br />
+              TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN<br />
+              KHOA CÔNG NGHỆ THÔNG TIN
+            </div>
+            <div class="cover-divider"></div>
+          </div>
+
+          <div>
+            <div class="cover-type">Báo cáo Tổng kết Đồ án Môn học (Giai đoạn 3 — Hoàn thiện)</div>
+            <h1 class="cover-title">
+              XÂY DỰNG HỆ THỐNG KHO DỮ LIỆU, PHÂN TÍCH ĐA CHIỀU OLAP VÀ BẢNG ĐIỀU KHIỂN TRÍ TUỆ KINH DOANH CHO DỮ LIỆU NYC YELLOW TAXI GIAI ĐOẠN 2024–2025
+            </h1>
+
+            <table class="cover-meta">
+              <tr><td>Môn học</td><td>CSC12107 – Hệ thống Thông tin phục vụ Trí tuệ Kinh doanh (<em>Information Systems for Business Intelligence</em>)</td></tr>
+              <tr><td>Giảng viên hướng dẫn</td><td>Cô Hồ Thị Hoàng Vy &middot; Thầy Tiết Gia Hồng</td></tr>
+              <tr><td>Nhóm thực hiện</td><td><strong>Nhóm 08</strong></td></tr>
+              <tr>
+                <td>Sinh viên thực hiện</td>
+                <td>
+                  <code>22127107</code> &mdash; Nguyễn Thế Hiển<br />
+                  <code>23127182</code> &mdash; Nguyễn Trường Duy<br />
+                  <code>23127192</code> &mdash; Nguyễn Văn Hộp<br />
+                  <code>22127328</code> &mdash; Nguyễn Quốc Bảo
+                </td>
+              </tr>
+              <tr><td>Nền tảng triển khai</td><td>DuckDB 2.0.1 &middot; dbt-duckdb 1.11.1 &middot; Mage.ai 0.9.79 &middot; Power BI PBIP (TMDL v4.2 / PBIR v4.0)</td></tr>
+            </table>
+          </div>
+
+          <div class="cover-footer">Thành phố Hồ Chí Minh, tháng 12 năm 2026</div>
+        </section>
+
+        <!-- Executive Snapshot Ribbon -->
+        <section class="kpi-ribbon" aria-label="Chỉ số tổng quan hệ thống">
+          <div class="kpi-tile"><div class="kpi-val">89,89 triệu</div><div class="kpi-lbl">Chuyến hợp lệ (24 tháng)</div></div>
+          <div class="kpi-tile"><div class="kpi-val">$2,46 tỷ</div><div class="kpi-lbl">Doanh thu Net (lệch $0,0025)</div></div>
+          <div class="kpi-tile accent"><div class="kpi-val">98 / 98</div><div class="kpi-lbl">dbt Tests + 14/14 Đối soát</div></div>
+          <div class="kpi-tile accent"><div class="kpi-val">1,95–8,20 ms</div><div class="kpi-lbl">9 Truy vấn 5 Phép toán OLAP</div></div>
+          <div class="kpi-tile"><div class="kpi-val">6 Trang · 80 DAX</div><div class="kpi-lbl">Power BI + Audit DQ Sev 1–5</div></div>
+        </section>
+
+        <!-- Print-ready TOC -->
+        <section class="print-toc">
+          <h2>Mục lục Báo cáo</h2>
+          <ul><li class="ptoc-lvl-2"><a href="#thông-tin-nhóm-phân-công-công-việc-và-đánh-giá-đóng-góp">Thông tin Nhóm, Phân công Công việc và Đánh giá Đóng góp</a></li>
+<li class="ptoc-lvl-2"><a href="#tóm-tắt">Tóm tắt</a></li>
+<li class="ptoc-lvl-2"><a href="#danh-mục-chữ-viết-tắt">Danh mục Chữ viết tắt</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-1-tổng-quan-đề-tài-nguồn-dữ-liệu-và-phát-hiện-khảo-sát-gi">Chương 1. Tổng quan Đề tài, Nguồn dữ liệu và Phát hiện Khảo sát (Giai đoạn 1)</a></li>
+<li class="ptoc-lvl-3"><a href="#1-1-bối-cảnh-mục-tiêu-và-phạm-vi-đề-tài">1.1. Bối cảnh, Mục tiêu và Phạm vi Đề tài</a></li>
+<li class="ptoc-lvl-3"><a href="#1-2-đặc-điểm-ba-nguồn-dữ-liệu-gốc-và-hiện-tượng-lệch-cấu-trúc">1.2. Đặc điểm Ba Nguồn Dữ liệu Gốc và Hiện tượng Lệch Cấu trúc</a></li>
+<li class="ptoc-lvl-3"><a href="#1-3-năm-phát-hiện-chất-lượng-dữ-liệu-cốt-lõi-từ-giai-đoạn-1">1.3. Năm Phát hiện Chất lượng Dữ liệu Cốt lõi từ Giai đoạn 1</a></li>
+<li class="ptoc-lvl-3"><a href="#1-4-hệ-thống-13-yêu-cầu-nghiệp-vụ-và-ma-trận-định-nghĩa-kpi">1.4. Hệ thống 13 Yêu cầu Nghiệp vụ và Ma trận Định nghĩa KPI</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-2-kiến-trúc-hệ-thống-4-tầng-công-nghệ-và-thiết-kế-kho-dữ-">Chương 2. Kiến trúc Hệ thống 4 Tầng, Công nghệ và Thiết kế Kho Dữ liệu (Giai đoạn 2)</a></li>
+<li class="ptoc-lvl-3"><a href="#2-1-kiến-trúc-tổng-thể-4-tầng-source-staging-dds-olap-bi">2.1. Kiến trúc Tổng thể 4 Tầng (Source → Staging → DDS → OLAP → BI)</a></li>
+<li class="ptoc-lvl-3"><a href="#2-2-bảng-công-nghệ-phiên-bản-ghim-cứng-và-đính-chính-xử-lý-gis">2.2. Bảng Công nghệ, Phiên bản Ghim cứng và Đính chính Xử lý GIS</a></li>
+<li class="ptoc-lvl-3"><a href="#2-3-thiết-kế-mô-hình-star-schema-dds-và-cơ-chế-scd-type-2">2.3. Thiết kế Mô hình Star Schema DDS và Cơ chế SCD Type 2</a></li>
+<li class="ptoc-lvl-3"><a href="#2-4-thiết-kế-tầng-olap-cube-và-khắc-phục-ngoại-lệ-thống-kê">2.4. Thiết kế Tầng OLAP Cube và Khắc phục Ngoại lệ Thống kê</a></li>
+<li class="ptoc-lvl-3"><a href="#2-5-so-sánh-ba-phương-án-khôi-phục-dữ-liệu-recovery-từ-dimension">2.5. So sánh Ba Phương án Khôi phục Dữ liệu (Recovery) từ Dimension sang Fact</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-3-triển-khai-pipeline-etl-tự-động-kiểm-toán-dq-đa-mức-và-">Chương 3. Triển khai Pipeline ETL Tự động, Kiểm toán DQ Đa mức và Kiểm thử (Giai đoạn 3)</a></li>
+<li class="ptoc-lvl-3"><a href="#3-1-điều-phối-pipeline-9-bước-tuần-tự-trên-mage-ai-idempotency-v">3.1. Điều phối Pipeline 9 Bước Tuần tự trên Mage.ai, Idempotency và Lịch CRON</a></li>
+<li class="ptoc-lvl-3"><a href="#3-2-hệ-thống-quy-tắc-động-etl-dq-rules-và-kiểm-toán-hai-nhánh-se">3.2. Hệ thống Quy tắc Động `etl.dq_rules` và Kiểm toán Hai Nhánh `Severity 1–5`</a></li>
+<li class="ptoc-lvl-3"><a href="#3-3-tính-xác-định-của-khóa-tripkey-và-kiểm-chứng-scd-type-2">3.3. Tính Xác định của Khóa `TripKey` và Kiểm chứng SCD Type 2</a></li>
+<li class="ptoc-lvl-3"><a href="#3-4-kết-quả-kiểm-thử-toàn-diện-98-dbt-tests-16-toàn-vẹn-14-đối-s">3.4. Kết quả Kiểm thử Toàn diện (`98` dbt tests, `16` Toàn vẹn, `14` Đối soát) và Data Catalog</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-4-kết-quả-thực-thi-5-phép-toán-olap-và-phân-tích-định-lượ">Chương 4. Kết quả Thực thi 5 Phép toán OLAP và Phân tích Định lượng 13 Yêu cầu</a></li>
+<li class="ptoc-lvl-3"><a href="#4-1-hiệu-năng-thực-thi-9-truy-vấn-5-phép-toán-olap-trên-89-89-tr">4.1. Hiệu năng Thực thi 9 Truy vấn 5 Phép toán OLAP trên 89,89 Triệu Bản ghi</a></li>
+<li class="ptoc-lvl-3"><a href="#4-2-phân-tích-các-yêu-cầu-cơ-bản-br-01-đến-br-06">4.2. Phân tích Các Yêu cầu Cơ bản (`BR-01` đến `BR-06`)</a></li>
+<li class="ptoc-lvl-3"><a href="#4-3-phân-tích-chuyên-sâu-tỷ-lệ-tip-và-tốc-độ-theo-biểu-giá-cước-">4.3. Phân tích Chuyên sâu Tỷ lệ Tip và Tốc độ theo Biểu giá Cước (`AR-01`)</a></li>
+<li class="ptoc-lvl-3"><a href="#4-4-phân-rã-nguyên-nhân-biến-động-doanh-thu-tháng-5-so-với-tháng">4.4. Phân rã Nguyên nhân Biến động Doanh thu Tháng 5 so với Tháng 6 (`AR-02`)</a></li>
+<li class="ptoc-lvl-3"><a href="#4-5-động-lực-doanh-thu-chuyến-2024-vs-2025-phí-cbd-và-bẫy-ngoại-">4.5. Động lực Doanh thu/Chuyến 2024 vs 2025, Phí CBD và Bẫy Ngoại lệ GPS (`AR-03`)</a></li>
+<li class="ptoc-lvl-3"><a href="#4-6-biến-động-tăng-trưởng-24-tháng-mom-và-yoy-ar-04">4.6. Biến động Tăng trưởng 24 Tháng `MoM` và `YoY` (`AR-04`)</a></li>
+<li class="ptoc-lvl-3"><a href="#4-7-phân-tích-không-gian-gis-263-vùng-và-bảo-toàn-đối-soát-mã-26">4.7. Phân tích Không gian GIS 263 Vùng và Bảo toàn Đối soát Mã `264/265` (`AR-05`)</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-5-thiết-kế-và-hiện-thực-power-bi-executive-dashboard-6-tr">Chương 5. Thiết kế và Hiện thực Power BI Executive Dashboard 6 Trang</a></li>
+<li class="ptoc-lvl-3"><a href="#5-1-kiến-trúc-semantic-model-chuẩn-hóa-18-bảng-20-quan-hệ-dim-da">5.1. Kiến trúc Semantic Model Chuẩn hóa (18 Bảng, 20 Quan hệ, `dim_date` Mark as Date Table)</a></li>
+<li class="ptoc-lvl-3"><a href="#5-2-đặc-tả-6-trang-báo-cáo-drill-through-và-nhận-định-dax-động">5.2. Đặc tả 6 Trang Báo cáo, Drill-through và Nhận định DAX Động</a></li>
+<li class="ptoc-lvl-3"><a href="#5-3-đối-soát-chỉ-số-giữa-duckdb-và-power-bi-cùng-kiến-nghị-quản-">5.3. Đối soát Chỉ số Giữa DuckDB và Power BI cùng Kiến nghị Quản trị</a></li>
+<li class="ptoc-lvl-2"><a href="#chương-6-kết-luận-hạn-chế-và-hướng-phát-triển">Chương 6. Kết luận, Hạn chế và Hướng phát triển</a></li>
+<li class="ptoc-lvl-3"><a href="#6-1-kết-luận">6.1. Kết luận</a></li>
+<li class="ptoc-lvl-3"><a href="#6-2-hạn-chế-và-hướng-phát-triển">6.2. Hạn chế và Hướng phát triển</a></li>
+<li class="ptoc-lvl-2"><a href="#tài-liệu-tham-khảo">Tài liệu tham khảo</a></li>
+<li class="ptoc-lvl-2"><a href="#phụ-lục-a-hướng-dẫn-tái-lập-hệ-thống-và-danh-mục-ảnh-chụp-minh-c">Phụ lục A. Hướng dẫn Tái lập Hệ thống và Danh mục Ảnh chụp Minh chứng</a></li>
+<li class="ptoc-lvl-3"><a href="#a-1-chuỗi-lệnh-tái-lập-toàn-bộ-hệ-thống-windows-powershell-docke">A.1. Chuỗi lệnh Tái lập Toàn bộ Hệ thống (Windows PowerShell / Docker)</a></li>
+<li class="ptoc-lvl-3"><a href="#a-2-danh-mục-14-ảnh-chụp-giao-diện-thực-thi-bổ-sung-khi-xuất-bản">A.2. Danh mục 14 Ảnh chụp Giao diện Thực thi Bổ sung khi Xuất Bản in (`.docx` / `.pdf`)</a></li></ul>
+        </section>
+
+        <!-- Main Academic Report Body -->
+        <h2 id="thông-tin-nhóm-phân-công-công-việc-và-đánh-giá-đóng-góp">Thông tin Nhóm, Phân công Công việc và Đánh giá Đóng góp</h2>
+<p class="table-caption"><strong>Bảng 0.1:</strong> Phân công nhiệm vụ và đánh giá mức độ hoàn thành của các thành viên Nhóm 08 xuyên suốt 3 giai đoạn.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">STT</th><th style="text-align:center">MSSV</th><th style="text-align:left">Họ và tên</th><th style="text-align:left">Hạng mục phụ trách chính (Giai đoạn 1, 2 và 3)</th><th style="text-align:center">Hoàn thành</th><th style="text-align:center">Tỷ lệ đóng góp</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:center"><code>22127107</code></td><td style="text-align:left">Nguyễn Thế Hiển</td><td style="text-align:left">Khảo sát dữ liệu GĐ1; đặc tả 13 yêu cầu nghiệp vụ (<code>BR-01..08</code>, <code>AR-01..05</code>); thiết kế kiến trúc 4 tầng DuckDB + dbt + Mage.ai; đặc tả STTM Staging → DDS; phân tích chuyên sâu AR-02, AR-03, AR-04 và tổng hợp báo cáo</td><td style="text-align:center">100%</td><td style="text-align:center">25%</td></tr><tr><td style="text-align:center">2</td><td style="text-align:center"><code>23127182</code></td><td style="text-align:left">Nguyễn Trường Duy</td><td style="text-align:left">Thiết kế Star Schema DDS (<code>Fact_Taxi_Trip</code> và 7 Dimensions) và SCD Type 2 (<code>snap_dim_location</code>); triển khai dbt DDS và 7 mô hình OLAP Cube/Aggregate (Weighted Tip/Speed, Clean Distance); xây dựng 9 truy vấn 5 phép toán OLAP</td><td style="text-align:center">100%</td><td style="text-align:center">25%</td></tr><tr><td style="text-align:center">3</td><td style="text-align:center"><code>23127192</code></td><td style="text-align:left">Nguyễn Văn Hộp</td><td style="text-align:left">Thiết kế và triển khai tầng Staging (<code>stage.*</code>), <code>etl.metadata (LSET/CET)</code>, <code>etl.batch_run</code>, <code>etl.dq_rules</code> và <code>etl.dq_audit_log</code> (Severity 1–5); xử lý GIS (<code>pyshp + pyproj + shapely</code>, GeoJSON/TopoJSON); điều phối pipeline 9 bước Mage.ai, Idempotency SHA-256 và lập lịch CRON</td><td style="text-align:center">100%</td><td style="text-align:center">25%</td></tr><tr><td style="text-align:center">4</td><td style="text-align:center"><code>22127328</code></td><td style="text-align:left">Nguyễn Quốc Bảo</td><td style="text-align:left">Xây dựng khung kiểm thử (<code>98</code> <code>dbt test</code>, <code>16</code> kiểm tra toàn vẹn DDS, <code>14</code> luật đối soát <code>R01–R14</code>); thiết kế và hiện thực Power BI Dashboard 6 trang (<code>18</code> bảng, <code>20</code> quan hệ, <code>80</code> DAX, <code>dim_date</code> Mark as Date Table + Time Intelligence, Drill-through, Trang 6 Audit DQ); hoàn thiện gói <code>.pbip</code>/<code>.pbix</code></td><td style="text-align:center">100%</td><td style="text-align:center">25%</td></tr><tr><td style="text-align:center"></td><td style="text-align:center"></td><td style="text-align:left"><strong>Tổng cộng (Nhóm 08)</strong></td><td style="text-align:left"><strong>Rà soát chéo toàn bộ mã nguồn, kiểm chứng đối soát và hoàn thiện báo cáo tổng kết</strong></td><td style="text-align:center"><strong>100%</strong></td><td style="text-align:center"><strong>100%</strong></td></tr></tbody></table></div>
+<p class="table-caption"><strong>Bảng 0.2:</strong> Tự đánh giá mức độ hoàn thành tổng thể của Nhóm 08.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tiêu chí đánh giá</th><th style="text-align:left">Kết quả tự đánh giá</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Mức độ đáp ứng yêu cầu đề bài</strong></td><td style="text-align:left">Bao phủ trọn vẹn <code>13/13</code> yêu cầu phân tích (<code>8</code> mục cơ bản + <code>5</code> mục nâng cao) trên toàn quần thể <code>89.892.322</code> bản ghi; tích hợp đầy đủ các hạng mục mở rộng nâng cao gồm bảng quy tắc DQ động <code>etl.dq_rules</code>, kiểm toán <code>Severity 1–5</code> (<code>Reject</code> vs <code>Suspect</code>), <code>dbt snapshot</code> SCD Type 2, <code>dbt docs</code>, <code>dim_date</code> Mark as Date Table, Drill-through hai trang đích và nhận định DAX động.</td></tr><tr><td style="text-align:left"><strong>Độ tin cậy và kiểm chứng kỹ thuật</strong></td><td style="text-align:left">Toàn bộ đường ống ETL, kiểm thử và mô hình ngữ nghĩa Power BI được kiểm chứng thực nghiệm: <code>98/98</code> <code>dbt test</code> đạt chuẩn, <code>16/16</code> kiểm tra toàn vẹn DDS không có vi phạm, <code>14/14</code> luật đối soát Stage ↔ DDS ↔ OLAP khớp trong ngưỡng <code>&lt;= 0,01 USD</code> (thực đo <code>0,0025 USD</code> trên <code>$2.456.825.580,10</code>), khóa <code>TripKey</code> bất biến 100% và <code>14/14</code> bảng Parquet↔TMDL khớp cột tuyệt đối.</td></tr><tr><td style="text-align:left"><strong>Tính tái lập và phối hợp nhóm</strong></td><td style="text-align:left">Môi trường được ghim cứng phiên bản (<code>duckdb==2.0.1</code>, <code>dbt-core==1.10.3</code>, <code>mage-ai==0.9.79</code>) kèm <code>docker-compose.yml</code>, bảo đảm khả năng chạy đồng nhất trên Windows, macOS và Docker; mã nguồn quản lý có tổ chức qua Git.</td></tr></tbody></table></div>
+<hr class="section-divider"/>
+<h2 id="tóm-tắt">Tóm tắt</h2>
+<p>Hệ thống taxi vàng tại Thành phố New York phát sinh hàng chục triệu chuyến mỗi năm với nhiều thách thức lớn về kỹ thuật dữ liệu như biến đổi lược đồ do chính sách phí tắc nghẽn trung tâm mới năm 2025, nhiễu cảm biến GPS và tỷ lệ khuyết thông tin hành khách gia tăng mạnh. Đề tài xây dựng hệ thống Kho dữ liệu, Phân tích đa chiều OLAP và Bảng điều khiển Trí tuệ Kinh doanh hoàn chỉnh cho toàn bộ tập dữ liệu NYC Yellow Taxi giai đoạn 2024–2025 gồm 89.892.322 bản ghi chuyến xe, 265 vùng tra cứu và 263 đa giác không gian. Hệ thống triển khai kiến trúc bốn tầng theo phương pháp luận Kimball trên nền tảng DuckDB 2.0.1, dbt-duckdb 1.11.1, Mage.ai 0.9.79 và Power BI Desktop chuẩn TMDL v4.2/PBIR v4.0, kết hợp xử lý không gian bằng <code>pyshp</code>, <code>pyproj</code>, <code>shapely</code>, bảng quy tắc chất lượng động theo thang nghiêm trọng 1–5 và cơ chế nạp tăng dần bất biến theo SHA-256. Thực nghiệm trên 89.888.448 chuyến hợp lệ (cách ly 3.874 bản ghi lỗi) đạt tổng doanh thu thực 2.456.825.580,10 USD (gồm 25.795.767,25 USD phí CBD năm 2025), sai số đối soát chỉ 0,0025 USD, 98 kiểm thử dbt cùng 16 kiểm tra toàn vẹn và 14 luật đối soát đạt 100%, 9 truy vấn OLAP phản hồi trong 1,95–8,20 ms, đồng thời công thức tip gia quyền khắc phục ngoại lệ đưa mức tip biểu giá thỏa thuận từ 136,44% về 14,94%. Kết quả tạo nền tảng phân tích tin cậy qua 6 trang Dashboard (64 biểu đồ, 80 chỉ số DAX) hỗ trợ điều hành vận tải và giám sát chất lượng dữ liệu.</p>
+<hr class="section-divider"/>
+<h2 id="danh-mục-chữ-viết-tắt">Danh mục Chữ viết tắt</h2>
+<p class="table-caption"><strong>Bảng 0.3:</strong> Danh mục các thuật ngữ và chữ viết tắt sử dụng trong báo cáo (xếp theo thứ tự bảng chữ cái).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Viết tắt</th><th style="text-align:left">Thuật ngữ tiếng Anh đầy đủ</th><th style="text-align:left">Nghĩa tiếng Việt</th></tr></thead><tbody><tr><td style="text-align:left"><strong>AR</strong></td><td style="text-align:left">Advanced Requirement</td><td style="text-align:left">Yêu cầu phân tích nâng cao</td></tr><tr><td style="text-align:left"><strong>BI</strong></td><td style="text-align:left">Business Intelligence</td><td style="text-align:left">Trí tuệ kinh doanh</td></tr><tr><td style="text-align:left"><strong>BR</strong></td><td style="text-align:left">Basic Requirement</td><td style="text-align:left">Yêu cầu phân tích cơ bản</td></tr><tr><td style="text-align:left"><strong>CBD</strong></td><td style="text-align:left">Central Business District</td><td style="text-align:left">Khu vực trung tâm thương mại (phía nam phố 60, Manhattan)</td></tr><tr><td style="text-align:left"><strong>CET</strong></td><td style="text-align:left">Current Extraction Time</td><td style="text-align:left">Thời điểm chiết xuất hiện tại</td></tr><tr><td style="text-align:left"><strong>DAG</strong></td><td style="text-align:left">Directed Acyclic Graph</td><td style="text-align:left">Đồ thị có hướng không chu trình</td></tr><tr><td style="text-align:left"><strong>DAX</strong></td><td style="text-align:left">Data Analysis Expressions</td><td style="text-align:left">Ngôn ngữ biểu thức phân tích dữ liệu của Power BI</td></tr><tr><td style="text-align:left"><strong>DDS</strong></td><td style="text-align:left">Dimensional Data Store</td><td style="text-align:left">Kho dữ liệu đa chiều (tầng Star Schema)</td></tr><tr><td style="text-align:left"><strong>DQ</strong></td><td style="text-align:left">Data Quality</td><td style="text-align:left">Chất lượng dữ liệu</td></tr><tr><td style="text-align:left"><strong>ETL</strong></td><td style="text-align:left">Extract – Transform – Load</td><td style="text-align:left">Quy trình Trích xuất – Biến đổi – Nạp dữ liệu</td></tr><tr><td style="text-align:left"><strong>GIS</strong></td><td style="text-align:left">Geographic Information System</td><td style="text-align:left">Hệ thống thông tin địa lý</td></tr><tr><td style="text-align:left"><strong>KPI</strong></td><td style="text-align:left">Key Performance Indicator</td><td style="text-align:left">Chỉ số đo lường hiệu suất cốt lõi</td></tr><tr><td style="text-align:left"><strong>LSET</strong></td><td style="text-align:left">Last Successful Extraction Time</td><td style="text-align:left">Thời điểm chiết xuất thành công gần nhất</td></tr><tr><td style="text-align:left"><strong>MoM</strong></td><td style="text-align:left">Month-over-Month</td><td style="text-align:left">Tăng trưởng so với tháng liền trước</td></tr><tr><td style="text-align:left"><strong>OLAP</strong></td><td style="text-align:left">Online Analytical Processing</td><td style="text-align:left">Xử lý phân tích trực tuyến đa chiều</td></tr><tr><td style="text-align:left"><strong>PBIP / PBIR</strong></td><td style="text-align:left">Power BI Project / Power BI Report</td><td style="text-align:left">Định dạng dự án mã nguồn mở của Power BI Desktop</td></tr><tr><td style="text-align:left"><strong>RPT</strong></td><td style="text-align:left">Revenue Per Trip</td><td style="text-align:left">Doanh thu bình quân mỗi chuyến</td></tr><tr><td style="text-align:left"><strong>SCD</strong></td><td style="text-align:left">Slowly Changing Dimension</td><td style="text-align:left">Chiều dữ liệu biến đổi chậm</td></tr><tr><td style="text-align:left"><strong>STTM</strong></td><td style="text-align:left">Source-to-Target Mapping</td><td style="text-align:left">Đặc tả ánh xạ dữ liệu nguồn sang đích</td></tr><tr><td style="text-align:left"><strong>TLC</strong></td><td style="text-align:left">Taxi and Limousine Commission</td><td style="text-align:left">Ủy ban quản lý Taxi và Xe dịch vụ Thành phố New York</td></tr><tr><td style="text-align:left"><strong>TMDL</strong></td><td style="text-align:left">Tabular Model Definition Language</td><td style="text-align:left">Ngôn ngữ định nghĩa mô hình ngữ nghĩa dạng bảng của Power BI</td></tr><tr><td style="text-align:left"><strong>TPEP</strong></td><td style="text-align:left">Taxicab Passenger Enhancement Program</td><td style="text-align:left">Chương trình thu thập dữ liệu đồng hồ taxi điện tử NYC</td></tr><tr><td style="text-align:left"><strong>YoY</strong></td><td style="text-align:left">Year-over-Year</td><td style="text-align:left">Tăng trưởng so với cùng kỳ năm trước</td></tr></tbody></table></div>
+<hr class="section-divider"/>
+<h2 id="chương-1-tổng-quan-đề-tài-nguồn-dữ-liệu-và-phát-hiện-khảo-sát-gi" class="chapter-heading">Chương 1. Tổng quan Đề tài, Nguồn dữ liệu và Phát hiện Khảo sát (Giai đoạn 1)</h2>
+<h3 id="1-1-bối-cảnh-mục-tiêu-và-phạm-vi-đề-tài">1.1. Bối cảnh, Mục tiêu và Phạm vi Đề tài</h3>
+<p>Dữ liệu hành trình taxi vàng tại Thành phố New York (<em>NYC Yellow Taxi</em>) do Ủy ban Taxi và Xe dịch vụ New York (TLC) công bố định kỳ hàng tháng <a class="cite" href="#ref-2">[2]</a> là một trong những bộ dữ liệu vận tải đô thị quy mô lớn điển hình cho các bài toán Trí tuệ kinh doanh (BI). Giai đoạn 2024–2025 đánh dấu hai chuyển dịch cấu trúc đặc biệt quan trọng của thị trường này: thứ nhất là sự mở rộng nhanh chóng của phương thức đặt xe theo giá linh hoạt (<em>Flex Fare</em>, <code>payment_type = 0</code>), và thứ hai là việc áp dụng chính sách thu phí tắc nghẽn khu vực trung tâm thương mại Manhattan (<em>Central Business District – CBD Congestion Relief Zone</em>) từ đầu năm 2025 dẫn tới sự xuất hiện của trường dữ liệu mới <code>cbd_congestion_fee</code>.</p>
+<p>Mục tiêu của đồ án là thiết kế, triển khai và kiểm chứng một giải pháp BI đầu-cuối có tính tái lập cao, đáp ứng trọn vẹn 13 yêu cầu phân tích nghiệp vụ theo đề cương và chuỗi Seminar thực hành học phần CSC12107 của Khoa Công nghệ Thông tin – ĐH KHTN <a class="cite" href="#ref-8">[8]</a> (<code>8</code> yêu cầu cơ bản <code>BR-01..BR-08</code> và <code>5</code> yêu cầu nâng cao <code>AR-01..AR-05</code>) cùng các chuẩn mực quản trị kho dữ liệu hiện đại:</p>
+<ol><li>Xây dựng quy trình ETL tự động, chịu lỗi và bất biến (<em>idempotent</em>) xử lý gần 90 triệu bản ghi trên phần cứng phổ thông mà không tràn bộ nhớ (RAM).</li><li>Thiết kế và hiện thực kho dữ liệu đa chiều Star Schema (<code>dds</code>) kèm lịch sử biến đổi chậm SCD Type 2 và tầng tổng hợp OLAP (<code>olap</code>) hỗ trợ đủ 5 phép toán <code>Roll-up</code>, <code>Drill-down</code>, <code>Slice</code>, <code>Dice</code>, <code>Pivot</code>.</li><li>Thiết lập cơ chế kiểm toán chất lượng dữ liệu đa mức (<code>Severity 1–5</code>) phân tách minh bạch giữa cách ly cứng (<code>Reject</code>) và cảnh báo nghi ngờ (<code>Suspect</code>), bảo đảm đối soát tài chính giữa các tầng đạt sai số không vượt quá <code>0,01 USD</code>.</li><li>Xây dựng bộ Dashboard Power BI 6 trang theo chuẩn dự án mã nguồn <code>.pbip</code> (<code>v4.2 TMDL</code> + <code>v4.0 PBIR</code>) có bảng lịch chuẩn (<code>Mark as Date Table</code>), <code>Drill-through</code> đa trang, trực quan hóa không gian GIS và trang giám sát vận hành ETL cô lập.</li></ol>
+<h3 id="1-2-đặc-điểm-ba-nguồn-dữ-liệu-gốc-và-hiện-tượng-lệch-cấu-trúc">1.2. Đặc điểm Ba Nguồn Dữ liệu Gốc và Hiện tượng Lệch Cấu trúc</h3>
+<p>Toàn bộ hệ thống đọc trực tiếp từ 30 tệp nguồn nguyên bản được kiểm chứng toàn vẹn mã băm SHA-256 trong <code>metadata/data-dictionary/source_manifest.csv</code> (tổng hợp tại Bảng 1.1). Không có bất kỳ tệp nguồn nào bị chỉnh sửa thủ công trước khi nạp vào kho dữ liệu.</p>
+<p class="table-caption"><strong>Bảng 1.1:</strong> Tổng hợp quy mô và cấu trúc 3 nhóm nguồn dữ liệu gốc NYC Yellow Taxi 2024–2025.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Nhóm nguồn</th><th style="text-align:left">Vị trí lưu trữ cục bộ</th><th style="text-align:center">Số tệp</th><th style="text-align:center">Quy mô bản ghi</th><th style="text-align:left">Đặc điểm kỹ thuật trọng yếu</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Yellow Taxi Trip Records</strong></td><td style="text-align:left"><code>data/Yellow Taxi Trip Record Data/{2024,2025}/</code></td><td style="text-align:center">24 tệp <code>.parquet</code></td><td style="text-align:center"><strong>89.892.322</strong></td><td style="text-align:left">Tổng dung lượng <code>~1,52 GB</code> nén cột; năm 2024 có <strong>19 cột</strong>, năm 2025 có <strong>20 cột</strong> (bổ sung <code>cbd_congestion_fee</code>).</td></tr><tr><td style="text-align:left"><strong>Taxi Zones Lookup</strong></td><td style="text-align:left"><code>data/Taxi Zones Lookup/taxi+_zone_lookup.csv</code></td><td style="text-align:center">1 tệp <code>.csv</code></td><td style="text-align:center"><strong>265</strong></td><td style="text-align:left">Danh mục <code>LocationID</code> <code>1..265</code> gồm 5 quận NYC, <code>EWR</code>, <code>264 = Unknown</code> và <code>265 = Outside of NYC</code>.</td></tr><tr><td style="text-align:left"><strong>Taxi Zones Boundary</strong></td><td style="text-align:left"><code>data/Taxi Zones Boundary/taxi_zones/</code></td><td style="text-align:center">5 tệp GIS (<code>.shp/.shx/.dbf/.prj/.cpg</code>)</td><td style="text-align:center"><strong>263 đa giác</strong></td><td style="text-align:left">Hệ tọa độ gốc <code>NAD83 / New York Long Island (EPSG:2263)</code>. Hai mã <code>264</code> và <code>265</code> không có hình học đa giác.</td></tr></tbody></table></div>
+<h3 id="1-3-năm-phát-hiện-chất-lượng-dữ-liệu-cốt-lõi-từ-giai-đoạn-1">1.3. Năm Phát hiện Chất lượng Dữ liệu Cốt lõi từ Giai đoạn 1</h3>
+<p>Quá trình khảo sát toàn quần thể (100% dân số, không lấy mẫu) tại Giai đoạn 1 đã nhận diện 5 đặc thù chất lượng dữ liệu có ảnh hưởng trực tiếp tới thiết kế Kho dữ liệu và công thức KPI:</p>
+<ol><li>*<em>Lệch lược đồ giữa năm 2024 và năm 2025 (</em>Schema Drift<em>):</em><em> 12 tệp năm 2024 thiếu hoàn toàn cột <code>cbd_congestion_fee</code>, trong khi 12 tệp năm 2025 bổ sung cột này. Hệ thống bắt buộc bảo toàn <code>cbd_congestion_fee_usd = NULL</code> cho năm 2024 kèm cờ <code>source_has_cbd_column</code> để phân biệt giữa </em>&quot;chưa áp dụng chính sách&quot;<em> và </em>&quot;mức phí bằng 0&quot;*.</li><li><strong>Tỷ lệ khuyết thông tin hành khách tăng vọt gắn với <code>Flex Fare</code>:</strong> Tổng cộng <code>15.701.366</code> chuyến hợp lệ (<code>17,47%</code>) khuyết <code>passenger_count</code>, tăng từ <code>9,94%</code> năm 2024 lên <code>23,83%</code> năm 2025 (minh họa tại Hình 1.1 và Hình 1.2). Toàn bộ khối lượng này trùng khớp gần như tuyệt đối với nhóm <code>payment_type = 0</code> (<em>Flex Fare trip</em>). Do đó, hệ thống tuyệt đối không tự điền giá trị mặc định bằng <code>1</code> mà giữ nguyên <code>NULL</code> ở Fact, ánh xạ sang phân nhóm riêng <code>missing</code> và luôn hiển thị tỷ lệ khuyết hành khách song song.</li><li><strong>Ba nhóm lỗi vật lý bất khả kháng cần cách ly cứng (<code>3.874</code> dòng, chiếm <code>0,0043%</code>):</strong> Gồm <code>59</code> chuyến có thời điểm đón ngoài phạm vi <code>[2024-01-01, 2026-01-01)</code>, <code>3.810</code> chuyến có thời điểm trả nhỏ hơn thời điểm đón (<code>dropoff &lt; pickup</code>), và <code>5</code> bản ghi dư trùng lặp hoàn toàn 100% trên tất cả cột nguồn.</li><li><strong>Giao dịch giá trị âm (<code>Net</code> so với <code>Gross</code>) và ngoại lệ nhảy GPS:</strong> Có <code>1.594.801</code> chuyến ghi nhận <code>total_amount &lt;= 0</code> (hoàn tiền, tranh chấp, hủy chuyến) cần giữ nguyên để đối soát <code>Net Revenue</code> với sổ cái nguồn. Đồng thời, nhiễu cảm biến GPS sinh ra <code>4.483</code> chuyến có cự ly <code>&gt; 100</code> dặm (lên tới <code>~398.608</code> dặm) và <code>26.943</code> chuyến có tốc độ <code>&gt; 80 mph</code> (minh họa phân bố biên tại Hình 1.3), đòi hỏi tách riêng cờ <code>is_speed_eligible</code> cho mọi phép tính tốc độ và cự ly bình quân sạch.</li><li><strong>Bất đối xứng dữ liệu không gian (<code>265</code> mã tra cứu vs <code>263</code> đa giác GIS) và chuyến vắt qua giao thừa 2026:</strong> Có <code>249.001</code> lượt đón và <code>694.469</code> lượt trả rơi vào mã vùng <code>264/265</code> không có hình học đa giác; ngoài ra có <code>774</code> chuyến đón cuối ngày <code>31/12/2025</code> trả khách đầu tháng <code>01/2026</code>, buộc <code>Dim_Date</code> phải phủ tới <code>2026-01-31</code> ở tầng DDS.</li></ol>
+<figure class="report-figure"><img src="../phase-01-profiling/figures/01_monthly_volume.png" alt="Sản lượng chuyến theo tháng giai đoạn 2024-2025" loading="lazy"/><figcaption><em>Hình 1.1: Biến động tổng sản lượng chuyến NYC Yellow Taxi qua 24 tháng giai đoạn 2024–2025 từ khảo sát Giai đoạn 1.</em></figcaption></figure>
+<figure class="report-figure"><img src="../phase-01-profiling/figures/02_missing_passengers.png" alt="Tỷ lệ khuyết thông tin hành khách theo tháng" loading="lazy"/><figcaption><em>Hình 1.2: Tỷ lệ khuyết giá trị <code>passenger_count</code> tăng từ 9,94% (2024) lên 23,83% (2025), gắn liền với tăng trưởng Flex Fare.</em></figcaption></figure>
+<figure class="report-figure"><img src="../phase-01-profiling/figures/03_payment_mix.png" alt="Phân bố cơ cấu phương thức thanh toán 2024-2025" loading="lazy"/><figcaption><em>Hình 1.3: Chuyển dịch tỷ trọng phương thức thanh toán giữa Credit Card, Cash và Flex Fare (<code>payment_type = 0</code>).</em></figcaption></figure>
+<h3 id="1-4-hệ-thống-13-yêu-cầu-nghiệp-vụ-và-ma-trận-định-nghĩa-kpi">1.4. Hệ thống 13 Yêu cầu Nghiệp vụ và Ma trận Định nghĩa KPI</h3>
+<p>Để bảo đảm tính thống nhất tuyệt đối giữa truy vấn SQL/OLAP, mô hình dbt và chỉ số DAX trên Power BI, toàn bộ 13 yêu cầu nghiệp vụ được chuẩn hóa thành Ma trận KPI kèm mức độ hạt (<em>Grain</em>) và hàm ý hành động quản trị tại Bảng 1.2.</p>
+<p class="table-caption"><strong>Bảng 1.2:</strong> Ma trận chuẩn hóa KPI, công thức toán học, mức độ hạt và hành động quản trị cho 13 yêu cầu nghiệp vụ.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Mã YC</th><th style="text-align:left">Chỉ tiêu (KPI) chính</th><th style="text-align:left">Công thức chuẩn (DuckDB SQL / DAX)</th><th style="text-align:left">Mức độ hạt (Grain)</th><th style="text-align:left">Hành động quản trị hỗ trợ</th></tr></thead><tbody><tr><td style="text-align:center"><strong>BR-01</strong></td><td style="text-align:left">Số chuyến, Hành khách ghi nhận, Tỷ lệ khuyết khách</td><td style="text-align:left"><code>COUNT(*)</code>; <code>SUM(passenger_count) FILTER (&gt;=0)</code>; <code>COUNT(NULL) / COUNT(*)</code></td><td style="text-align:left">Ngày → Tháng → Quý → Năm (<code>Dim_Date</code>)</td><td style="text-align:left">Điều phối đội xe theo mùa vụ; kiểm soát chất lượng khai báo hành khách ở kênh đặt qua ứng dụng.</td></tr><tr><td style="text-align:center"><strong>BR-02</strong></td><td style="text-align:left">Doanh thu Net, Doanh thu Gross, RPT</td><td style="text-align:left"><code>SUM(total_amount_usd)</code>; <code>SUM(...) FILTER (&gt;0)</code>; <code>SUM(total) / COUNT(total)</code></td><td style="text-align:left">Giờ / Ngày / Tháng × Quận / Vùng × Nhà cung cấp</td><td style="text-align:left">Phân bổ ca lái theo khung giờ vàng và theo dõi thị phần 4 nhà cung cấp thiết bị TPEP.</td></tr><tr><td style="text-align:center"><strong>BR-03</strong></td><td style="text-align:left">Tỷ trọng Hình thức thanh toán</td><td style="text-align:left"><code>Trip_Count(PaymentType) / Total_Trips_In_Scope</code></td><td style="text-align:left">Tháng × Quận / Vùng × Hình thức thanh toán</td><td style="text-align:left">Đánh giá xu hướng không tiền mặt và sự dịch chuyển sang cước linh hoạt Flex Fare.</td></tr><tr><td style="text-align:center"><strong>BR-04</strong></td><td style="text-align:left">Lượt Đón (<code>Pickup</code>) và Lượt Trả (<code>Dropoff</code>)</td><td style="text-align:left"><code>COUNT(*)</code> theo cặp Role-playing <code>(PickupDate/Time)</code> và <code>(DropoffDate/Time)</code></td><td style="text-align:left">Thứ × 5 Khung giờ × 24 Giờ (Ngày thường/Cuối tuần)</td><td style="text-align:left">Tối ưu điểm tập kết xe rỗng tại các khung giờ chênh lệch cao giữa lưu lượng đón và trả.</td></tr><tr><td style="text-align:center"><strong>BR-05</strong></td><td style="text-align:left">Sản lượng theo Nhóm khách, Biểu giá &amp; Cự ly sạch</td><td style="text-align:left"><code>COUNT(*)</code>; <code>SUM(clean_distance) / SUM(clean_distance_trips)</code></td><td style="text-align:left">Nhóm khách × Biểu giá × 6 Mức cự ly</td><td style="text-align:left">Quy hoạch cơ cấu dòng xe (4 chỗ vs 7 chỗ) và đánh giá cơ cấu chặng ngắn/chặng dài.</td></tr><tr><td style="text-align:center"><strong>BR-06</strong></td><td style="text-align:left">Top N Tuyến phổ biến nhất (<code>Basic 6, 7, 8</code>)</td><td style="text-align:left"><code>DENSE_RANK() OVER (ORDER BY Route_Trip_Count DESC)</code> phân biệt <code>#LocationID</code></td><td style="text-align:left">Cặp có hướng <code>(PickupLocationID → DropoffLocationID)</code> × Tháng</td><td style="text-align:left">Thiết kế hành lang ưu tiên, điểm đón cố định và sản phẩm giá trọn gói theo tuyến nóng.</td></tr><tr><td style="text-align:center"><strong>AR-01</strong></td><td style="text-align:left">Tip % Gia quyền (Thẻ), Trung vị Tip % &amp; Tốc độ Gia quyền</td><td style="text-align:left"><code>SUM(tip)/SUM(fare)</code> (<code>is_tip_eligible</code>); <code>PERCENTILE_CONT(0.5)</code>; <code>SUM(dist)/(SUM(sec)/3600)</code></td><td style="text-align:left">Biểu giá cước × Quận × Tháng</td><td style="text-align:left">Định chuẩn hiệu suất dịch vụ và loại bỏ hoàn toàn sai lệch ngoại lệ từ các cuốc cước thấp bất thường.</td></tr><tr><td style="text-align:center"><strong>AR-02</strong></td><td style="text-align:left">Phân rã chênh lệch Doanh thu Tháng 5 → Tháng 6</td><td style="text-align:left"><em>&Delta;R</em> = (<em>N</em><sub>6</sub> &minus; <em>N</em><sub>5</sub>)&middot;RPT<sub>5</sub> + <em>N</em><sub>5</sub>&middot;(RPT<sub>6</sub> &minus; RPT<sub>5</sub>) + (<em>N</em><sub>6</sub> &minus; <em>N</em><sub>5</sub>)(RPT<sub>6</sub> &minus; RPT<sub>5</sub>)</td><td style="text-align:left">So sánh T5 vs T6 cùng năm (<code>2024</code>, <code>2025</code>) theo Quận</td><td style="text-align:left">Tách bạch nguyên nhân sụt giảm do số ngày lịch (<code>31</code> vs <code>30</code>), sản lượng chuyến hay đơn giá.</td></tr><tr><td style="text-align:center"><strong>AR-03</strong></td><td style="text-align:left">Phân rã Cấu phần RPT &amp; Tác động Phí CBD 2025</td><td style="text-align:left"><code>SUM(component_i) / Trip_Count</code> (Cước gốc, Tip, CBD, Tắc nghẽn NYS, Cầu đường, Khác, Residual)</td><td style="text-align:left">Năm (<code>2024</code> vs <code>2025</code>) và Tháng</td><td style="text-align:left">Đánh giá định lượng tác động của chính sách phí CBD lên giá vé và hành vi tip của hành khách.</td></tr><tr><td style="text-align:center"><strong>AR-04</strong></td><td style="text-align:left">Tăng trưởng <code>MoM %</code> và <code>YoY %</code> (Chuyến &amp; Doanh thu)</td><td style="text-align:left"><code>(Current - Prev) / NULLIF(Prev, 0)</code> (kỳ thiếu hiển thị <em>&quot;Chưa có dữ liệu&quot;</em>)</td><td style="text-align:left">Chuỗi 24 tháng (<code>2024-01</code> → <code>2025-12</code>)</td><td style="text-align:left">Theo dõi đà tăng trưởng thực tế loại trừ yếu tố mùa vụ theo tháng và theo năm.</td></tr><tr><td style="text-align:center"><strong>AR-05</strong></td><td style="text-align:left">Mật độ Không gian GIS 263 vùng, Ma trận Quận × Tháng, Xu hướng 24h</td><td style="text-align:left">Tổng lượt Đón/Trả theo <code>LocationID</code> kèm thẻ kiểm soát vùng <code>264/265</code></td><td style="text-align:left">263 vùng đa giác WGS84 + 2 vùng ngoài bản đồ</td><td style="text-align:left">Phát hiện điểm nóng không gian theo vai trò Đón/Trả mà vẫn bảo toàn đối soát 100% thành phố.</td></tr></tbody></table></div>
+<hr class="section-divider"/>
+<h2 id="chương-2-kiến-trúc-hệ-thống-4-tầng-công-nghệ-và-thiết-kế-kho-dữ-" class="chapter-heading">Chương 2. Kiến trúc Hệ thống 4 Tầng, Công nghệ và Thiết kế Kho Dữ liệu (Giai đoạn 2)</h2>
+<h3 id="2-1-kiến-trúc-tổng-thể-4-tầng-source-staging-dds-olap-bi">2.1. Kiến trúc Tổng thể 4 Tầng (Source → Staging → DDS → OLAP → BI)</h3>
+<p>Hệ thống được tổ chức theo kiến trúc 4 tầng lưu trữ trong một cơ sở dữ liệu phân tích dạng cột <strong>DuckDB</strong> (<code>data/duckdb/warehouse.duckdb</code>), kết hợp mô hình phân tầng Staging–DDS và quản trị siêu dữ liệu theo hướng dẫn của Rainardi <a class="cite" href="#ref-7">[7]</a>, tách biệt trách nhiệm rõ ràng giữa lớp điều phối (<strong>Mage.ai</strong>), lớp biến đổi và kiểm thử (<strong>dbt-duckdb</strong>), lớp phân tích đa chiều (<strong>OLAP SQL</strong>) và lớp khai thác trực quan (<strong>Power BI Desktop</strong> đọc tệp Parquet ZSTD tách rời). Luồng kiến trúc tổng thể được trình bày tại Hình 2.1.</p>
+<pre class="code-block lang-text"><code>[TIER 1: NGUỒN DỮ LIỆU GỐC (data/ — bất biến SHA-256)]
+  24 Parquet (89.892.322 dòng) · CSV Lookup (265 vùng) · Shapefile GIS (263 đa giác EPSG:2263)
+          │
+          │ Mage.ai Data Loaders (chạy tuần tự, block_run_limit = 1)
+          │ DuckDB read_parquet(..., file_row_number=true) + pyshp/pyproj/shapely
+          ▼
+[DUCKDB WAREHOUSE: data/duckdb/warehouse.duckdb (duckdb==2.0.1)]
+  ├── Schema etl   : metadata (LSET/CET), batch_run, dq_rules (9 luật động), dq_audit_log (Sev 1–5)
+  ├── Schema stage : yellow_tripdata (89.888.448), quarantine_tripdata (3.874),
+  │                  taxi_zone_lookup (265), taxi_zone_boundary (263 GeoJSON WGS84)
+  ├── Schema dds   : 7 Conformed Dimensions (sentinel -1) + Fact_Taxi_Trip (10 FK NOT NULL)
+  │                  + snap_dim_location (dbt snapshot SCD Type 2)
+  └── Schema olap  : 3 OLAP Cubes (ROLLUP/CUBE/GROUPING SETS) + 4 bảng tổng hợp agg_*
+          │
+          │ Mage.ai Data Exporter: COPY (...) TO &#x27;*.parquet&#x27; (COMPRESSION ZSTD) + GeoJSON/TopoJSON
+          ▼
+[BI CONSUMPTION LAYER: data/exports/parquet/ (20 tệp xuất)]
+  Power BI Desktop (.pbip v4.2 TMDL + v4.0 PBIR): 6 Trang · 64 Biểu đồ · 80 DAX · 0 Single-Writer Lock</code></pre>
+<figure class="report-figure"><img src="../phase-02-dds-design/figures/01_architecture_duckdb_dbt_mage.png" alt="Sơ đồ kiến trúc 4 tầng DuckDB, dbt, Mage.ai và Power BI" loading="lazy"/><figcaption><em>Hình 2.1: Kiến trúc tổng thể 4 tầng của hệ thống Kho dữ liệu và Trí tuệ Kinh doanh NYC Yellow Taxi.</em></figcaption></figure>
+<p>Thiết kế xuất 20 tệp trung gian (18 Parquet ZSTD + 2 tệp không gian GIS) làm cầu nối sang Power BI Desktop giải quyết triệt để đặc trưng <strong>Single-Writer Lock</strong> của DuckDB <a class="cite" href="#ref-3">[3]</a>: tiến trình ETL ghi dữ liệu vào <code>warehouse.duckdb</code> không bao giờ bị tranh chấp khóa tệp với Power BI Desktop, đồng thời dữ liệu đã được tổng hợp sẵn theo các chiều OLAP nên tốc độ làm mới và tương tác trên Power BI đạt dưới 1 giây.</p>
+<h3 id="2-2-bảng-công-nghệ-phiên-bản-ghim-cứng-và-đính-chính-xử-lý-gis">2.2. Bảng Công nghệ, Phiên bản Ghim cứng và Đính chính Xử lý GIS</h3>
+<p>Để phòng tránh lỗi không tương thích định dạng lưu trữ (<em>DuckDB Serialization Error</em>) giữa máy Windows, macOS và Docker Container khi nhiều thành viên cùng cộng tác, toàn bộ thư viện cốt lõi được ghim cứng phiên bản duy nhất trong <code>requirements.txt</code> và <code>docker/Dockerfile</code> như tổng hợp tại Bảng 2.1.</p>
+<p class="table-caption"><strong>Bảng 2.1:</strong> Danh mục công nghệ và phiên bản ghim cứng chính thức của hệ thống.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Thành phần kiến trúc</th><th style="text-align:left">Công nghệ và Phiên bản ghim cứng</th><th style="text-align:left">Vai trò kỹ thuật trong hệ thống</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Môi trường thực thi</strong></td><td style="text-align:left">Python <code>3.11.x</code></td><td style="text-align:left">Runtime thống nhất giữa <code>.venv</code> cục bộ và Docker Image (<code>python:3.11-slim</code>).</td></tr><tr><td style="text-align:left"><strong>Hệ quản trị Kho dữ liệu</strong></td><td style="text-align:left"><strong><code>duckdb==2.0.1</code></strong></td><td style="text-align:left">Động cơ OLAP dạng cột xử lý vector hóa SIMD, nén cột và cơ chế tràn đĩa <code>temp_directory</code> chống tràn RAM.</td></tr><tr><td style="text-align:left"><strong>Biến đổi &amp; Kiểm thử mô hình</strong></td><td style="text-align:left"><strong><code>dbt-core==1.10.3</code></strong>, <strong><code>dbt-duckdb==1.11.1</code></strong></td><td style="text-align:left">Xây dựng 15 mô hình (<code>dds</code> + <code>olap</code>), 1 snapshot SCD2, 98 kiểm thử tự động và Data Catalog (<code>dbt docs</code>).</td></tr><tr><td style="text-align:left"><strong>Điều phối đường ống ETL</strong></td><td style="text-align:left"><strong><code>mage-ai==0.9.79</code></strong></td><td style="text-align:left">Quản lý DAG 9 bước tuần tự (<code>nyc_taxi_dw_pipeline</code>), kích hoạt <code>Run@once</code> và lập lịch định kỳ <code>CRON</code>.</td></tr><tr><td style="text-align:left"><strong>Xử lý bảng &amp; Parquet</strong></td><td style="text-align:left"><strong><code>pandas==2.3.3</code></strong>, <strong><code>pyarrow==19.0.1</code></strong></td><td style="text-align:left">Hỗ trợ trao đổi metadata với Mage.ai và xác thực cấu trúc tệp Parquet (không tải 90 triệu dòng vào RAM).</td></tr><tr><td style="text-align:left"><strong>Xử lý Không gian GIS</strong></td><td style="text-align:left"><strong><code>pyshp==3.1.13</code></strong>, <strong><code>pyproj==3.7.2</code></strong>, <strong><code>shapely==2.2.0</code></strong></td><td style="text-align:left">Đọc trực tiếp Shapefile offline, chuyển hệ tọa độ <code>EPSG:2263 → EPSG:4326</code>, tính tâm hình học và xuất GeoJSON/TopoJSON.</td></tr><tr><td style="text-align:left"><strong>Trực quan hóa BI</strong></td><td style="text-align:left"><strong>Power BI Desktop</strong> (<code>PBIP v4.2 TMDL</code> + <code>v4.0 PBIR</code>)</td><td style="text-align:left">Mô hình ngữ nghĩa 18 bảng, 20 quan hệ, 80 chỉ số DAX tiếng Việt, 6 trang báo cáo có Drill-through.</td></tr><tr><td style="text-align:left"><strong>Đóng gói môi trường</strong></td><td style="text-align:left"><strong>Docker Desktop + Compose</strong> (<code>docker-compose.yml</code>)</td><td style="text-align:left">Đóng gói đồng bộ môi trường Mage.ai (<code>localhost:6789</code>) và dbt CLI cho cả 4 thành viên.</td></tr></tbody></table></div>
+<p><strong>Đính chính kỹ thuật về động cơ xử lý không gian GIS (so với dự thảo Giai đoạn 2):</strong> Trong tài liệu thiết kế sơ bộ Giai đoạn 2, nhóm từng dự kiến dùng extension <code>spatial</code> của DuckDB (<code>INSTALL spatial; LOAD spatial; ST_Read</code>). Tuy nhiên khi triển khai thực tế ở Giai đoạn 3, cơ chế tải extension trực tuyến của DuckDB phụ thuộc kết nối mạng và phiên bản nhị phân theo từng hệ điều hành, dễ gây gián đoạn khi chạy trong môi trường ngoại tuyến hoặc chấm bài. Nhóm đã chuẩn hóa sang ngăn xếp Python địa không gian thuần <strong><code>pyshp</code> + <code>pyproj</code> + <code>shapely</code></strong> trong <code>etl/mage_taxi/utils/etl_helpers.py</code>:</p>
+<ul><li><code>pyshp</code> đọc trực tiếp bộ tệp <code>taxi_zones.shp/.dbf/.shx/.prj</code> hoàn toàn ngoại tuyến.</li><li><code>pyproj.Transformer.from_crs(&quot;EPSG:2263&quot;, &quot;EPSG:4326&quot;, always_xy=True)</code> chuyển đổi chính xác tọa độ từ hệ chiếu State Plane New York Long Island sang chuẩn WGS84.</li><li><code>shapely</code> tính tâm hình học chính xác (<code>centroid</code>, tự động chuyển sang <code>representative_point()</code> khi tâm rơi ngoài đa giác lõm) cho 263 khu vực thay vì lấy trung bình hộp bao (<em>bounding-box midpoint</em>) dễ lệch xuống mặt nước, đồng thời đơn giản hóa hình học (<code>tolerance = 0.0002</code>) để xuất tệp <code>taxi_zones_wgs84.topojson</code> gọn nhẹ (<code>219,1 KB</code>) sẵn sàng cho Power BI Shape Map.</li></ul>
+<h3 id="2-3-thiết-kế-mô-hình-star-schema-dds-và-cơ-chế-scd-type-2">2.3. Thiết kế Mô hình Star Schema DDS và Cơ chế SCD Type 2</h3>
+<p>Theo phương pháp luận mô hình hóa đa chiều của Kimball và Ross <a class="cite" href="#ref-1">[1]</a>, tầng DDS (<code>schema: dds</code>) tổ chức thành lược đồ hình sao chuẩn gồm <strong>1 bảng Fact giao dịch nguyên tử</strong> (<code>dds.Fact_Taxi_Trip</code>) kết nối tới <strong>7 bảng Dimension chuẩn hóa</strong> qua <strong>10 khóa ngoại <code>NOT NULL</code></strong>, trong đó <code>Dim_Date</code>, <code>Dim_Time</code> và <code>Dim_Location</code> đóng vai trò <em>Role-Playing Dimensions</em> (tách biệt hai vai trò Đón khách và Trả khách), minh họa tại Hình 2.2.</p>
+<figure class="report-figure"><img src="../phase-02-dds-design/figures/02_dds_star_schema.png" alt="Lược đồ hình sao DDS Star Schema NYC Yellow Taxi" loading="lazy"/><figcaption><em>Hình 2.2: Lược đồ hình sao Star Schema tầng <code>dds</code> gồm 1 bảng Fact trung tâm và 7 bảng Conformed Dimensions.</em></figcaption></figure>
+<p>Các quy chuẩn kỹ thuật cốt lõi được áp dụng tại tầng DDS:</p>
+<ol><li><strong>Chính sách Sentinel <code>Unknown (-1)</code>:</strong> Toàn bộ 7 bảng Dimension đều chứa dòng mặc định <code>Key = -1</code>. Mọi thuộc tính khóa ngoại bị thiếu hoặc ngoài danh mục ở tầng Staging đều được ánh xạ qua <code>COALESCE(..., -1)</code>, bảo đảm 100% phép <code>INNER JOIN</code> không làm rớt bản ghi doanh thu.</li><li><strong>Ổn định khóa tự nhiên cho <code>Dim_Location</code> và SCD Type 2:</strong> Khóa đại diện được cố định <code>LocationKey = LocationID</code> (thay vì sinh <code>row_number()</code> dễ trôi khóa khi thêm vùng mới). Bên cạnh chế độ SCD Type 1 tại <code>dds.Dim_Location</code>, dự án cài đặt chính thức <strong><code>dbt snapshot</code> SCD Type 2</strong> tại <code>etl/dbt_taxi/snapshots/snap_dim_location.sql</code> (<code>strategy = &#x27;check&#x27;</code>, <code>unique_key = &#x27;location_id&#x27;</code>, theo dõi thay đổi trên <code>borough</code>, <code>zone</code>, <code>service_zone</code>), tự động quản lý cặp cột thời gian hiệu lực <code>dbt_valid_from</code> và <code>dbt_valid_to</code>.</li><li><strong>Kiểu dữ liệu chống tràn số:</strong> Sử dụng <code>DOUBLE</code> cho tiền tệ, cự ly, vận tốc và <code>BIGINT</code> cho <code>passenger_count</code> nhằm tránh lỗi tràn số học (<em>Arithmetic Overflow</em>) khi gặp ngoại lệ quãng đường gần 400.000 dặm.</li></ol>
+<p class="table-caption"><strong>Bảng 2.2:</strong> Tổng hợp 7 bảng Dimension và 1 bảng Fact của tầng <code>dds</code> (kèm bảng lịch sử SCD Type 2).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Bảng tầng <code>dds</code></th><th style="text-align:left">Khóa chính</th><th style="text-align:center">Số dòng (2024–2025)</th><th style="text-align:left">Chiến lược cập nhật</th><th style="text-align:left">Điểm thiết kế nổi bật</th></tr></thead><tbody><tr><td style="text-align:left"><code>dds.Dim_Date</code></td><td style="text-align:left"><code>DateKey (INT)</code></td><td style="text-align:center"><code>763</code></td><td style="text-align:left">Sinh tự động (<code>table</code>)</td><td style="text-align:left">Phủ <code>2024-01-01 → 2026-01-31</code> + sentinel <code>-1</code>; đủ ngày lễ cố định &amp; động Mỹ (gồm Memorial Day).</td></tr><tr><td style="text-align:left"><code>dds.Dim_Time</code></td><td style="text-align:left"><code>TimeKey (INT)</code></td><td style="text-align:center"><code>1.441</code></td><td style="text-align:left">Sinh tự động (<code>table</code>)</td><td style="text-align:left">Chi tiết từng phút <code>00:00 → 23:59</code> + <code>-1</code>; phân 5 khung giờ <code>TimeOfDay</code> và cờ <code>IsRushHour</code>.</td></tr><tr><td style="text-align:left"><code>dds.Dim_Location</code></td><td style="text-align:left"><code>LocationKey = LocationID</code></td><td style="text-align:center"><code>266</code></td><td style="text-align:left">SCD Type 1 (<code>table</code>)</td><td style="text-align:left">265 vùng TLC + <code>-1</code>; cờ <code>HasPolygonGeometry</code> (<code>263 TRUE</code>, <code>3 FALSE</code>: <code>-1, 264, 265</code>) + <code>GeometryGeoJSON</code>.</td></tr><tr><td style="text-align:left"><code>dds.snap_dim_location</code></td><td style="text-align:left"><code>dbt_scd_id</code></td><td style="text-align:center"><code>265+</code></td><td style="text-align:left"><strong>SCD Type 2</strong> (<code>snapshot</code>)</td><td style="text-align:left">Lưu toàn bộ lịch sử thay đổi thuộc tính vùng (<code>dbt_valid_from</code>, <code>dbt_valid_to</code>) khi danh mục TLC cập nhật.</td></tr><tr><td style="text-align:left"><code>dds.Dim_Vendor</code></td><td style="text-align:left"><code>VendorKey (INT)</code></td><td style="text-align:center"><code>5</code></td><td style="text-align:left">SCD Type 1 (<code>table</code>)</td><td style="text-align:left">Đủ 4 hãng thực tế (<code>CMT</code>, <code>VTS / Curb</code>, <code>Myle</code>, <code>Helix</code>) + <code>-1</code>.</td></tr><tr><td style="text-align:left"><code>dds.Dim_PaymentType</code></td><td style="text-align:left"><code>PaymentTypeKey (INT)</code></td><td style="text-align:center"><code>8</code></td><td style="text-align:left">SCD Type 1 (<code>table</code>)</td><td style="text-align:left">Giữ tách biệt mã <code>0 = Flex Fare trip</code> với <code>-1 = Unknown</code> theo từ điển TLC tháng 03/2025.</td></tr><tr><td style="text-align:left"><code>dds.Dim_RateCode</code></td><td style="text-align:left"><code>RateCodeKey (INT)</code></td><td style="text-align:center"><code>8</code></td><td style="text-align:left">SCD Type 1 (<code>table</code>)</td><td style="text-align:left">Đủ <code>1..6</code>, <code>99 = Null/Unknown</code> + <code>-1</code>; gắn cờ <code>IsFlatRate</code>.</td></tr><tr><td style="text-align:left"><code>dds.Dim_PassengerGroup</code></td><td style="text-align:left"><code>PassengerGroupKey (INT)</code></td><td style="text-align:center"><code>7</code></td><td style="text-align:left">Danh mục cố định</td><td style="text-align:left">Tách minh bạch <code>missing (NULL)</code>, <code>zero (0)</code>, <code>solo (1)</code>, <code>2–4</code>, <code>5–6</code>, <code>out_of_range (&gt;6)</code> và <code>-1</code>.</td></tr><tr><td style="text-align:left"><code>dds.Fact_Taxi_Trip</code></td><td style="text-align:left"><code>TripKey (VARCHAR 64)</code></td><td style="text-align:center"><code>89.888.448</code></td><td style="text-align:left">Xác định &amp; Idempotent</td><td style="text-align:left">Khóa `SHA-256(source_file \</td><td style="text-align:left">\</td><td style="text-align:left">&#x27;/&#x27; \</td><td style="text-align:left">\</td><td style="text-align:left">source_row_number)<code>; 10 FK </code>NOT NULL<code>; cờ </code>is_tip_eligible<code>, </code>is_speed_eligible<code>, </code>is_valid_for_kpi<code>, </code>quality_flags<code>; sắp xếp vật lý theo </code>(PickupDateKey, PickupLocationKey)`.</td></tr></tbody></table></div>
+<h3 id="2-4-thiết-kế-tầng-olap-cube-và-khắc-phục-ngoại-lệ-thống-kê">2.4. Thiết kế Tầng OLAP Cube và Khắc phục Ngoại lệ Thống kê</h3>
+<p>Tầng <code>olap</code> gồm <strong>3 OLAP Cube</strong> sử dụng cú pháp chuẩn <code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code>, <code>GROUPING_ID()</code> và <strong>4 bảng tổng hợp chuyên biệt (<code>agg_*</code>)</strong> nhằm cân bằng giữa tốc độ truy vấn mili giây và khả năng không bùng nổ tổ hợp:</p>
+<ul><li><code>olap.cube_trip_revenue</code>: <code>ROLLUP(year, quarter, month) × ROLLUP(pickup_borough, (pickup_location_id, pickup_zone)) × CUBE(vendor_abbr, payment_type_name)</code>, bổ sung bộ cột cự ly sạch (<code>clean_distance_trips</code>, <code>clean_distance_sum</code>, <code>clean_duration_minutes_sum</code> lọc theo <code>is_speed_eligible</code>) tránh nhiễu GPS.</li><li><code>olap.cube_pickup_dropoff_time</code>: Chạy song song cho hai vai trò <code>Pickup</code> và <code>Dropoff</code> trên <code>ROLLUP(year, quarter, month, full_date) × GROUPING SETS(...)</code> phục vụ biểu đồ 24 giờ và bản đồ nhiệt <code>Thứ × Khung giờ</code>.</li><li><code>olap.cube_passenger_rate</code>: <code>ROLLUP(year, month) × ROLLUP(pickup_borough) × CUBE(passenger_group_name, rate_code_name, trip_distance_bucket)</code>. Điểm nâng cấp quan trọng nhất của Giai đoạn 3 là bổ sung *<em>4 độ đo cộng tính (</em>additive measures<em>)<strong>: <code>tip_eligible_tip_sum</code>, <code>tip_eligible_fare_sum</code>, <code>speed_eligible_distance_sum</code> và <code>speed_eligible_duration_sec_sum</code>. Thiết kế này cho phép tính </strong>Tỷ lệ Tip gia quyền<strong> và </strong>Tốc độ gia quyền</em>* chính xác tuyệt đối ở mọi cấp độ tổng hợp (Roll-up/Drill-down) mà không bị bóp méo bởi ngoại lệ ở mẫu số nhỏ (<code>fare = $0.01</code>).</li><li><strong>4 bảng tổng hợp Power BI (<code>agg_*</code>):</strong> <code>agg_revenue_daily_borough_vendor</code> (đã bổ sung <code>recorded_passengers</code> phục vụ <code>BR-01</code> theo ngày trên <code>dim_date</code>), <code>agg_revenue_location_vendor_hourly</code> (phục vụ <code>BR-02</code> theo giờ), <code>agg_routes_monthly</code> (phục vụ <code>BR-06</code> Top 15 tuyến động) và <code>agg_zone_spatial</code> (phục vụ <code>AR-05a</code> kèm tâm hình học Shapely).</li></ul>
+<h3 id="2-5-so-sánh-ba-phương-án-khôi-phục-dữ-liệu-recovery-từ-dimension">2.5. So sánh Ba Phương án Khôi phục Dữ liệu (Recovery) từ Dimension sang Fact</h3>
+<p>Trong vận hành kho dữ liệu thực tế, sự cố gián đoạn mạng, lỗi khóa tệp hoặc cập nhật sai danh mục Dimension có thể làm mất đồng bộ giữa tầng Staging, Dimension và Fact. Bảng 2.3 so sánh 3 phương án khôi phục chuẩn theo khung quản trị kho dữ liệu để chứng minh lý do lựa chọn chiến lược kết hợp cho dự án.</p>
+<p class="table-caption"><strong>Bảng 2.3:</strong> So sánh 3 phương án khôi phục dữ liệu (Recovery) từ Staging/Dimension sang Fact trên DuckDB + dbt + Mage.ai.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tiêu chí so sánh</th><th style="text-align:left">Phương án 1: Tái tạo toàn phần (<em>Full Rebuild</em> <code>dbt build</code>)</th><th style="text-align:left">Phương án 2: Nạp lại bất biến theo tệp (<em>Idempotent File-level Reload</em>)</th><th style="text-align:left">Phương án 3: Hoàn tác giao dịch kết hợp Watermark (<em>Atomic Rollback + LSET/CET</em>)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Cơ chế hoạt động</strong></td><td style="text-align:left">Xóa và dựng lại toàn bộ <code>dds.Dim_*</code>, <code>dds.Fact_Taxi_Trip</code> và <code>olap.*</code> từ <code>stage.*</code> theo đúng thứ tự phụ thuộc DAG của dbt.</td><td style="text-align:left">Kiểm tra <code>(source_file, source_file_sha256, status=&#x27;SUCCESS&#x27;)</code> trong <code>etl.batch_run</code>; xóa phạm vi đúng tệp lỗi và nạp lại bằng <code>TripKey</code> xác định (<code>file_row_number=true</code>).</td><td style="text-align:left">Bao bọc mỗi tệp nạp trong giao dịch nguyên tử <code>BEGIN / COMMIT / ROLLBACK</code>; nếu lỗi, rollback tự động toàn bộ thay đổi ở <code>stage.*</code>, giữ nguyên <code>etl.metadata (LSET/CET)</code> và ghi <code>status=&#x27;FAILED&#x27;</code>.</td></tr><tr><td style="text-align:left"><strong>Thời gian khôi phục (RTO)</strong></td><td style="text-align:left">Trung bình (<code>~3–4 phút</code> cho toàn bộ 89,89 triệu dòng trên DuckDB).</td><td style="text-align:left">Rất nhanh (<code>~8–15 giây</code> cho 1 tệp tháng lỗi, không phải nạp lại 23 tệp đã đạt).</td><td style="text-align:left">Tức thì ở tầng Staging (không để lại dữ liệu rác bán phần), tiếp nối tự động ở lần chạy sau.</td></tr><tr><td style="text-align:left"><strong>Độ an toàn khóa ngoại &amp; đối soát</strong></td><td style="text-align:left">Tuyệt đối — mọi khóa ngoại <code>Dim → Fact</code> được tính mới hoàn toàn theo danh mục mới nhất.</td><td style="text-align:left">Rất cao nhờ <code>TripKey</code> bất biến và <code>LocationKey = LocationID</code> không đổi khóa đại diện.</td><td style="text-align:left">Cao đối với lỗi giữa chừng (tránh trạng thái nửa chừng giữa <code>yellow_tripdata</code> và <code>quarantine_tripdata</code>).</td></tr><tr><td style="text-align:left"><strong>Chi phí tài nguyên đĩa</strong></td><td style="text-align:left">Cao hơn tạm thời (cần <code>~15–20 GB</code> vùng đệm tràn đĩa <code>tmp/duckdb_spill</code>).</td><td style="text-align:left">Thấp (chỉ xử lý lát cắt tệp cần khắc phục).</td><td style="text-align:left">Rất thấp (tận dụng cơ chế WAL nguyên tử của DuckDB).</td></tr><tr><td style="text-align:left"><strong>Ứng dụng thực tế trong NYC-Taxi-BI</strong></td><td style="text-align:left">Dùng khi thay đổi cấu trúc nghiệp vụ (ví dụ cập nhật công thức cột Fact hoặc mở rộng OLAP Cube).</td><td style="text-align:left"><strong>Cơ chế nạp định kỳ chính</strong> của khối <code>load_stage_trips.py</code> (<code>--force-reload</code> khi sửa tệp nguồn).</td><td style="text-align:left"><strong>Cơ chế bảo vệ bắt buộc</strong> tích hợp trực tiếp trong mọi khối nạp <code>stage</code> để chống hỏng kho khi sập tiến trình.</td></tr></tbody></table></div>
+<p>Hệ thống <strong>NYC-Taxi-BI</strong> kết hợp đồng thời cả 3 lớp phòng vệ: <strong>Phương án 3</strong> bảo vệ tính nguyên tử cho từng tệp tại tầng Staging; <strong>Phương án 2</strong> cho phép tái nạp chọn lọc không trùng lặp qua SHA-256 và <code>TripKey</code> xác định; và <strong>Phương án 1</strong> bảo đảm tái dựng sạch toàn bộ <code>Dim → Fact → OLAP</code> thông qua DAG của dbt khi cập nhật quy tắc nghiệp vụ.</p>
+<hr class="section-divider"/>
+<h2 id="chương-3-triển-khai-pipeline-etl-tự-động-kiểm-toán-dq-đa-mức-và-" class="chapter-heading">Chương 3. Triển khai Pipeline ETL Tự động, Kiểm toán DQ Đa mức và Kiểm thử (Giai đoạn 3)</h2>
+<h3 id="3-1-điều-phối-pipeline-9-bước-tuần-tự-trên-mage-ai-idempotency-v">3.1. Điều phối Pipeline 9 Bước Tuần tự trên Mage.ai, Idempotency và Lịch CRON</h3>
+<p>Pipeline điều phối trung tâm <code>nyc_taxi_dw_pipeline</code> được xây dựng theo kiến trúc khối và kích hoạt của Mage.ai <a class="cite" href="#ref-6">[6]</a> (<code>etl/mage_taxi/</code>), gồm <strong>9 khối thực thi tuần tự nghiêm ngặt</strong> (cấu hình <code>concurrency_config.block_run_limit: 1</code> và <code>run_pipeline_in_one_process: true</code> trong <code>metadata.yaml</code>), loại bỏ hoàn toàn nguy cơ xung đột Single-Writer Lock khi nạp song song bảng chuyến xe và bảng danh mục vùng vào cùng tệp <code>warehouse.duckdb</code> (sơ đồ luồng tại Hình 3.1).</p>
+<figure class="report-figure"><img src="../phase-02-dds-design/figures/03_etl_pipeline_dag.png" alt="Sơ đồ luồng pipeline ETL 9 bước trên Mage.ai" loading="lazy"/><figcaption><em>Hình 3.1: Đồ thị phụ thuộc luồng ETL tự động từ tầng nguồn, Staging, dbt DDS/OLAP đến xuất Parquet ZSTD.</em></figcaption></figure>
+<p>Trình tự 9 bước gồm:</p>
+<ol><li><strong><code>init_duckdb</code> (Custom):</strong> Khởi tạo <code>warehouse.duckdb</code>, 4 schema (<code>etl</code>, <code>stage</code>, <code>dds</code>, <code>olap</code>), tự động bổ sung cột tương thích ngược cho <code>etl.batch_run</code> và gieo đủ 9 quy tắc động trong <code>etl.dq_rules</code>.</li><li><strong><code>get_lset_cet</code> (Data Loader):</strong> Đọc mốc <code>LSET/CET</code> từ <code>etl.metadata</code> (tự động khởi tạo watermark cho các năm mới từ 2026 trở đi), quét tệp Parquet và tính mã băm SHA-256.</li><li><strong><code>load_stage_trips</code> (Data Loader):</strong> Nạp từng tệp qua DuckDB SQL thuần <code>read_parquet(..., file_row_number=true)</code> trong giao dịch nguyên tử; tự động bỏ qua tệp đã nạp thành công có cùng SHA-256 (<em>Incremental Idempotency</em>), chỉ cập nhật <code>etl.metadata</code> khi <code>files_processed &gt; 0</code>.</li><li><strong><code>load_stage_zones_and_boundary</code> (Data Loader):</strong> Nạp tuần tự sau <code>load_stage_trips</code>, đưa 265 vùng CSV và 263 đa giác chuyển tọa độ <code>EPSG:2263 → EPSG:4326</code> vào tầng Staging.</li><li><strong><code>run_dbt_dds_dims</code> (Transformer):</strong> Chạy 7 mô hình Dimension và tự động kích hoạt <code>dbt snapshot</code> cập nhật <code>dds.snap_dim_location</code> (SCD Type 2).</li><li><strong><code>run_dbt_dds_fact</code> (Transformer):</strong> Xây dựng <code>dds.Fact_Taxi_Trip</code> và kiểm chứng định luật bảo toàn động <code>fact_rows == stage_valid_rows</code> (không gán cứng hằng số <code>89.888.448</code> để sẵn sàng cho dữ liệu năm 2026).</li><li><strong><code>run_quality_reconcile_gate</code> (Transformer):</strong> Cổng kiểm định chặn sớm (<em>Fail-fast</em>), chạy <code>dbt test</code> trên toàn bộ khóa ngoại và 16 kiểm tra toàn vẹn DDS (<code>verify_dds_integrity.sql</code>).</li><li><strong><code>run_dbt_olap_cubes</code> (Transformer):</strong> Dựng 7 bảng OLAP, chạy bộ kiểm thử OLAP mới bổ sung và xác nhận 14/14 luật đối soát <code>R01–R14</code>.</li><li><strong><code>export_parquet_for_powerbi</code> (Data Exporter):</strong> Xuất đủ <strong>20 tệp</strong> (18 Parquet ZSTD + <code>taxi_zones_wgs84.geojson</code> + <code>taxi_zones_wgs84.topojson</code>) kèm tâm hình học Shapely và đóng sạch kết nối DuckDB.</li></ol>
+<p>Cơ chế tự động hóa hỗ trợ hai chế độ kích hoạt trên Mage.ai UI (<code>http://localhost:6789</code>): kích hoạt thủ công <strong><code>Run@once</code></strong> (đã kiểm chứng thực nghiệm chạy 2 lượt liên tiếp — lượt 2 bỏ qua 100% tệp không đổi chỉ trong <code>0,02 giây</code> ở khối nạp Staging) và lập lịch định kỳ <strong>Schedule Trigger CRON <code>0 2 5 * *</code></strong> (02:00 sáng ngày mùng 5 hàng tháng theo lịch công bố dữ liệu định kỳ của NYC TLC).</p>
+<h3 id="3-2-hệ-thống-quy-tắc-động-etl-dq-rules-và-kiểm-toán-hai-nhánh-se">3.2. Hệ thống Quy tắc Động <code>etl.dq_rules</code> và Kiểm toán Hai Nhánh <code>Severity 1–5</code></h3>
+<p>Thay vì viết cứng ngưỡng lọc rải rác trong mã lệnh, toàn bộ quy tắc chất lượng dữ liệu được tập trung vào bảng tham số động <strong><code>etl.dq_rules</code></strong> phân theo 3 nhóm (<code>R</code> – Cách ly cứng, <code>A</code> – Ngoại lệ vận hành, <code>F</code> – Tài chính &amp; Trường thiếu) và thang mức độ nghiêm trọng <strong><code>Severity 1–5</code></strong>. Kết quả quét trên từng mẻ tệp được tổng hợp tự động vào bảng <strong><code>etl.dq_audit_log</code></strong> theo hai nhánh hành động <strong>Reject (<code>Sev 4–5</code>)</strong> và <strong>Suspect (<code>Sev 1–3</code>)</strong> như trình bày tại Bảng 3.1.</p>
+<p class="table-caption"><strong>Bảng 3.1:</strong> Danh mục 9 quy tắc chất lượng dữ liệu động (<code>etl.dq_rules</code>) và số liệu kiểm toán thực đo trên toàn quần thể 89.892.322 bản ghi (2024–2025).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Mã quy tắc (<code>rule_code</code>)</th><th style="text-align:center">Nhóm</th><th style="text-align:center">Mức độ (<code>Sev</code>)</th><th style="text-align:center">Hành động</th><th style="text-align:left">Điều kiện phát hiện</th><th style="text-align:center">Số bản ghi thực đo</th><th style="text-align:center">Tỷ lệ (%)</th></tr></thead><tbody><tr><td style="text-align:left"><code>R01_OUTSIDE_SCOPE</code></td><td style="text-align:center"><code>R</code></td><td style="text-align:center"><strong>5</strong></td><td style="text-align:center"><code>REJECT</code></td><td style="text-align:left"><code>pickup &lt; SCOPE_START_DATE</code> hoặc <code>&gt;= SCOPE_END_DATE</code> hoặc <code>NULL</code></td><td style="text-align:center"><code>59</code></td><td style="text-align:center"><code>0,0001%</code></td></tr><tr><td style="text-align:left"><code>R02_DROPOFF_BEFORE_PICKUP</code></td><td style="text-align:center"><code>R</code></td><td style="text-align:center"><strong>5</strong></td><td style="text-align:center"><code>REJECT</code></td><td style="text-align:left"><code>dropoff &lt; pickup</code> hoặc <code>dropoff IS NULL</code></td><td style="text-align:center"><code>3.810</code></td><td style="text-align:center"><code>0,0042%</code></td></tr><tr><td style="text-align:left"><code>R03_EXACT_DUPLICATE</code></td><td style="text-align:center"><code>R</code></td><td style="text-align:center"><strong>4</strong></td><td style="text-align:center"><code>REJECT</code></td><td style="text-align:left">Bản ghi dư trùng khớp 100% mọi trường nguồn</td><td style="text-align:center"><code>5</code></td><td style="text-align:center"><code>0,0000%</code></td></tr><tr><td style="text-align:left"><em>Tổng nhánh Cách ly cứng (<code>stage.quarantine_tripdata</code>)</em></td><td style="text-align:center">—</td><td style="text-align:center"><em>4–5</em></td><td style="text-align:center"><em><code>REJECT</code></em></td><td style="text-align:left"><em>Không nạp vào DDS; lưu nguyên bản phục vụ kiểm toán</em></td><td style="text-align:center"><strong><em>3.874</em></strong></td><td style="text-align:center"><strong><em>0,0043%</em></strong></td></tr><tr><td style="text-align:left"><code>A01_SPEED_OVER_80_MPH</code></td><td style="text-align:center"><code>A</code></td><td style="text-align:center"><strong>3</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Tốc độ suy dẫn <code>&gt; 80 mph</code> (nhiễu đồng hồ/GPS)</td><td style="text-align:center"><code>26.943</code></td><td style="text-align:center"><code>0,0300%</code></td></tr><tr><td style="text-align:left"><code>A02_EXTREME_DISTANCE</code></td><td style="text-align:center"><code>A</code></td><td style="text-align:center"><strong>3</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Quãng đường <code>trip_distance &gt; 100</code> dặm</td><td style="text-align:center"><code>4.483</code></td><td style="text-align:center"><code>0,0050%</code></td></tr><tr><td style="text-align:left"><code>A03_NON_POSITIVE_DISTANCE</code></td><td style="text-align:center"><code>A</code></td><td style="text-align:center"><strong>2</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Quãng đường <code>trip_distance &lt;= 0</code> dặm</td><td style="text-align:center"><code>2.179.249</code></td><td style="text-align:center"><code>2,4244%</code></td></tr><tr><td style="text-align:left"><code>F01_NON_POSITIVE_TOTAL</code></td><td style="text-align:center"><code>F</code></td><td style="text-align:center"><strong>2</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Tổng tiền <code>total_amount &lt;= 0 USD</code> (hoàn/hủy/tranh chấp)</td><td style="text-align:center"><code>1.594.801</code></td><td style="text-align:center"><code>1,7742%</code></td></tr><tr><td style="text-align:left"><code>F02_ZERO_PASSENGER</code></td><td style="text-align:center"><code>F</code></td><td style="text-align:center"><strong>1</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Ghi nhận <code>passenger_count = 0</code></td><td style="text-align:center"><code>661.400</code></td><td style="text-align:center"><code>0,7358%</code></td></tr><tr><td style="text-align:left"><code>F03_MISSING_PASSENGER</code></td><td style="text-align:center"><code>F</code></td><td style="text-align:center"><strong>1</strong></td><td style="text-align:center"><code>SUSPECT</code></td><td style="text-align:left">Khuyết <code>passenger_count IS NULL</code> (chủ yếu Flex Fare)</td><td style="text-align:center"><code>15.701.366</code></td><td style="text-align:center"><code>17,4676%</code></td></tr></tbody></table></div>
+<figure class="report-figure svg-figure"><svg viewBox="0 0 820 332" class="chart-svg" role="img" aria-label="Phân bố kiểm toán DQ Severity 1-5">
+<rect width="820" height="100%" fill="#FFFFFF" rx="8"/>
+<text x="20" y="28" font-size="14" font-weight="700" fill="#1B365D">Phân bố Quy mô Phát hiện theo Thang Severity 1–5 (Thang log10 · 89,89 triệu dòng)</text>
+<text x="20" y="46" font-size="11" fill="#4B5563">Tách bạch nhánh Cách ly cứng (Reject Sev 4–5 = 3.874 dòng) và 6 cờ Cảnh báo giữ lại DW (Suspect Sev 1–3)</text>
+<text x="235" y="83" text-anchor="end" font-size="11.5" fill="#1F2937">F03 · Khuyết số khách (Sev 1)</text>
+<rect x="245" y="69" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="69" width="423.8" height="20" rx="4" fill="#3B82F6"/>
+<text x="676.8" y="83" font-size="11" font-weight="600" fill="#111827">15.701.366 (Suspect)</text>
+<text x="235" y="117" text-anchor="end" font-size="11.5" fill="#1F2937">A03 · Cự ly &lt;= 0 dặm (Sev 2)</text>
+<rect x="245" y="103" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="103" width="373.3" height="20" rx="4" fill="#F59E0B"/>
+<text x="626.3" y="117" font-size="11" font-weight="600" fill="#111827">2.179.249 (Suspect)</text>
+<text x="235" y="151" text-anchor="end" font-size="11.5" fill="#1F2937">F01 · Tổng tiền &lt;= 0 USD (Sev 2)</text>
+<rect x="245" y="137" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="137" width="365.3" height="20" rx="4" fill="#F59E0B"/>
+<text x="618.3" y="151" font-size="11" font-weight="600" fill="#111827">1.594.801 (Suspect)</text>
+<text x="235" y="185" text-anchor="end" font-size="11.5" fill="#1F2937">F02 · Số khách = 0 (Sev 1)</text>
+<rect x="245" y="171" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="171" width="342.8" height="20" rx="4" fill="#3B82F6"/>
+<text x="595.8" y="185" font-size="11" font-weight="600" fill="#111827">661.400 (Suspect)</text>
+<text x="235" y="219" text-anchor="end" font-size="11.5" fill="#1F2937">A01 · Tốc độ &gt; 80 mph (Sev 3)</text>
+<rect x="245" y="205" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="205" width="260.9" height="20" rx="4" fill="#EA580C"/>
+<text x="513.9" y="219" font-size="11" font-weight="600" fill="#111827">26.943 (Suspect)</text>
+<text x="235" y="253" text-anchor="end" font-size="11.5" fill="#1F2937">A02 · Cự ly &gt; 100 dặm (Sev 3)</text>
+<rect x="245" y="239" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="239" width="215.1" height="20" rx="4" fill="#EA580C"/>
+<text x="468.1" y="253" font-size="11" font-weight="600" fill="#111827">4.483 (Suspect)</text>
+<text x="235" y="287" text-anchor="end" font-size="11.5" fill="#1F2937">R01–R03 · Cách ly cứng (Sev 4–5)</text>
+<rect x="245" y="273" width="430" height="20" rx="4" fill="#F1F5F9"/>
+<rect x="245" y="273" width="211.3" height="20" rx="4" fill="#DC2626"/>
+<text x="464.3" y="287" font-size="11" font-weight="600" fill="#111827">3.874 (Reject)</text>
+</svg><figcaption><em>Hình 3.2: Biểu đồ quy mô kiểm toán chất lượng dữ liệu hai nhánh Reject (Severity 4–5) và Suspect (Severity 1–3) trên 89.892.322 bản ghi.</em></figcaption></figure>
+<p class="note-para"><em>(Ghi chú kiểm toán: Một bản ghi hợp lệ trong nhánh <code>SUSPECT</code> có thể mang đồng thời nhiều cờ trong chuỗi <code>quality_flags</code> ngăn cách bởi dấu <code>|</code>, do đó tổng lượt phát hiện của 6 quy tắc <code>SUSPECT</code> không cộng chồng lên số bản ghi duy nhất của bảng Fact <code>89.888.448</code>.)</em></p>
+<h3 id="3-3-tính-xác-định-của-khóa-tripkey-và-kiểm-chứng-scd-type-2">3.3. Tính Xác định của Khóa <code>TripKey</code> và Kiểm chứng SCD Type 2</h3>
+<p>Một rủi ro tinh vi khi cấu hình DuckDB với <code>preserve_insertion_order = false</code> (nhằm tiết kiệm RAM khi quét 90 triệu dòng) là hàm <code>row_number() OVER ()</code> có thể trả về thứ tự khác nhau giữa các lần chạy đa luồng, làm biến đổi khóa <code>TripKey</code>. Hệ thống đã khắc phục triệt để bằng cách dùng trực tiếp cột siêu dữ liệu vật lý <strong><code>file_row_number</code></strong> của DuckDB (<code>read_parquet(path, file_row_number=true)</code>) để tính <code>source_row_number = file_row_number + 1</code>. Kiểm thử thực nghiệm nạp lại cưỡng bức (<code>--force-reload</code>) trên lát cắt tháng <code>2025-05</code> xác nhận <strong><code>5.000 / 5.000</code> mã băm SHA-256 <code>TripKey</code> trùng khớp 100% bit-for-bit</strong>.</p>
+<p>Đồng thời, tính đúng đắn của mô hình <strong>SCD Type 2 (<code>dds.snap_dim_location</code>)</strong> đã được kiểm chứng độc lập bằng kịch bản <code>scripts/demo_scd2_snapshot.py</code> trên lô dữ liệu 10 vùng taxi: sau khi cập nhật thuộc tính <code>service_zone</code> của <code>LocationID = 132</code> (<em>JFK Airport</em>) từ <code>&#x27;Airports&#x27;</code> sang <code>&#x27;International Airport Hub&#x27;</code>, bảng snapshot tự động đóng mốc <code>dbt_valid_to</code> cho phiên bản cũ và mở phiên bản hiện hành mới với <code>dbt_valid_to = NULL</code> (<code>11</code> dòng lịch sử tổng cộng, bảo toàn lịch sử 100%).</p>
+<h3 id="3-4-kết-quả-kiểm-thử-toàn-diện-98-dbt-tests-16-toàn-vẹn-14-đối-s">3.4. Kết quả Kiểm thử Toàn diện (<code>98</code> dbt tests, <code>16</code> Toàn vẹn, <code>14</code> Đối soát) và Data Catalog</h3>
+<p>Kết quả kiểm chứng tự động qua cả hai kịch bản (<code>verify_phase2_duckdb.py</code> và đường ống <code>run_phase3_etl.py</code> + <code>dbt docs generate</code>) được tổng hợp tại Bảng 3.2.</p>
+<p class="table-caption"><strong>Bảng 3.2:</strong> Tổng hợp kết quả thực thi kiểm thử chất lượng, toàn vẹn, đối soát tài chính và Data Catalog.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Hạng mục kiểm chứng</th><th style="text-align:left">Phạm vi và Công cụ thực thi</th><th style="text-align:left">Kết quả thực đo</th><th style="text-align:center">Trạng thái</th></tr></thead><tbody><tr><td style="text-align:left"><strong>dbt Schema &amp; Singular Tests</strong></td><td style="text-align:left"><code>etl/dbt_taxi/models/schema.yml</code> + 2 singular tests (<code>unique</code>, <code>not_null</code>, <code>accepted_values</code>, <code>relationships</code> 10 FK + 7 bảng OLAP)</td><td style="text-align:left"><strong><code>98 / 98</code></strong> kiểm thử đạt (<code>0</code> lỗi, <code>0</code> thất bại)</td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong>Toàn vẹn DDS (<code>T01–T05</code>)</strong></td><td style="text-align:left"><code>tests/data-quality/verify_dds_integrity.sql</code> (PK, 10 FK, 7 Sentinel <code>-1</code>, cờ KPI, khớp hình học 263 vùng)</td><td style="text-align:left"><strong><code>16 / 16</code></strong> hạng mục đạt (<code>0</code> dòng vi phạm)</td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong>Đối soát Stage ↔ DDS ↔ OLAP (<code>R01–R14</code>)</strong></td><td style="text-align:left"><code>tests/reconciliation/reconcile_staging_to_dds.sql</code> (số dòng và 5 cột tài chính trên Fact + toàn bộ 7 bảng OLAP)</td><td style="text-align:left"><strong><code>14 / 14</code></strong> luật khớp; trên toàn quần thể 89,89M dòng tổng Net <code>$2.456.825.580,10</code> lệch <strong><code>$0,0025</code></strong> (<code>&lt;= $0,01</code>)</td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong>Idempotency &amp; Determinism</strong></td><td style="text-align:left">Chạy 2 lượt liên tiếp <code>run_phase3_etl.py</code> + <code>--force-reload</code> kiểm tra SHA-256 <code>TripKey</code></td><td style="text-align:left">Lượt 2 skip 100% tệp trong <strong><code>0,02s</code></strong>; <code>5.000/5.000</code> <code>TripKey</code> bất biến</td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong>SCD Type 2 &amp; Data Catalog</strong></td><td style="text-align:left"><code>scripts/demo_scd2_snapshot.py</code> + <code>dbt docs generate</code></td><td style="text-align:left">SCD2 đóng/mở phiên bản chính xác; sinh sạch <code>target/catalog.json</code> (<code>15 models, 1 snapshot, 98 tests, 4 sources</code>)</td><td style="text-align:center"><strong>PASS</strong></td></tr><tr><td style="text-align:left"><strong>Đối chiếu Parquet ↔ Power BI TMDL</strong></td><td style="text-align:left">Quét tự động schema 14 bảng Parquet xuất đối chiếu <code>sourceColumn</code>, quan hệ và 80 DAX trong <code>.pbip</code></td><td style="text-align:left"><strong><code>14 / 14</code></strong> bảng khớp cột 100%; <code>0</code> tham chiếu lỗi trên 64 biểu đồ</td><td style="text-align:center"><strong>PASS</strong></td></tr></tbody></table></div>
+<hr class="section-divider"/>
+<h2 id="chương-4-kết-quả-thực-thi-5-phép-toán-olap-và-phân-tích-định-lượ" class="chapter-heading">Chương 4. Kết quả Thực thi 5 Phép toán OLAP và Phân tích Định lượng 13 Yêu cầu</h2>
+<h3 id="4-1-hiệu-năng-thực-thi-9-truy-vấn-5-phép-toán-olap-trên-89-89-tr">4.1. Hiệu năng Thực thi 9 Truy vấn 5 Phép toán OLAP trên 89,89 Triệu Bản ghi</h3>
+<p>Nhờ thiết kế 3 OLAP Cube tổng hợp sẵn với <code>ROLLUP</code>, <code>CUBE</code>, <code>GROUPING SETS</code> kết hợp cơ chế thực thi vector hóa của DuckDB, toàn bộ 9 truy vấn đại diện cho <strong>5 phép toán OLAP kinh điển</strong> (<code>Roll-up</code>, <code>Drill-down</code>, <code>Slice</code>, <code>Dice</code>, <code>Pivot</code>) và tra cứu theo giờ <code>BR-02</code> trên dữ liệu nguồn 89.888.448 chuyến đều hoàn tất trong dưới <code>9 mili giây</code> (chi tiết tại Bảng 4.1).</p>
+<p class="table-caption"><strong>Bảng 4.1:</strong> Thời gian thực thi 9 truy vấn 5 phép toán OLAP trên kho dữ liệu <code>89.888.448</code> chuyến (<code>olap_operations_results.json</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">STT</th><th style="text-align:left">Phép toán OLAP</th><th style="text-align:left">Mô tả truy vấn thực thi</th><th style="text-align:center">Số dòng trả về</th><th style="text-align:center">Thời gian (ms)</th></tr></thead><tbody><tr><td style="text-align:center">1a</td><td style="text-align:left"><strong>ROLL-UP</strong></td><td style="text-align:left">Cuộn tổng doanh thu và chuyến từ cấp <code>Tháng</code> lên cấp <code>Quý</code> (2024–2025)</td><td style="text-align:center"><code>8</code></td><td style="text-align:center"><code>7,89</code></td></tr><tr><td style="text-align:center">1b</td><td style="text-align:left"><strong>ROLL-UP</strong></td><td style="text-align:left">Cuộn tổng từ cấp <code>Quý</code> lên cấp <code>Năm</code> (<code>2024</code> vs <code>2025</code>)</td><td style="text-align:center"><code>2</code></td><td style="text-align:center"><code>2,20</code></td></tr><tr><td style="text-align:center">2a</td><td style="text-align:left"><strong>DRILL-DOWN</strong></td><td style="text-align:left">Khoan sâu từ <code>Tháng 05/2025</code> xuống từng <code>Ngày</code> cụ thể (<code>31</code> ngày)</td><td style="text-align:center"><code>31</code></td><td style="text-align:center"><code>3,33</code></td></tr><tr><td style="text-align:center">2b</td><td style="text-align:left"><strong>DRILL-DOWN</strong></td><td style="text-align:left">Khoan sâu <code>Thứ trong tuần × 5 Khung giờ</code> cho cả Đón và Trả (<code>BR-04</code>)</td><td style="text-align:center"><code>70</code></td><td style="text-align:center"><code>1,95</code></td></tr><tr><td style="text-align:center">3</td><td style="text-align:left"><strong>SLICE</strong></td><td style="text-align:left">Cắt lát cố định <code>Quận = Manhattan</code> xuyên suốt 24 tháng</td><td style="text-align:center"><code>24</code></td><td style="text-align:center"><code>2,14</code></td></tr><tr><td style="text-align:center">4a</td><td style="text-align:left"><strong>DICE</strong></td><td style="text-align:left">Cắt khối 4 chiều đồng thời (<code>2025</code>, <code>Manhattan/Queens</code>, <code>CMT/VTS</code>, <code>Credit/Cash</code>)</td><td style="text-align:center"><code>96</code></td><td style="text-align:center"><code>2,99</code></td></tr><tr><td style="text-align:center">4b</td><td style="text-align:left"><strong>DICE (<code>BR-02</code>)</strong></td><td style="text-align:left">Doanh thu theo <code>Khu vực × Nhà cung cấp</code> tại đúng khung <code>08:00 sáng</code> năm 2025</td><td style="text-align:center"><code>10</code></td><td style="text-align:center"><code>6,27</code></td></tr><tr><td style="text-align:center">5a</td><td style="text-align:left"><strong>PIVOT (DuckDB)</strong></td><td style="text-align:left">Xoay bảng doanh thu <code>Quận × 12 Tháng</code> năm 2025 bằng cú pháp <code>PIVOT ... ON</code></td><td style="text-align:center"><code>8</code></td><td style="text-align:center"><code>8,20</code></td></tr><tr><td style="text-align:center">5b</td><td style="text-align:left"><strong>PIVOT (SQL chuẩn)</strong></td><td style="text-align:left">Xoay bảng doanh thu <code>Quận × 4 Quý</code> năm 2025 bằng <code>CASE WHEN</code> chuẩn ANSI</td><td style="text-align:center"><code>8</code></td><td style="text-align:center"><code>3,71</code></td></tr></tbody></table></div>
+<h3 id="4-2-phân-tích-các-yêu-cầu-cơ-bản-br-01-đến-br-06">4.2. Phân tích Các Yêu cầu Cơ bản (<code>BR-01</code> đến <code>BR-06</code>)</h3>
+<ol><li><strong>Tổng quan sản lượng và doanh thu 2024 vs 2025 (<code>BR-01</code>):</strong> Tổng sản lượng hai năm đạt <strong><code>89.888.448</code> chuyến</strong> và <strong><code>$2.456.825.580,10</code></strong> doanh thu Net. Trong đó, năm 2024 ghi nhận <code>41.168.106</code> chuyến (<code>49.458.737</code> hành khách ghi nhận, khuyết <code>9,94%</code>, doanh thu Net <code>$1.145.821.189,23</code>, RPT <code>$27,83</code>); năm 2025 tăng trưởng mạnh đạt <code>48.720.342</code> chuyến (<strong><code>+18,34% YoY</code></strong>) và <code>$1.311.004.390,87</code> doanh thu Net (<strong><code>+14,42% YoY</code></strong>), song lượng hành khách ghi nhận giảm nhẹ còn <code>48.075.122</code> do tỷ lệ khuyết số khách vọt lên <code>23,83%</code> và RPT giảm về <code>$26,91</code>.</li><li><strong>Phân bố doanh thu theo Quận và 4 Nhà cung cấp (<code>BR-02</code>):</strong> Kết quả tại Bảng 4.2 cho thấy <strong>Manhattan</strong> thống trị tuyệt đối về khối lượng (<code>87,0%</code> số chuyến toàn giai đoạn), trong khi <strong>Queens</strong> giữ vai trò trụ cột lợi nhuận nhờ hai sân bay quốc tế JFK và LaGuardia (<code>$68,21/chuyến</code> năm 2024 và <code>$60,33/chuyến</code> năm 2025, cao gấp 2,6–2,9 lần Manhattan). Đáng chú ý, <strong>Brooklyn</strong> tăng trưởng đột biến gần gấp 3 lần số chuyến (<code>599.869 → 1.766.959</code>, <code>+194,6%</code>) cùng đà mở rộng của Flex Fare. Về nhà cung cấp TPEP (Bảng 4.3), <strong>VTS / Curb</strong> dẫn đầu áp đảo (<code>76,40% → 79,18%</code> thị phần chuyến), <strong>CMT</strong> đứng thứ hai (<code>23,60% → 19,68%</code>), còn <strong>Helix</strong> nổi lên rõ nét trong năm 2025 (<code>535.901</code> chuyến, <code>1,10%</code>).</li></ol>
+<p class="table-caption"><strong>Bảng 4.2:</strong> So sánh sản lượng chuyến, doanh thu Net và RPT theo Quận đón năm 2024 và năm 2025 (<code>BR-02</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Quận đón (<code>Borough</code>)</th><th style="text-align:center">Chuyến 2024</th><th style="text-align:center">Doanh thu Net 2024 (USD)</th><th style="text-align:center">RPT 2024 (USD)</th><th style="text-align:center">Chuyến 2025</th><th style="text-align:center">Doanh thu Net 2025 (USD)</th><th style="text-align:center">RPT 2025 (USD)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Manhattan</strong></td><td style="text-align:center"><code>36.400.988</code></td><td style="text-align:center"><code>$850.840.784,01</code></td><td style="text-align:center"><code>$23,37</code></td><td style="text-align:center"><code>41.818.613</code></td><td style="text-align:center"><code>$966.174.085,51</code></td><td style="text-align:center"><code>$23,10</code></td></tr><tr><td style="text-align:left"><strong>Queens</strong></td><td style="text-align:center"><code>3.886.986</code></td><td style="text-align:center"><code>$265.125.202,15</code></td><td style="text-align:center"><code>$68,21</code></td><td style="text-align:center"><code>4.643.129</code></td><td style="text-align:center"><code>$280.120.065,19</code></td><td style="text-align:center"><code>$60,33</code></td></tr><tr><td style="text-align:left"><strong>Brooklyn</strong></td><td style="text-align:center"><code>599.869</code></td><td style="text-align:center"><code>$18.810.561,75</code></td><td style="text-align:center"><code>$31,36</code></td><td style="text-align:center"><code>1.766.959</code></td><td style="text-align:center"><code>$47.969.914,19</code></td><td style="text-align:center"><code>$27,15</code></td></tr><tr><td style="text-align:left"><strong>Bronx</strong></td><td style="text-align:center"><code>126.533</code></td><td style="text-align:center"><code>$4.480.818,83</code></td><td style="text-align:center"><code>$35,41</code></td><td style="text-align:center"><code>377.816</code></td><td style="text-align:center"><code>$11.323.324,89</code></td><td style="text-align:center"><code>$29,97</code></td></tr><tr><td style="text-align:left"><strong>Unknown (<code>264</code>)</strong></td><td style="text-align:center"><code>122.200</code></td><td style="text-align:center"><code>$3.685.691,17</code></td><td style="text-align:center"><code>$30,16</code></td><td style="text-align:center"><code>80.872</code></td><td style="text-align:center"><code>$2.506.637,27</code></td><td style="text-align:center"><code>$31,00</code></td></tr><tr><td style="text-align:left"><strong>N/A (<code>265</code>)</strong></td><td style="text-align:center"><code>23.759</code></td><td style="text-align:center"><code>$2.231.294,50</code></td><td style="text-align:center"><code>$93,91</code></td><td style="text-align:center"><code>22.170</code></td><td style="text-align:center"><code>$2.127.926,88</code></td><td style="text-align:center"><code>$95,98</code></td></tr><tr><td style="text-align:left"><strong>EWR (Newark)</strong></td><td style="text-align:center"><code>5.940</code></td><td style="text-align:center"><code>$563.645,70</code></td><td style="text-align:center"><code>$94,89</code></td><td style="text-align:center"><code>6.056</code></td><td style="text-align:center"><code>$595.093,69</code></td><td style="text-align:center"><code>$98,27</code></td></tr><tr><td style="text-align:left"><strong>Staten Island</strong></td><td style="text-align:center"><code>1.831</code></td><td style="text-align:center"><code>$83.191,12</code></td><td style="text-align:center"><code>$45,43</code></td><td style="text-align:center"><code>4.727</code></td><td style="text-align:center"><code>$187.343,25</code></td><td style="text-align:center"><code>$39,63</code></td></tr><tr><td style="text-align:left"><strong>Tổng cộng</strong></td><td style="text-align:center"><strong><code>41.168.106</code></strong></td><td style="text-align:center"><strong><code>$1.145.821.189,23</code></strong></td><td style="text-align:center"><strong><code>$27,83</code></strong></td><td style="text-align:center"><strong><code>48.720.342</code></strong></td><td style="text-align:center"><strong><code>$1.311.004.390,87</code></strong></td><td style="text-align:center"><strong><code>$26,91</code></strong></td></tr></tbody></table></div>
+<p class="table-caption"><strong>Bảng 4.3:</strong> Thị phần chuyến và doanh thu Net của 4 nhà cung cấp thiết bị TPEP năm 2024 và năm 2025 (<code>BR-02</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Nhà cung cấp (<code>Vendor</code>)</th><th style="text-align:center">Chuyến 2024</th><th style="text-align:center">Thị phần 2024</th><th style="text-align:center">Doanh thu Net 2024 (USD)</th><th style="text-align:center">Chuyến 2025</th><th style="text-align:center">Thị phần 2025</th><th style="text-align:center">Doanh thu Net 2025 (USD)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>VTS / Curb</strong></td><td style="text-align:center"><code>31.450.706</code></td><td style="text-align:center"><code>76,40%</code></td><td style="text-align:center"><code>$882.519.214,27</code></td><td style="text-align:center"><code>38.574.709</code></td><td style="text-align:center"><code>79,18%</code></td><td style="text-align:center"><code>$1.029.758.069,11</code></td></tr><tr><td style="text-align:left"><strong>CMT</strong></td><td style="text-align:center"><code>9.715.528</code></td><td style="text-align:center"><code>23,60%</code></td><td style="text-align:center"><code>$263.224.924,18</code></td><td style="text-align:center"><code>9.586.500</code></td><td style="text-align:center"><code>19,68%</code></td><td style="text-align:center"><code>$266.431.465,99</code></td></tr><tr><td style="text-align:left"><strong>Helix</strong></td><td style="text-align:center"><code>230</code></td><td style="text-align:center"><code>0,00%</code></td><td style="text-align:center"><code>$4.968,92</code></td><td style="text-align:center"><code>535.901</code></td><td style="text-align:center"><code>1,10%</code></td><td style="text-align:center"><code>$14.071.314,40</code></td></tr><tr><td style="text-align:left"><strong>Myle</strong></td><td style="text-align:center"><code>1.642</code></td><td style="text-align:center"><code>0,00%</code></td><td style="text-align:center"><code>$72.081,86</code></td><td style="text-align:center"><code>23.232</code></td><td style="text-align:center"><code>0,05%</code></td><td style="text-align:center"><code>$743.541,37</code></td></tr></tbody></table></div>
+<ol><li><strong>Chuyển dịch phương thức thanh toán (<code>BR-03</code>):</strong> Tỷ trọng <strong>Thẻ tín dụng</strong> giảm từ <code>73,97%</code> (<code>30,45M</code> chuyến, 2024) xuống <code>63,74%</code> (<code>31,05M</code> chuyến, 2025) và <strong>Tiền mặt</strong> giảm từ <code>13,46%</code> xuống <code>9,55%</code>, nhường chỗ cho sự bùng nổ gần gấp 3 lần của <strong>Flex Fare (<code>payment_type = 0</code>)</strong> từ <code>9,94%</code> (<code>4,09M</code> chuyến) lên <strong><code>23,83%</code> (<code>11,61M</code> chuyến)</strong>. Nhóm tranh chấp (<em>Dispute</em>) tăng nhẹ từ <code>1,93%</code> lên <code>2,25%</code>.</li><li><strong>Nhịp độ đón/trả theo khung giờ (<code>BR-04</code>):</strong> Ba khung giờ chiếm tới <code>79,2%</code> tổng lưu lượng là <strong>Trưa 10h–16h</strong> (<code>31,28%</code> đón, <code>30,49%</code> trả), <strong>Cao điểm chiều 16h–20h</strong> (<code>26,37%</code> đón, <code>26,74%</code> trả) và <strong>Buổi tối 20h–24h</strong> (<code>21,51%</code> đón, <code>22,09%</code> trả). Khung giờ sáng sớm <code>0h–6h</code> có tỷ trọng trả (<code>9,39%</code>) cao hơn đón (<code>8,61%</code>) do các cuốc khởi hành cuối đêm kết thúc sau nửa đêm.</li><li><strong>Phân khúc hành khách và cự ly (<code>BR-05</code>):</strong> Hành khách đi một mình (<em>Solo</em>) chiếm áp đảo <strong><code>64,57%</code></strong> (<code>58,04M</code> chuyến, RPT <code>$27,51</code>), tiếp theo là nhóm khuyết thông tin (<code>17,47%</code>, RPT <code>$22,97</code>) và nhóm 2–4 khách (<code>16,32%</code>, RPT cao nhất <code>$31,37</code>). Về cự ly, <code>67,70%</code> tổng số chuyến là chặng ngắn dưới 3 dặm (<code>1–3 miles</code>: <code>46,86%</code>, <code>&lt; 1 mile</code>: <code>20,84%</code>), song nhóm chặng dài <strong><code>&gt; 10 miles</code></strong> dù chỉ chiếm <code>7,84%</code> số chuyến lại tạo ra <strong><code>22,79%</code> tổng doanh thu</strong> (<code>$560,03M</code>, RPT <code>$79,45</code>).</li><li><strong>Top 10 tuyến đường phổ biến nhất (<code>BR-06</code>):</strong> Như thể hiện tại Bảng 4.4, 8 trong số 10 hành lang đông đúc nhất nằm trong lõi Upper East Side – Midtown của Manhattan (dẫn đầu là <em>Upper East Side South → Upper East Side North</em> với <code>582.155</code> chuyến, <code>$8,99M</code>), trong khi <em>JFK Airport → JFK Airport</em> đứng hạng 9 về lượng chuyến nhưng đạt đơn giá cao nhất trong nhóm Top 10 (<code>$36,12/chuyến</code>).</li></ol>
+<p class="table-caption"><strong>Bảng 4.4:</strong> Xếp hạng Top 10 tuyến đường có hướng có lưu lượng cao nhất giai đoạn 2024–2025 (<code>BR-06</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Hạng</th><th style="text-align:left">Tuyến đường (Điểm đón → Điểm trả)</th><th style="text-align:center">Số chuyến</th><th style="text-align:center">Tổng Doanh thu Net (USD)</th><th style="text-align:center">RPT (USD)</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left">Upper East Side South (Manhattan) → Upper East Side North (Manhattan)</td><td style="text-align:center"><code>582.155</code></td><td style="text-align:center"><code>$8.993.299,37</code></td><td style="text-align:center"><code>$15,45</code></td></tr><tr><td style="text-align:center">2</td><td style="text-align:left">Upper East Side North (Manhattan) → Upper East Side South (Manhattan)</td><td style="text-align:center"><code>500.894</code></td><td style="text-align:center"><code>$7.934.182,39</code></td><td style="text-align:center"><code>$15,84</code></td></tr><tr><td style="text-align:center">3</td><td style="text-align:left">Upper East Side South (Manhattan) → Upper East Side South (Manhattan)</td><td style="text-align:center"><code>412.662</code></td><td style="text-align:center"><code>$5.642.717,13</code></td><td style="text-align:center"><code>$13,67</code></td></tr><tr><td style="text-align:center">4</td><td style="text-align:left">Upper East Side North (Manhattan) → Upper East Side North (Manhattan)</td><td style="text-align:center"><code>389.162</code></td><td style="text-align:center"><code>$5.062.821,45</code></td><td style="text-align:center"><code>$13,01</code></td></tr><tr><td style="text-align:center">5</td><td style="text-align:left">Midtown Center (Manhattan) → Upper East Side South (Manhattan)</td><td style="text-align:center"><code>274.950</code></td><td style="text-align:center"><code>$4.835.829,55</code></td><td style="text-align:center"><code>$17,59</code></td></tr><tr><td style="text-align:center">6</td><td style="text-align:left">Upper East Side South (Manhattan) → Midtown Center (Manhattan)</td><td style="text-align:center"><code>250.864</code></td><td style="text-align:center"><code>$4.410.970,95</code></td><td style="text-align:center"><code>$17,58</code></td></tr><tr><td style="text-align:center">7</td><td style="text-align:left">Midtown Center (Manhattan) → Upper East Side North (Manhattan)</td><td style="text-align:center"><code>225.171</code></td><td style="text-align:center"><code>$5.033.077,95</code></td><td style="text-align:center"><code>$22,35</code></td></tr><tr><td style="text-align:center">8</td><td style="text-align:left">Upper East Side South (Manhattan) → Midtown East (Manhattan)</td><td style="text-align:center"><code>214.794</code></td><td style="text-align:center"><code>$3.545.153,82</code></td><td style="text-align:center"><code>$16,50</code></td></tr><tr><td style="text-align:center">9</td><td style="text-align:left">JFK Airport (Queens) → JFK Airport (Queens)</td><td style="text-align:center"><code>211.046</code></td><td style="text-align:center"><code>$7.622.628,04</code></td><td style="text-align:center"><code>$36,12</code></td></tr><tr><td style="text-align:center">10</td><td style="text-align:left">Lincoln Square East (Manhattan) → Upper West Side South (Manhattan)</td><td style="text-align:center"><code>210.643</code></td><td style="text-align:center"><code>$3.095.747,61</code></td><td style="text-align:center"><code>$14,70</code></td></tr></tbody></table></div>
+<h3 id="4-3-phân-tích-chuyên-sâu-tỷ-lệ-tip-và-tốc-độ-theo-biểu-giá-cước-">4.3. Phân tích Chuyên sâu Tỷ lệ Tip và Tốc độ theo Biểu giá Cước (<code>AR-01</code>)</h3>
+<p>Trong quá trình rà soát Giai đoạn 3, nhóm phát hiện một sai lệch phương pháp luận nghiêm trọng khi sử dụng trung bình cộng không trọng số (1/<em>n</em>) &middot; &Sigma;(tip<sub><em>i</em></sub> / fare<sub><em>i</em></sub>): chỉ cần một số ít cuốc <em>Negotiated fare</em> ghi nhận <code>fare_amount = $0.01–$1.00</code> nhưng tiền tip vài chục USD sẽ đẩy tỷ lệ tip trung bình không trọng số lên <strong><code>136,44%</code></strong>. Việc chuyển sang <strong>công thức tỷ lệ Tip gia quyền</strong> (Phương trình 4.1) và <strong>Tốc độ gia quyền theo thời gian</strong> (Phương trình 4.2) trong <code>cube_passenger_rate.sql</code> kết hợp đối chiếu <strong>Trung vị (<code>PERCENTILE_CONT(0.5)</code>)</strong> đã khôi phục bản chất thực sự của toàn bộ 8 biểu giá cước (Bảng 4.5).</p>
+<div class="equation-row"><div class="equation-expr">Weighted Tip % &nbsp;=&nbsp; 100 &times; <span class="frac"><span class="num">&Sigma;<sub><em>i</em> &isin; T</sub> tip_amount_usd<sub><em>i</em></sub></span><span class="den">&Sigma;<sub><em>i</em> &isin; T</sub> fare_amount_usd<sub><em>i</em></sub></span></span></div><div class="equation-num">(4.1)</div></div>
+<div class="equation-row"><div class="equation-expr">Weighted Speed (mph) &nbsp;=&nbsp; <span class="frac"><span class="num">&Sigma;<sub><em>i</em> &isin; S</sub> trip_distance_miles<sub><em>i</em></sub></span><span class="den">(1/3600) &middot; &Sigma;<sub><em>i</em> &isin; S</sub> duration_seconds<sub><em>i</em></sub></span></span></div><div class="equation-num">(4.2)</div></div>
+<p>Trong đó <strong>T</strong> là tập giao dịch đủ điều kiện tính tip (<code>is_tip_eligible</code>: thanh toán bằng thẻ tín dụng, <code>fare &gt; 0</code>, <code>tip &gt;= 0</code>) và <strong>S</strong> là tập cuốc xe sạch vận tốc (<code>is_speed_eligible</code>: cự ly <code>&gt; 0</code>, thời lượng <code>&gt; 0</code>, vận tốc <code>&lt;= 80 mph</code>).</p>
+<p class="table-caption"><strong>Bảng 4.5:</strong> Đối chiếu Tỷ lệ Tip gia quyền, Trung vị, Không trọng số và Tốc độ gia quyền trên toàn bộ 8 biểu giá cước giai đoạn 2024–2025 (<code>AR-01</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Biểu giá cước (<code>RateCode</code>)</th><th style="text-align:center">Tổng chuyến</th><th style="text-align:center">Mẫu Tip (<em>n</em><sub>T</sub>)</th><th style="text-align:center"><strong>Tip % Gia quyền</strong></th><th style="text-align:center"><strong>Trung vị Tip %</strong></th><th style="text-align:center">Tip % Không trọng số</th><th style="text-align:center">Mẫu Tốc độ (<em>n</em><sub>S</sub>)</th><th style="text-align:center"><strong>Tốc độ Gia quyền (mph)</strong></th><th style="text-align:center">Cự ly sạch (dặm)</th><th style="text-align:center">RPT (USD)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Standard rate (<code>1</code>)</strong></td><td style="text-align:center"><code>68.942.125</code></td><td style="text-align:center"><code>57.109.508</code></td><td style="text-align:center"><strong><code>23,70%</code></strong></td><td style="text-align:center"><strong><code>26,61%</code></strong></td><td style="text-align:center"><code>26,02%</code></td><td style="text-align:center"><code>67.863.759</code></td><td style="text-align:center"><strong><code>10,39</code></strong></td><td style="text-align:center"><code>2,66</code></td><td style="text-align:center"><code>$24,65</code></td></tr><tr><td style="text-align:left"><strong>Unknown / Missing (<code>-1</code>)</strong></td><td style="text-align:center"><code>15.701.366</code></td><td style="text-align:center"><code>0</code></td><td style="text-align:center"><em>N/A</em></td><td style="text-align:center"><em>N/A</em></td><td style="text-align:center"><em>N/A</em></td><td style="text-align:center"><code>14.516.775</code></td><td style="text-align:center"><strong><code>12,17</code></strong></td><td style="text-align:center"><code>3,66</code></td><td style="text-align:center"><code>$22,97</code></td></tr><tr><td style="text-align:left"><strong>JFK Flat Rate (<code>2</code>)</strong></td><td style="text-align:center"><code>2.704.779</code></td><td style="text-align:center"><code>2.150.526</code></td><td style="text-align:center"><strong><code>20,03%</code></strong></td><td style="text-align:center"><strong><code>23,13%</code></strong></td><td style="text-align:center"><code>20,03%</code></td><td style="text-align:center"><code>2.615.173</code></td><td style="text-align:center"><strong><code>20,18</code></strong></td><td style="text-align:center"><code>17,69</code></td><td style="text-align:center"><code>$87,65</code></td></tr><tr><td style="text-align:left"><strong>Null / Unknown (<code>99</code>)</strong></td><td style="text-align:center"><code>1.271.194</code></td><td style="text-align:center"><code>1.267.025</code></td><td style="text-align:center"><strong><code>0,00%</code></strong></td><td style="text-align:center"><strong><code>0,00%</code></strong></td><td style="text-align:center"><code>0,00%</code></td><td style="text-align:center"><code>1.226.117</code></td><td style="text-align:center"><strong><code>9,92</code></strong></td><td style="text-align:center"><code>8,46</code></td><td style="text-align:center"><code>$36,57</code></td></tr><tr><td style="text-align:left"><strong>Negotiated fare (<code>5</code>)</strong></td><td style="text-align:center"><code>770.350</code></td><td style="text-align:center"><code>630.267</code></td><td style="text-align:center"><strong><code>14,94%</code></strong></td><td style="text-align:center"><strong><code>20,23%</code></strong></td><td style="text-align:center"><code>136,44%</code> <em>(bị méo)</em></td><td style="text-align:center"><code>452.749</code></td><td style="text-align:center"><strong><code>19,78</code></strong></td><td style="text-align:center"><code>9,02</code></td><td style="text-align:center"><code>$78,38</code></td></tr><tr><td style="text-align:left"><strong>Newark (<code>3</code>)</strong></td><td style="text-align:center"><code>280.641</code></td><td style="text-align:center"><code>190.024</code></td><td style="text-align:center"><strong><code>19,39%</code></strong></td><td style="text-align:center"><strong><code>23,31%</code></strong></td><td style="text-align:center"><code>19,69%</code></td><td style="text-align:center"><code>262.179</code></td><td style="text-align:center"><strong><code>23,45</code></strong></td><td style="text-align:center"><code>14,86</code></td><td style="text-align:center"><code>$93,51</code></td></tr><tr><td style="text-align:left"><strong>Nassau / Westchester (<code>4</code>)</strong></td><td style="text-align:center"><code>217.866</code></td><td style="text-align:center"><code>153.894</code></td><td style="text-align:center"><strong><code>15,02%</code></strong></td><td style="text-align:center"><strong><code>20,42%</code></strong></td><td style="text-align:center"><code>16,21%</code></td><td style="text-align:center"><code>216.130</code></td><td style="text-align:center"><strong><code>27,91</code></strong></td><td style="text-align:center"><code>20,92</code></td><td style="text-align:center"><code>$123,05</code></td></tr><tr><td style="text-align:left"><strong>Group ride (<code>6</code>)</strong></td><td style="text-align:center"><code>127</code></td><td style="text-align:center"><strong><code>7</code></strong> <em>(mẫu siêu nhỏ)</em></td><td style="text-align:center"><code>267,07%</code></td><td style="text-align:center"><code>142,86%</code></td><td style="text-align:center"><code>327,28%</code></td><td style="text-align:center"><code>34</code></td><td style="text-align:center"><code>0,53</code></td><td style="text-align:center"><code>1,16</code></td><td style="text-align:center"><code>$75,49</code></td></tr></tbody></table></div>
+<figure class="report-figure svg-figure"><svg viewBox="0 0 820 310" class="chart-svg" role="img" aria-label="So sánh Tip % AR-01">
+<rect width="820" height="310" fill="#FFFFFF" rx="8"/>
+<text x="20" y="26" font-size="14" font-weight="700" fill="#1B365D">AR-01: So sánh Tỷ lệ Tip % Gia quyền, Trung vị và Không trọng số (Giao dịch Thẻ tín dụng)</text>
+<rect x="20" y="38" width="12" height="12" rx="2" fill="#1B365D"/><text x="38" y="48" font-size="11" fill="#1F2937">Tip % Gia quyền (SUM tip / SUM fare)</text>
+<rect x="265" y="38" width="12" height="12" rx="2" fill="#0F766E"/><text x="283" y="48" font-size="11" fill="#1F2937">Trung vị Tip % (PERCENTILE_CONT 0.5)</text>
+<rect x="520" y="38" width="12" height="12" rx="2" fill="#DC2626" opacity="0.82"/><text x="538" y="48" font-size="11" fill="#1F2937">Không trọng số cũ (dễ méo ngoại lệ)</text>
+<line x1="62" y1="243.0" x2="792" y2="243.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="54" y="247.0" text-anchor="end" font-size="10.5" fill="#6B7280">0%</text>
+<line x1="62" y1="199.2" x2="792" y2="199.2" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="54" y="203.2" text-anchor="end" font-size="10.5" fill="#6B7280">10%</text>
+<line x1="62" y1="155.5" x2="792" y2="155.5" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="54" y="159.5" text-anchor="end" font-size="10.5" fill="#6B7280">20%</text>
+<line x1="62" y1="111.8" x2="792" y2="111.8" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="54" y="115.8" text-anchor="end" font-size="10.5" fill="#6B7280">30%</text>
+<line x1="62" y1="68.0" x2="792" y2="68.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="54" y="72.0" text-anchor="end" font-size="10.5" fill="#6B7280">40%</text>
+<line x1="62" y1="243" x2="792" y2="243" stroke="#9CA3AF"/>
+<rect x="81.0" y="139.3" width="32" height="103.7" rx="3" fill="#1B365D"/>
+<text x="97.0" y="134.3" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">23.7%</text>
+<rect x="119.0" y="126.6" width="32" height="116.4" rx="3" fill="#0F766E"/>
+<text x="135.0" y="121.6" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">26.6%</text>
+<rect x="157.0" y="129.2" width="32" height="113.8" rx="3" fill="#DC2626" opacity="0.82"/>
+<text x="173.0" y="124.2" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">26.0%</text>
+<text x="135.0" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F2937">Standard rate</text>
+<rect x="227.0" y="155.4" width="32" height="87.6" rx="3" fill="#1B365D"/>
+<text x="243.0" y="150.4" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">20.0%</text>
+<rect x="265.0" y="141.8" width="32" height="101.2" rx="3" fill="#0F766E"/>
+<text x="281.0" y="136.8" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">23.1%</text>
+<rect x="303.0" y="155.4" width="32" height="87.6" rx="3" fill="#DC2626" opacity="0.82"/>
+<text x="319.0" y="150.4" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">20.0%</text>
+<text x="281.0" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F2937">JFK Flat Rate</text>
+<rect x="373.0" y="158.2" width="32" height="84.8" rx="3" fill="#1B365D"/>
+<text x="389.0" y="153.2" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">19.4%</text>
+<rect x="411.0" y="141.0" width="32" height="102.0" rx="3" fill="#0F766E"/>
+<text x="427.0" y="136.0" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">23.3%</text>
+<rect x="449.0" y="156.9" width="32" height="86.1" rx="3" fill="#DC2626" opacity="0.82"/>
+<text x="465.0" y="151.9" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">19.7%</text>
+<text x="427.0" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F2937">Newark</text>
+<rect x="519.0" y="177.3" width="32" height="65.7" rx="3" fill="#1B365D"/>
+<text x="535.0" y="172.3" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">15.0%</text>
+<rect x="557.0" y="153.7" width="32" height="89.3" rx="3" fill="#0F766E"/>
+<text x="573.0" y="148.7" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">20.4%</text>
+<rect x="595.0" y="172.1" width="32" height="70.9" rx="3" fill="#DC2626" opacity="0.82"/>
+<text x="611.0" y="167.1" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">16.2%</text>
+<text x="573.0" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F2937">Nassau / Westch.</text>
+<rect x="665.0" y="177.6" width="32" height="65.4" rx="3" fill="#1B365D"/>
+<text x="681.0" y="172.6" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">14.9%</text>
+<rect x="703.0" y="154.5" width="32" height="88.5" rx="3" fill="#0F766E"/>
+<text x="719.0" y="149.5" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">20.2%</text>
+<rect x="741.0" y="68.0" width="32" height="175.0" rx="3" fill="#DC2626" opacity="0.82"/>
+<text x="757.0" y="63.0" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C">136,4%!</text>
+<line x1="739.0" y1="84.0" x2="775.0" y2="80.0" stroke="#FFFFFF" stroke-width="3"/>
+<text x="719.0" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1F2937">Negotiated fare*</text>
+<text x="20" y="295" font-size="10.5" fill="#6B7280">*Ghi chú: Nhóm Negotiated fare bị đẩy lên 136,44% ở công thức không trọng số do các cuốc fare = $0,01–$1; công thức gia quyền đưa về đúng 14,94% (Trung vị 20,23%).</text>
+</svg><figcaption><em>Hình 4.1: Đối chiếu Tỷ lệ Tip % gia quyền, Trung vị và Không trọng số trên 5 biểu giá cước chủ đạo (AR-01).</em></figcaption></figure>
+<p>Hai quy luật vận hành nổi bật rút ra từ Bảng 4.5:</p>
+<ul><li><strong>Sự tương phản giữa tốc độ cao tốc và ùn tắc nội đô:</strong> Các tuyến ngoại ô và sân bay đạt tốc độ gia quyền gấp 2–2,7 lần nội đô (<code>Nassau/Westchester</code> <code>27,91 mph</code>, <code>Newark</code> <code>23,45 mph</code>, <code>JFK</code> <code>20,18 mph</code> so với <code>Standard rate</code> <code>10,39 mph</code>).</li><li><strong>Tỷ lệ tip giảm dần theo giá trị tuyệt đối của chuyến xe:</strong> Trên biểu giá <code>Standard rate</code>, tỷ lệ tip gia quyền đạt <code>23,70%</code> (trung vị <code>26,61%</code> vì khách thường chọn nút gợi ý 20–25% tính trên tổng có phụ phí), trong khi các chuyến đường dài giá cao (<code>Negotiated fare</code> <code>$78,38</code>, <code>Nassau/Westchester</code> <code>$123,05</code>) có tỷ lệ tip gia quyền thấp hơn rõ rệt (<code>14,94%–15,02%</code>). Riêng <code>Group ride</code> chỉ có <strong><code>7</code> giao dịch thẻ hợp lệ</strong> trong cả 2 năm nên nhóm hiển thị minh bạch cỡ mẫu thay vì đưa vào kết luận tổng quát.</li></ul>
+<h3 id="4-4-phân-rã-nguyên-nhân-biến-động-doanh-thu-tháng-5-so-với-tháng">4.4. Phân rã Nguyên nhân Biến động Doanh thu Tháng 5 so với Tháng 6 (<code>AR-02</code>)</h3>
+<p>Áp dụng mô hình phân rã biến động doanh thu thành 3 thành phần (<em>Hiệu ứng Sản lượng</em>, <em>Hiệu ứng Đơn giá RPT</em> và <em>Hiệu ứng Tương tác</em>), kết quả định lượng tại Bảng 4.6 trả lời triệt để câu hỏi doanh thu Tháng 6 thay đổi ra sao so với Tháng 5 trong cả hai năm.</p>
+<p class="table-caption"><strong>Bảng 4.6:</strong> Phân rã nguyên nhân biến động doanh thu Tháng 5 → Tháng 6 năm 2024 và năm 2025 (<code>AR-02</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Năm</th><th style="text-align:center">Chuyến T5</th><th style="text-align:center">Chuyến T6</th><th style="text-align:center">&Delta; Chuyến</th><th style="text-align:center">Doanh thu T5 (USD)</th><th style="text-align:center">Doanh thu T6 (USD)</th><th style="text-align:center">&Delta; Doanh thu (USD)</th><th style="text-align:center">Hiệu ứng Sản lượng</th><th style="text-align:center">Hiệu ứng Giá (RPT)</th><th style="text-align:center">Tương tác</th><th style="text-align:center">&Delta; DT/ngày</th></tr></thead><tbody><tr><td style="text-align:center"><strong>2024</strong></td><td style="text-align:center"><code>3.723.801</code></td><td style="text-align:center"><code>3.539.162</code></td><td style="text-align:center"><code>-4,96%</code></td><td style="text-align:center"><code>$105.660.854,84</code></td><td style="text-align:center"><code>$98.854.092,54</code></td><td style="text-align:center"><strong><code>-$6.806.762,30</code> (<code>-6,44%</code>)</strong></td><td style="text-align:center"><code>-$5.239.032,53</code></td><td style="text-align:center"><code>-$1.649.518,64</code></td><td style="text-align:center"><code>+$81.788,87</code></td><td style="text-align:center"><strong><code>-3,32%</code></strong></td></tr><tr><td style="text-align:center"><strong>2025</strong></td><td style="text-align:center"><code>4.591.743</code></td><td style="text-align:center"><code>4.322.718</code></td><td style="text-align:center"><code>-5,86%</code></td><td style="text-align:center"><code>$123.427.876,82</code></td><td style="text-align:center"><code>$118.387.668,46</code></td><td style="text-align:center"><strong><code>-$5.040.208,36</code> (<code>-4,08%</code>)</strong></td><td style="text-align:center"><code>-$7.231.498,92</code></td><td style="text-align:center"><strong><code>+$2.327.665,86</code></strong></td><td style="text-align:center"><code>-$136.375,30</code></td><td style="text-align:center"><strong><code>-0,89%</code></strong></td></tr></tbody></table></div>
+<figure class="report-figure svg-figure"><svg viewBox="0 0 820 295" class="chart-svg" role="img" aria-label="Waterfall AR-02 T5 sang T6 năm 2025">
+<rect width="820" height="295" fill="#FFFFFF" rx="8"/>
+<text x="20" y="26" font-size="14" font-weight="700" fill="#1B365D">AR-02: Biểu đồ Thác nước Phân rã Biến động Doanh thu Tháng 5 → Tháng 6/2025 (Triệu USD)</text>
+<text x="20" y="44" font-size="11" fill="#4B5563">Tổng chênh lệch -$5,04M (-4,08%) = Sản lượng -$7,23M + Giá/chuyến +$2,33M + Tương tác -$0,14M (T5 có 31 ngày vs T6 có 30 ngày)</text>
+<line x1="66" y1="237.0" x2="786" y2="237.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="58" y="241.0" text-anchor="end" font-size="10.5" fill="#6B7280">$105M</text>
+<line x1="66" y1="199.0" x2="786" y2="199.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="58" y="203.0" text-anchor="end" font-size="10.5" fill="#6B7280">$110M</text>
+<line x1="66" y1="160.9" x2="786" y2="160.9" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="58" y="164.9" text-anchor="end" font-size="10.5" fill="#6B7280">$115M</text>
+<line x1="66" y1="122.9" x2="786" y2="122.9" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="58" y="126.9" text-anchor="end" font-size="10.5" fill="#6B7280">$120M</text>
+<line x1="66" y1="84.8" x2="786" y2="84.8" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+<text x="58" y="88.8" text-anchor="end" font-size="10.5" fill="#6B7280">$125M</text>
+<line x1="181.0" y1="96.8" x2="239.0" y2="96.8" stroke="#94A3B8" stroke-dasharray="4,3"/>
+<line x1="325.0" y1="151.8" x2="383.0" y2="151.8" stroke="#94A3B8" stroke-dasharray="4,3"/>
+<line x1="469.0" y1="134.1" x2="527.0" y2="134.1" stroke="#94A3B8" stroke-dasharray="4,3"/>
+<line x1="613.0" y1="135.1" x2="671.0" y2="135.1" stroke="#94A3B8" stroke-dasharray="4,3"/>
+<rect x="95.0" y="96.8" width="86" height="140.2" rx="4" fill="#1B365D"/>
+<text x="138.0" y="90.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1B365D">$123,43M</text>
+<text x="138.0" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2937">Doanh thu T5/2025</text>
+<rect x="239.0" y="96.8" width="86" height="55.0" rx="4" fill="#DC2626"/>
+<text x="282.0" y="90.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC2626">-$7,23M</text>
+<text x="282.0" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2937">Hiệu ứng Sản lượng</text>
+<rect x="383.0" y="134.1" width="86" height="17.7" rx="4" fill="#15803D"/>
+<text x="426.0" y="128.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803D">+$2,33M</text>
+<text x="426.0" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2937">Hiệu ứng Giá (RPT)</text>
+<rect x="527.0" y="134.1" width="86" height="4.0" rx="4" fill="#D97706"/>
+<text x="570.0" y="128.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D97706">-$0,14M</text>
+<text x="570.0" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2937">Tương tác</text>
+<rect x="671.0" y="135.1" width="86" height="101.9" rx="4" fill="#1B365D"/>
+<text x="714.0" y="129.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1B365D">$118,39M</text>
+<text x="714.0" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#1F2937">Doanh thu T6/2025</text>
+<text x="20" y="282" font-size="10.5" fill="#6B7280">Lưu ý: Trục tung cắt từ $105M để phóng đại rõ biên độ phân rã; sau chuẩn hóa số ngày lịch, doanh thu/ngày T5 → T6/2025 chỉ giảm -0,89%.</text>
+</svg><figcaption><em>Hình 4.2: Biểu đồ thác nước phân rã biến động doanh thu Tháng 5 sang Tháng 6 năm 2025 theo ba hiệu ứng (AR-02).</em></figcaption></figure>
+<p>Phân tích gốc rễ từ Bảng 4.6 chỉ rõ ba nguyên nhân:</p>
+<ol><li><strong>Hiệu ứng số ngày lịch (<code>31</code> ngày Tháng 5 so với <code>30</code> ngày Tháng 6):</strong> Bản thân chênh lệch 1 ngày lịch đã tạo áp lực giảm tự nhiên <code>-3,23%</code>. Khi chuẩn hóa về doanh thu bình quân theo ngày, mức giảm năm 2024 chỉ còn <code>-3,32%</code> và năm 2025 gần như đi ngang (<code>-0,89%</code>).</li><li><strong>Sản lượng chuyến là động lực kéo giảm chủ đạo:</strong> Trong cả hai năm, sụt giảm lượng chuyến (<code>-4,96%</code> năm 2024 và <code>-5,86%</code> năm 2025) đóng góp lần lượt <code>-$5,24M</code> và <code>-$7,23M</code> vào mức giảm tổng doanh thu khi bước vào mùa nghỉ hè.</li><li><strong>Đảo chiều Hiệu ứng Giá năm 2025:</strong> Năm 2024, RPT giảm từ <code>$28,37 → $27,93</code> kéo giảm thêm <code>-$1,65M</code>; trái lại năm 2025, RPT tăng từ <code>$26,88 → $27,39</code> giúp bù đắp <strong><code>+$2,33M</code></strong>, thu hẹp đáng kể mức giảm tổng doanh thu xuống còn <code>-4,08%</code>.</li></ol>
+<h3 id="4-5-động-lực-doanh-thu-chuyến-2024-vs-2025-phí-cbd-và-bẫy-ngoại-">4.5. Động lực Doanh thu/Chuyến 2024 vs 2025, Phí CBD và Bẫy Ngoại lệ GPS (<code>AR-03</code>)</h3>
+<p>Phân rã RPT theo từng cấu phần chi phí (Bảng 4.7) giải mã hai hiện tượng then chốt của thị trường taxi NYC năm 2025:</p>
+<p class="table-caption"><strong>Bảng 4.7:</strong> Phân rã cấu phần doanh thu bình quân mỗi chuyến (USD/chuyến) và cự ly thực tế năm 2024 so với năm 2025 (<code>AR-03</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Cấu phần tài chính / Vận hành</th><th style="text-align:center">Năm 2024</th><th style="text-align:center">Năm 2025</th><th style="text-align:center">Chênh lệch (<code>2025 − 2024</code>)</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Tổng Doanh thu/Chuyến (<code>RPT</code>)</strong></td><td style="text-align:center"><strong><code>$27,8327</code></strong></td><td style="text-align:center"><strong><code>$26,9088</code></strong></td><td style="text-align:center"><strong><code>-$0,9239</code> (<code>-3,32%</code>)</strong></td></tr><tr><td style="text-align:left">Tiền cước đồng hồ gốc (<code>fare_amount</code>)</td><td style="text-align:center"><code>$19,2684</code></td><td style="text-align:center"><code>$18,4195</code></td><td style="text-align:center"><code>-$0,8489</code></td></tr><tr><td style="text-align:left">Tiền tip (<code>tip_amount</code>)</td><td style="text-align:center"><code>$3,3079</code></td><td style="text-align:center"><code>$2,8423</code></td><td style="text-align:center"><code>-$0,4656</code></td></tr><tr><td style="text-align:left"><strong>Phí tắc nghẽn khu vực trung tâm mới (<code>cbd_congestion_fee</code>)</strong></td><td style="text-align:center"><strong><code>$0,0000</code></strong></td><td style="text-align:center"><strong><code>$0,5295</code></strong></td><td style="text-align:center"><strong><code>+$0,5295</code></strong></td></tr><tr><td style="text-align:left">Phụ phí tắc nghẽn bang NY (<code>congestion_surcharge</code>)</td><td style="text-align:center"><code>$2,0104</code></td><td style="text-align:center"><code>$1,6629</code></td><td style="text-align:center"><code>-$0,3475</code></td></tr><tr><td style="text-align:left">Phụ phí giờ cao điểm/đêm (<code>extra</code>)</td><td style="text-align:center"><code>$1,3860</code></td><td style="text-align:center"><code>$1,1644</code></td><td style="text-align:center"><code>-$0,2216</code></td></tr><tr><td style="text-align:left">Phí cầu đường (<code>tolls_amount</code>)</td><td style="text-align:center"><code>$0,5615</code></td><td style="text-align:center"><code>$0,4988</code></td><td style="text-align:center"><code>-$0,0627</code></td></tr><tr><td style="text-align:left">Phí sân bay (<code>airport_fee</code>)</td><td style="text-align:center"><code>$0,1324</code></td><td style="text-align:center"><code>$0,1106</code></td><td style="text-align:center"><code>-$0,0218</code></td></tr><tr><td style="text-align:left">Phụ phí cải thiện (<code>improvement_surcharge</code>)</td><td style="text-align:center"><code>$0,9630</code></td><td style="text-align:center"><code>$0,9503</code></td><td style="text-align:center"><code>-$0,0127</code></td></tr><tr><td style="text-align:left">Thuế MTA (<code>mta_tax</code>)</td><td style="text-align:center"><code>$0,4798</code></td><td style="text-align:center"><code>$0,4777</code></td><td style="text-align:center"><code>-$0,0021</code></td></tr><tr><td style="text-align:left">Phần dư đối chiếu / điều chỉnh (<em>Residual</em>)</td><td style="text-align:center"><code>-$0,2767</code></td><td style="text-align:center"><code>+$0,2528</code></td><td style="text-align:center"><code>+$0,5295</code></td></tr><tr><td style="text-align:left"><em>Cự ly bình quân sạch (<code>is_speed_eligible</code>, dặm)</em></td><td style="text-align:center"><em><code>3,4267</code></em></td><td style="text-align:center"><em><code>3,5126</code></em></td><td style="text-align:center"><em><code>+0,0859</code> (<code>+2,51%</code>)</em></td></tr><tr><td style="text-align:left"><em>Thời lượng bình quân sạch (<code>is_speed_eligible</code>, phút)</em></td><td style="text-align:center"><em><code>17,6023</code></em></td><td style="text-align:center"><em><code>17,6446</code></em></td><td style="text-align:center"><em><code>+0,0423</code> (<code>+0,24%</code>)</em></td></tr><tr><td style="text-align:left"><em>Cự ly thô chưa lọc ngoại lệ GPS (tham chiếu cảnh báo, dặm)</em></td><td style="text-align:center"><em><code>4,9761</code></em></td><td style="text-align:center"><em><code>6,8430</code></em></td><td style="text-align:center"><em><code>+1,8669</code> (<code>+37,52%</code> — nhiễu GPS)</em></td></tr></tbody></table></div>
+<figure class="report-figure svg-figure"><svg viewBox="0 0 820 290" class="chart-svg" role="img" aria-label="Phân rã AR-03 và Ngoại lệ GPS">
+<rect width="820" height="290" fill="#FFFFFF" rx="8"/>
+<text x="20" y="26" font-size="14" font-weight="700" fill="#1B365D">AR-03: Biến động Cấu phần RPT (2025 − 2024) và Đối chiếu Cự ly Sạch so với Cự ly Nhiễu GPS</text>
+<text x="20" y="50" font-size="12" font-weight="700" fill="#374151">A. Chênh lệch USD/chuyến (2025 − 2024)</text>
+<line x1="305" y1="62" x2="305" y2="256" stroke="#64748B" stroke-width="1.2"/>
+<text x="165" y="85" text-anchor="end" font-size="11" fill="#1F2937">Phí CBD mới 2025</text>
+<rect x="305.0" y="72" width="76.8" height="18" rx="3" fill="#15803D"/>
+<text x="387.8" y="85" text-anchor="start" font-size="10.5" font-weight="700" fill="#15803D">+$0.53</text>
+<text x="165" y="115" text-anchor="end" font-size="11" fill="#1F2937">Cước gốc (fare)</text>
+<rect x="181.9" y="102" width="123.1" height="18" rx="3" fill="#DC2626"/>
+<text x="175.9" y="115" text-anchor="end" font-size="10.5" font-weight="700" fill="#DC2626">$-0.85</text>
+<text x="165" y="145" text-anchor="end" font-size="11" fill="#1F2937">Tiền tip</text>
+<rect x="237.5" y="132" width="67.5" height="18" rx="3" fill="#DC2626"/>
+<text x="231.5" y="145" text-anchor="end" font-size="10.5" font-weight="700" fill="#DC2626">$-0.47</text>
+<text x="165" y="175" text-anchor="end" font-size="11" fill="#1F2937">Phụ phí tắc nghẽn NY</text>
+<rect x="254.6" y="162" width="50.4" height="18" rx="3" fill="#EA580C"/>
+<text x="248.6" y="175" text-anchor="end" font-size="10.5" font-weight="700" fill="#EA580C">$-0.35</text>
+<text x="165" y="205" text-anchor="end" font-size="11" fill="#1F2937">Phụ phí cao điểm</text>
+<rect x="272.9" y="192" width="32.1" height="18" rx="3" fill="#EA580C"/>
+<text x="266.9" y="205" text-anchor="end" font-size="10.5" font-weight="700" fill="#EA580C">$-0.22</text>
+<text x="165" y="235" text-anchor="end" font-size="11" fill="#1F2937">Cầu đường & Sân bay</text>
+<rect x="292.7" y="222" width="12.3" height="18" rx="3" fill="#F59E0B"/>
+<text x="286.7" y="235" text-anchor="end" font-size="10.5" font-weight="700" fill="#F59E0B">$-0.08</text>
+<line x1="468" y1="42" x2="468" y2="262" stroke="#E2E8F0"/>
+<text x="490" y="50" font-size="12" font-weight="700" fill="#374151">B. Cự ly TB: Sạch (&lt;=80 mph) vs Nhiễu GPS</text>
+<rect x="520" y="166.8" width="42" height="65.2" rx="4" fill="#0F766E"/>
+<text x="541" y="160.8" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">3.43 mi</text>
+<text x="541" y="247" text-anchor="middle" font-size="10.5" fill="#4B5563">2024</text>
+<rect x="574" y="165.3" width="42" height="66.7" rx="4" fill="#14B8A6"/>
+<text x="595" y="159.3" text-anchor="middle" font-size="11" font-weight="700" fill="#14B8A6">3.51 mi</text>
+<text x="595" y="247" text-anchor="middle" font-size="10.5" fill="#4B5563">2025</text>
+<text x="568" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2937">Cự ly Sạch (+2,51%)</text>
+<rect x="670" y="137.4" width="42" height="94.6" rx="4" fill="#94A3B8"/>
+<text x="691" y="131.4" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">4.98 mi</text>
+<text x="691" y="247" text-anchor="middle" font-size="10.5" fill="#4B5563">2024</text>
+<rect x="724" y="102.0" width="42" height="130.0" rx="4" fill="#DC2626"/>
+<text x="745" y="96.0" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">6.84 mi</text>
+<text x="745" y="247" text-anchor="middle" font-size="10.5" fill="#4B5563">2025</text>
+<text x="718" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2937">Cự ly Thô (+37,52%!)</text>
+<line x1="490" y1="232" x2="800" y2="232" stroke="#9CA3AF"/>
+</svg><figcaption><em>Hình 4.3: Phân rã biến động cấu phần RPT (2025 so với 2024) và đối chiếu bẫy ngoại lệ GPS giữa cự ly sạch và cự ly thô (AR-03).</em></figcaption></figure>
+<p>Từ Bảng 4.7 có thể rút ra hai kết luận định lượng có giá trị cao:</p>
+<ol><li><strong>Tác động trái chiều giữa Phí CBD mới và hiệu ứng pha loãng Flex Fare:</strong> Chính sách phí CBD mới đóng góp <strong><code>+$0,5295/chuyến</code></strong> (tổng cộng <strong><code>$25.795.767,25</code></strong> trong năm 2025). Tuy nhiên, RPT toàn thị trường lại giảm nhẹ <code>-$0,9239</code> vì tỷ trọng cuốc <em>Flex Fare</em> (<code>payment_type = 0</code>, đơn giá trung bình chỉ <code>~$22,4/chuyến</code>, thường không ghi nhận tip và phụ phí congestion) tăng gấp 2,4 lần từ <code>9,94%</code> lên <code>23,83%</code>, kéo giảm cơ cấu <code>fare_amount</code> (<code>-$0,85</code>), <code>tip_amount</code> (<code>-$0,47</code>) và <code>congestion_surcharge</code> (<code>-$0,35</code>).</li><li><strong>Phát hiện bẫy ngoại lệ GPS trong đánh giá quãng đường:</strong> Nếu tính trung bình cự ly thô chưa lọc cờ <code>is_speed_eligible</code>, cự ly bình quân có vẻ tăng đột biến <code>+37,52%</code> (<code>4,98 → 6,84</code> dặm), dễ dẫn tới kết luận sai lầm rằng hành khách đi xa hơn rất nhiều. Khi lọc sạch nhiễu GPS (<code>&lt;= 80 mph</code>), cự ly thực tế chỉ tăng nhẹ <code>+2,51%</code> (<code>3,43 → 3,51</code> dặm) và thời lượng gần như không đổi (<code>17,60 → 17,64</code> phút).</li></ol>
+<h3 id="4-6-biến-động-tăng-trưởng-24-tháng-mom-và-yoy-ar-04">4.6. Biến động Tăng trưởng 24 Tháng <code>MoM</code> và <code>YoY</code> (<code>AR-04</code>)</h3>
+<p>Chuỗi tăng trưởng 24 tháng đầy đủ (Bảng 4.8) cho thấy tính mùa vụ hai đỉnh rõ nét (mùa Xuân tháng 5 và mùa Thu–Đông tháng 10–12) xen kẽ hai vùng trũng (tháng 1–2 mùa đông và tháng 7–8 nghỉ hè). Đặc biệt, toàn bộ 12 tháng của năm 2025 đều đạt tăng trưởng dương hai chữ số về số chuyến so với cùng kỳ năm 2024 (<code>+12,98%</code> đến <code>+26,72% YoY</code>), lập đỉnh lịch sử vào <strong>Tháng 05/2025</strong> về số chuyến (<code>4.591.743</code> chuyến) và <strong>Tháng 12/2025</strong> về doanh thu (<code>$132.923.956,58</code>, <code>+27,95% YoY</code>, RPT vọt lên <code>$30,88</code>).</p>
+<p class="table-caption"><strong>Bảng 4.8:</strong> Chuỗi số liệu đối chiếu tăng trưởng <code>MoM</code> và <code>YoY</code> trên cả 24 tháng giai đoạn 2024–2025 (<code>AR-04</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Tháng–Năm</th><th style="text-align:center">Số chuyến</th><th style="text-align:center">Chuyến MoM</th><th style="text-align:center">Chuyến YoY</th><th style="text-align:center">Doanh thu Net (USD)</th><th style="text-align:center">Doanh thu MoM</th><th style="text-align:center">Doanh thu YoY</th><th style="text-align:center">RPT (USD)</th></tr></thead><tbody><tr><td style="text-align:center"><code>2024-01</code></td><td style="text-align:center"><code>2.964.561</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$79.454.322,67</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$26,80</code></td></tr><tr><td style="text-align:center"><code>2024-02</code></td><td style="text-align:center"><code>3.007.525</code></td><td style="text-align:center"><code>+1,45%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$80.073.590,05</code></td><td style="text-align:center"><code>+0,78%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$26,62</code></td></tr><tr><td style="text-align:center"><code>2024-03</code></td><td style="text-align:center"><code>3.582.494</code></td><td style="text-align:center"><code>+19,12%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$97.158.398,67</code></td><td style="text-align:center"><code>+21,34%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$27,12</code></td></tr><tr><td style="text-align:center"><code>2024-04</code></td><td style="text-align:center"><code>3.514.225</code></td><td style="text-align:center"><code>-1,91%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$96.617.322,51</code></td><td style="text-align:center"><code>-0,56%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$27,49</code></td></tr><tr><td style="text-align:center"><code>2024-05</code></td><td style="text-align:center"><code>3.723.801</code></td><td style="text-align:center"><code>+5,96%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$105.660.854,84</code></td><td style="text-align:center"><code>+9,36%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,37</code></td></tr><tr><td style="text-align:center"><code>2024-06</code></td><td style="text-align:center"><code>3.539.162</code></td><td style="text-align:center"><code>-4,96%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$98.854.092,54</code></td><td style="text-align:center"><code>-6,44%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$27,93</code></td></tr><tr><td style="text-align:center"><code>2024-07</code></td><td style="text-align:center"><code>3.076.870</code></td><td style="text-align:center"><code>-13,06%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$86.417.462,02</code></td><td style="text-align:center"><code>-12,58%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,09</code></td></tr><tr><td style="text-align:center"><code>2024-08</code></td><td style="text-align:center"><code>2.979.183</code></td><td style="text-align:center"><code>-3,17%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$84.225.050,71</code></td><td style="text-align:center"><code>-2,54%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,27</code></td></tr><tr><td style="text-align:center"><code>2024-09</code></td><td style="text-align:center"><code>3.632.980</code></td><td style="text-align:center"><code>+21,95%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$103.682.059,52</code></td><td style="text-align:center"><code>+23,10%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,54</code></td></tr><tr><td style="text-align:center"><code>2024-10</code></td><td style="text-align:center"><code>3.833.739</code></td><td style="text-align:center"><code>+5,53%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$108.991.696,60</code></td><td style="text-align:center"><code>+5,12%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,43</code></td></tr><tr><td style="text-align:center"><code>2024-11</code></td><td style="text-align:center"><code>3.645.294</code></td><td style="text-align:center"><code>-4,92%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$100.799.443,95</code></td><td style="text-align:center"><code>-7,52%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$27,65</code></td></tr><tr><td style="text-align:center"><code>2024-12</code></td><td style="text-align:center"><code>3.668.272</code></td><td style="text-align:center"><code>+0,63%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$103.886.895,15</code></td><td style="text-align:center"><code>+3,06%</code></td><td style="text-align:center"><em>Chưa có DL</em></td><td style="text-align:center"><code>$28,32</code></td></tr><tr><td style="text-align:center"><code>2025-01</code></td><td style="text-align:center"><code>3.475.112</code></td><td style="text-align:center"><code>-5,27%</code></td><td style="text-align:center"><code>+17,22%</code></td><td style="text-align:center"><code>$89.002.240,94</code></td><td style="text-align:center"><code>-14,33%</code></td><td style="text-align:center"><code>+12,02%</code></td><td style="text-align:center"><code>$25,61</code></td></tr><tr><td style="text-align:center"><code>2025-02</code></td><td style="text-align:center"><code>3.577.450</code></td><td style="text-align:center"><code>+2,94%</code></td><td style="text-align:center"><code>+18,95%</code></td><td style="text-align:center"><code>$89.545.317,82</code></td><td style="text-align:center"><code>+0,61%</code></td><td style="text-align:center"><code>+11,83%</code></td><td style="text-align:center"><code>$25,03</code></td></tr><tr><td style="text-align:center"><code>2025-03</code></td><td style="text-align:center"><code>4.145.150</code></td><td style="text-align:center"><code>+15,87%</code></td><td style="text-align:center"><code>+15,71%</code></td><td style="text-align:center"><code>$108.876.113,27</code></td><td style="text-align:center"><code>+21,59%</code></td><td style="text-align:center"><code>+12,06%</code></td><td style="text-align:center"><code>$26,27</code></td></tr><tr><td style="text-align:center"><code>2025-04</code></td><td style="text-align:center"><code>3.970.405</code></td><td style="text-align:center"><code>-4,22%</code></td><td style="text-align:center"><code>+12,98%</code></td><td style="text-align:center"><code>$105.593.095,29</code></td><td style="text-align:center"><code>-3,02%</code></td><td style="text-align:center"><code>+9,29%</code></td><td style="text-align:center"><code>$26,60</code></td></tr><tr><td style="text-align:center"><code>2025-05</code></td><td style="text-align:center"><strong><code>4.591.743</code></strong></td><td style="text-align:center"><code>+15,65%</code></td><td style="text-align:center"><code>+23,31%</code></td><td style="text-align:center"><code>$123.427.876,82</code></td><td style="text-align:center"><code>+16,89%</code></td><td style="text-align:center"><code>+16,82%</code></td><td style="text-align:center"><code>$26,88</code></td></tr><tr><td style="text-align:center"><code>2025-06</code></td><td style="text-align:center"><code>4.322.718</code></td><td style="text-align:center"><code>-5,86%</code></td><td style="text-align:center"><code>+22,14%</code></td><td style="text-align:center"><code>$118.387.668,46</code></td><td style="text-align:center"><code>-4,08%</code></td><td style="text-align:center"><code>+19,76%</code></td><td style="text-align:center"><code>$27,39</code></td></tr><tr><td style="text-align:center"><code>2025-07</code></td><td style="text-align:center"><code>3.898.969</code></td><td style="text-align:center"><code>-9,80%</code></td><td style="text-align:center"><strong><code>+26,72%</code></strong></td><td style="text-align:center"><code>$104.599.433,48</code></td><td style="text-align:center"><code>-11,65%</code></td><td style="text-align:center"><code>+21,04%</code></td><td style="text-align:center"><code>$26,83</code></td></tr><tr><td style="text-align:center"><code>2025-08</code></td><td style="text-align:center"><code>3.574.078</code></td><td style="text-align:center"><code>-8,33%</code></td><td style="text-align:center"><code>+19,97%</code></td><td style="text-align:center"><code>$94.315.327,11</code></td><td style="text-align:center"><code>-9,83%</code></td><td style="text-align:center"><code>+11,98%</code></td><td style="text-align:center"><code>$26,39</code></td></tr><tr><td style="text-align:center"><code>2025-09</code></td><td style="text-align:center"><code>4.251.019</code></td><td style="text-align:center"><code>+18,94%</code></td><td style="text-align:center"><code>+17,01%</code></td><td style="text-align:center"><code>$117.809.613,95</code></td><td style="text-align:center"><code>+24,91%</code></td><td style="text-align:center"><code>+13,63%</code></td><td style="text-align:center"><code>$27,71</code></td></tr><tr><td style="text-align:center"><code>2025-10</code></td><td style="text-align:center"><code>4.428.706</code></td><td style="text-align:center"><code>+4,18%</code></td><td style="text-align:center"><code>+15,52%</code></td><td style="text-align:center"><code>$119.458.113,20</code></td><td style="text-align:center"><code>+1,40%</code></td><td style="text-align:center"><code>+9,60%</code></td><td style="text-align:center"><code>$26,97</code></td></tr><tr><td style="text-align:center"><code>2025-11</code></td><td style="text-align:center"><code>4.179.997</code></td><td style="text-align:center"><code>-5,62%</code></td><td style="text-align:center"><code>+14,67%</code></td><td style="text-align:center"><code>$107.065.633,95</code></td><td style="text-align:center"><code>-10,37%</code></td><td style="text-align:center"><code>+6,22%</code></td><td style="text-align:center"><code>$25,61</code></td></tr><tr><td style="text-align:center"><code>2025-12</code></td><td style="text-align:center"><code>4.304.995</code></td><td style="text-align:center"><code>+2,99%</code></td><td style="text-align:center"><code>+17,36%</code></td><td style="text-align:center"><strong><code>$132.923.956,58</code></strong></td><td style="text-align:center"><code>+24,15%</code></td><td style="text-align:center"><strong><code>+27,95%</code></strong></td><td style="text-align:center"><strong><code>$30,88</code></strong></td></tr></tbody></table></div>
+<h3 id="4-7-phân-tích-không-gian-gis-263-vùng-và-bảo-toàn-đối-soát-mã-26">4.7. Phân tích Không gian GIS 263 Vùng và Bảo toàn Đối soát Mã <code>264/265</code> (<code>AR-05</code>)</h3>
+<p>Trên bản đồ không gian GIS (chuyển từ <code>EPSG:2263</code> sang <code>EPSG:4326</code>), dữ liệu đón khách phủ <strong>261/263 vùng có đa giác hình học</strong> (<code>89.639.447</code> lượt đón, doanh thu <code>$2.446.274.030,28</code>, chiếm <code>99,72%</code> tổng lượt đón). Phần còn lại gồm <code>249.001</code> lượt đón (<code>0,28%</code>, <code>$10.551.549,82</code>) và <code>694.469</code> lượt trả (<code>0,77%</code>) thuộc hai vùng không có đa giác (<code>264 = Unknown</code>, <code>265 = Outside of NYC</code>, phản ánh các chuyến đi vượt ranh giới ra New Jersey hoặc Long Island) được hiển thị riêng bằng thẻ KPI tự chuyển Đón/Trả cạnh bản đồ, bảo đảm tổng không gian luôn khớp 100% với tổng thành phố (<code>89.639.447 + 249.001 = 89.888.448</code>).</p>
+<hr class="section-divider"/>
+<h2 id="chương-5-thiết-kế-và-hiện-thực-power-bi-executive-dashboard-6-tr" class="chapter-heading">Chương 5. Thiết kế và Hiện thực Power BI Executive Dashboard 6 Trang</h2>
+<h3 id="5-1-kiến-trúc-semantic-model-chuẩn-hóa-18-bảng-20-quan-hệ-dim-da">5.1. Kiến trúc Semantic Model Chuẩn hóa (18 Bảng, 20 Quan hệ, <code>dim_date</code> Mark as Date Table)</h3>
+<p>Dự án Power BI (<code>dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbip</code>) được sinh tự động bằng kịch bản <code>scripts/build_powerbi_project.py</code> theo chuẩn định dạng mã nguồn mới nhất của Microsoft (<strong>TMDL v4.2</strong> cho Semantic Model và <strong>PBIR v4.0 / <code>visualContainer 2.15.0</code></strong> cho Report) <a class="cite" href="#ref-4">[4]</a>, <a class="cite" href="#ref-5">[5]</a>, với 4 chuẩn mực thiết kế cốt lõi:</p>
+<ol><li><strong>Tắt Auto Date/Time và Bật <code>Mark as Date Table</code> trên <code>dim_date</code> kèm Time Intelligence:</strong> Thiết lập <code>__PBI_TimeIntelligenceEnabled = 0</code> trong <code>model.tmdl</code>, loại bỏ hoàn toàn 3 bảng ngày tự sinh (<code>DateTableTemplate_*</code> và <code>LocalDateTable_*</code>). Bảng <code>dim_date</code> lọc trực tiếp trong Power Query (<code>[DateKey] &gt;= 20240101 and [DateKey] &lt;= 20251231</code>, loại bỏ sentinel <code>1900-01-01</code> nhằm thỏa mãn điều kiện chuỗi ngày liên tục của Power BI), gắn thuộc tính <code>dataCategory: Time</code> và khóa <code>Ngày</code> (<code>isKey</code>), tạo cây thời gian đơn hướng <code>dim_year_month (1) → dim_date (*) → agg_revenue_daily_borough_vendor (*)</code> và khai thác trực tiếp qua các hàm Time Intelligence chuẩn trên <code>dim_date[Ngày]</code>: <code>Doanh thu YTD (Ngày) = TOTALYTD([Doanh thu theo ngày], dim_date[Ngày])</code>, <code>Doanh thu SPLY (Ngày) = CALCULATE([Doanh thu theo ngày], SAMEPERIODLASTYEAR(dim_date[Ngày]))</code> và <code>Tăng trưởng YoY theo ngày (%)</code>.</li><li><strong>Conformed Dimensions chống đứt liên kết Slicer:</strong> Sáu bảng chiều dùng chung (<code>dim_year_month</code>, <code>dim_date</code>, <code>dim_borough</code>, <code>dim_vendor</code>, <code>dim_location</code>, <code>dim_role</code>) kết nối đơn hướng <code>1 → *</code> tới toàn bộ 7 bảng OLAP Cube/Agg qua <code>19</code> quan hệ nghiệp vụ, bảo đảm mọi Slicer lọc chéo 100% biểu đồ trên cả 5 trang nghiệp vụ.</li><li><strong>Cô lập tuyệt đối nhánh Giám sát ETL &amp; Audit DQ:</strong> Ba bảng vận hành (<code>etl_batch_run</code>, <code>etl_dq_rules</code>, <code>etl_dq_audit_log</code>) chỉ liên kết nội bộ (<code>etl_dq_rules 1 → * etl_dq_audit_log</code>) và có <strong><code>0</code> quan hệ</strong> sang Star Schema nghiệp vụ, phòng ngừa sai lệch ngữ cảnh lọc (<em>filter propagation</em>).</li><li><strong>Thư viện 80 chỉ số DAX tiếng Việt đồng bộ 1-1:</strong> Toàn bộ chỉ số nằm trong bảng <code>_Measures</code> chia thành 5 thư mục hiển thị (<code>01. Chỉ tiêu chính</code>, <code>02. Không gian &amp; Thời gian</code>, <code>03. Tuyến &amp; Dịch vụ</code>, <code>04. Phân tích chuyên sâu</code>, <code>05. Giám sát ETL &amp; Audit DQ</code>) và đồng bộ tự động 100% với tệp tham chiếu <code>dashboards/dax/nyc_taxi_measures.dax</code>.</li></ol>
+<h3 id="5-2-đặc-tả-6-trang-báo-cáo-drill-through-và-nhận-định-dax-động">5.2. Đặc tả 6 Trang Báo cáo, Drill-through và Nhận định DAX Động</h3>
+<p>Bố cục tổng quan của bộ báo cáo (phát triển từ khung thiết kế gốc tại Hình 5.1 lên 6 trang hoàn chỉnh gồm 64 biểu đồ) được đặc tả chi tiết tại Bảng 5.1.</p>
+<figure class="report-figure"><img src="../phase-02-dds-design/figures/04_dashboard_wireframe.png" alt="Khung thiết kế giao diện Dashboard Power BI" loading="lazy"/><figcaption><em>Hình 5.1: Khung thiết kế nền tảng Dashboard Power BI được mở rộng hoàn thiện thành 6 trang (64 biểu đồ, 80 DAX) ở Giai đoạn 3.</em></figcaption></figure>
+<p class="table-caption"><strong>Bảng 5.1:</strong> Đặc tả chi tiết 6 trang Power BI Executive Dashboard (<code>NYC_Taxi_BI_Nhom08.pbip</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Trang</th><th style="text-align:left">Tên hiển thị</th><th style="text-align:left">Các trực quan hóa chính &amp; Tính năng tương tác</th><th style="text-align:center">Yêu cầu đáp ứng</th></tr></thead><tbody><tr><td style="text-align:center"><strong>1</strong></td><td style="text-align:left"><code>1. Tổng quan vận hành</code></td><td style="text-align:left">5 Slicer chuẩn hóa; 5 thẻ KPI; <strong>Thẻ Nhận định DAX động</strong> (<code>multiRowCard</code>); Combo 24 tháng Drill-down <code>Năm → Quý → Tháng</code>; Donut 4 nhà cung cấp; <strong>Bảng Top 15 tuyến động</strong> (DAX <code>DENSE_RANK</code> + <code>#LocationID</code>); Bar chart Doanh thu theo Quận (điểm xuất phát Drill-through).</td><td style="text-align:center"><code>BR-01</code>, <code>BR-02</code>, <code>BR-06</code>, <code>BR-08</code></td></tr><tr><td style="text-align:center"><strong>2</strong></td><td style="text-align:left"><code>2. Bản đồ GIS &amp; Thời gian</code></td><td style="text-align:left">Slicer Năm, Tháng, Quận, <strong>Vai trò (<code>Đón khách / Trả khách</code>)</strong>; Thẻ KPI vùng ngoài bản đồ <code>264/265</code> tự chuyển Đón/Trả; Bản đồ GIS 263 khu vực (tâm hình học Shapely WGS84, hỗ trợ nâng cấp Shape Map qua <code>taxi_zones_wgs84.topojson</code>); Ma trận <code>Quận × 12 tháng</code>; Đường 24 giờ <code>Ngày thường vs Cuối tuần</code>; Heatmap <code>Thứ × 5 khung giờ</code>.</td><td style="text-align:center"><code>BR-04</code>, <code>BR-08</code>, <code>AR-05</code></td></tr><tr><td style="text-align:center"><strong>3</strong></td><td style="text-align:left"><code>3. Thanh toán &amp; Dịch vụ</code></td><td style="text-align:left">4 Slicer đồng bộ 100% biểu đồ; Cột chồng 100% thanh toán 24 tháng; Ma trận <code>Nhóm hành khách × 6 mức cự ly</code>; Combo <strong>Tip % gia quyền (Thẻ) &amp; Tốc độ gia quyền (mph)</strong> trên đầy đủ biểu giá hợp lệ; Bảng minh bạch cỡ mẫu kèm <strong>Cự ly sạch (dặm)</strong>.</td><td style="text-align:center"><code>BR-03</code>, <code>BR-05</code>, <code>BR-08</code>, <code>AR-01</code></td></tr><tr><td style="text-align:center"><strong>4</strong></td><td style="text-align:left"><code>4. Phân tích chuyên sâu</code></td><td style="text-align:left"><strong>Đích Drill-through (<code>Quận</code>, <code>Tháng–Năm</code>)</strong>; Waterfall phân rã <code>T5 → T6</code> (tự neo theo năm đang chọn, không cộng gộp 2 năm); Cột chồng cấu phần USD/chuyến <code>2024 vs 2025</code> nổi bật <code>Phí CBD mới</code>; Bảng 7 cột <code>MoM &amp; YoY</code>; <strong>Thẻ Diễn giải định lượng DAX động</strong>.</td><td style="text-align:center"><code>AR-02</code>, <code>AR-03</code>, <code>AR-04</code>, Drill-through</td></tr><tr><td style="text-align:center"><strong>5</strong></td><td style="text-align:left"><code>5. Doanh thu Ngày &amp; Giờ</code></td><td style="text-align:left"><strong>Đích Drill-through (<code>Quận</code>, <code>Nhà cung cấp</code>, <code>Tháng–Năm</code>)</strong>; 5 Slicer; Combo <code>dim_date</code> hiển thị <strong>Số chuyến, Hành khách &amp; Doanh thu từng Ngày</strong> (Drill-up <code>Ngày → Tháng → Quý → Năm</code>, Tooltip Time Intelligence <code>TOTALYTD</code> &amp; <code>SAMEPERIODLASTYEAR</code>); Cột chồng 24 giờ theo 4 hãng; Bảng tra cứu <code>Quận × Khu vực × Hãng × Giờ</code>.</td><td style="text-align:center"><code>BR-01</code>, <code>BR-02</code>, <code>BR-07</code>, Drill-through</td></tr><tr><td style="text-align:center"><strong>6</strong></td><td style="text-align:left"><code>6. Giám sát ETL &amp; Audit DQ</code></td><td style="text-align:left">Tách cô lập hoàn toàn; 3 Slicer (<code>Năm nguồn</code>, <code>Reject/Suspect</code>, <code>Nhóm R/A/F</code>); 5 KPI mẻ nạp, tổng dòng đọc thô, tỷ lệ sạch vào DDS (<code>99,9957%</code>), Reject Sev 4–5 và Suspect Sev 1–3; Biểu đồ theo <code>Mã quy tắc × Severity</code>; Xu hướng cảnh báo theo 24 tệp tháng; Danh mục 9 quy tắc <code>etl.dq_rules</code> &amp; Nhật ký <code>etl.batch_run</code>.</td><td style="text-align:center">Bonus Audit DQ (Tuần 9–10)</td></tr></tbody></table></div>
+<h3 id="5-3-đối-soát-chỉ-số-giữa-duckdb-và-power-bi-cùng-kiến-nghị-quản-">5.3. Đối soát Chỉ số Giữa DuckDB và Power BI cùng Kiến nghị Quản trị</h3>
+<p>Toàn bộ các thẻ KPI chuẩn (không lọc) trên Power BI khớp tuyệt đối với kết quả truy vấn trực tiếp từ DuckDB: <code>89.888.448</code> chuyến hợp lệ, <code>$2.456.825.580,10</code> doanh thu Net, <code>97.533.859</code> hành khách ghi nhận, <code>$27,33</code> RPT, <code>17,47%</code> tỷ lệ khuyết hành khách và <code>249.001</code> lượt đón thuộc vùng <code>264/265</code>.</p>
+<p>Từ bằng chứng định lượng 2024–2025, hệ thống đề xuất 4 khuyến nghị quản trị thực tiễn cho đơn vị điều hành và NYC TLC:</p>
+<ol><li><strong>Chuẩn hóa khai báo dữ liệu kênh <code>Flex Fare</code>:</strong> Yêu cầu các ứng dụng kết nối truyền đầy đủ <code>passenger_count</code>, <code>RatecodeID</code> và tách minh bạch <code>tip_amount</code> nhằm xóa khoảng mù dữ liệu đang chiếm <code>23,83%</code> lưu lượng năm 2025.</li><li><strong>Tái cân bằng đội xe theo chênh lệch biên lợi nhuận và tăng trưởng vùng:</strong> Tăng mật độ xe tại hành lang Brooklyn (tăng trưởng <code>+194,6%</code> chuyến) và các khung giờ <code>10h–20h</code>, đồng thời tối ưu luồng kết nối hai sân bay JFK/LaGuardia tại Queens nơi RPT cao gấp gần 3 lần nội đô.</li><li><strong>Báo cáo KPI theo công thức gia quyền và lọc nhiễu GPS:</strong> Áp dụng cố định công thức gia quyền (<code>Weighted Tip %</code>, <code>Weighted Speed</code>) và cờ <code>is_speed_eligible</code> trên toàn bộ báo cáo định kỳ để tránh quyết định sai lệch từ ngoại lệ đồng hồ cước và cảm biến GPS.</li><li><strong>Duy trì giám sát tự động qua Trang 6 Audit DQ:</strong> Theo dõi định kỳ xu hướng nhóm <code>A01–A03</code> và <code>F01–F03</code> theo từng tệp tháng mới (CRON <code>0 2 5 * *</code>) để phát hiện sớm lỗi thiết bị của từng nhà cung cấp TPEP.</li></ol>
+<hr class="section-divider"/>
+<h2 id="chương-6-kết-luận-hạn-chế-và-hướng-phát-triển" class="chapter-heading">Chương 6. Kết luận, Hạn chế và Hướng phát triển</h2>
+<h3 id="6-1-kết-luận">6.1. Kết luận</h3>
+<p>Đề tài đã hoàn thành toàn bộ mục tiêu đề ra xuyên suốt ba giai đoạn của học phần CSC12107:</p>
+<ul><li>Xây dựng thành công hệ thống Kho dữ liệu 4 tầng (<strong>DuckDB <code>2.0.1</code> + <code>dbt-duckdb 1.11.1</code> + <code>Mage.ai 0.9.79</code> + Power BI PBIP v4.2/v4.0</strong>) xử lý trọn vẹn <code>89.892.322</code> bản ghi NYC Yellow Taxi 2024–2025 với tính bất biến (<code>TripKey</code> xác định 100%, nạp lại tăng dần <code>0,02s</code>) và sai số đối soát tài chính chỉ <code>$0,0025</code> (<code>&lt;= $0,01</code>).</li><li>Đáp ứng <code>13/13</code> yêu cầu phân tích cơ bản và nâng cao kèm kiểm chứng tự động (<code>98</code> <code>dbt test</code>, <code>16/16</code> toàn vẹn DDS, <code>14/14</code> đối soát Stage ↔ DDS ↔ OLAP, <code>9</code> truy vấn 5 phép toán OLAP phản hồi <code>&lt; 9 ms</code>).</li><li>Tích hợp trọn bộ hạng mục nâng cao về quản trị dữ liệu hiện đại: bảng quy tắc DQ động <code>etl.dq_rules</code>, kiểm toán <code>Severity 1–5</code>, <code>dbt snapshot</code> SCD Type 2, Data Catalog <code>dbt docs</code>, mô hình Power BI tắt Auto Date/Time bật <code>dim_date</code> Mark as Date Table, Drill-through hai trang đích, nhận định DAX động và Trang 6 Giám sát ETL &amp; Audit DQ cô lập.</li></ul>
+<h3 id="6-2-hạn-chế-và-hướng-phát-triển">6.2. Hạn chế và Hướng phát triển</h3>
+<ul><li><strong>Hạn chế:</strong> Do đặc thù kiến trúc tệp đơn (<em>Single-Writer Lock</em>) của DuckDB, pipeline Mage.ai cần thực thi tuần tự các khối ghi vào kho (<code>block_run_limit = 1</code>) thay vì ghi song song đa luồng; đồng thời dữ liệu hiện dừng ở phạm vi Yellow Taxi 2024–2025 nên chưa phản ánh cạnh tranh chéo với xe công nghệ (FHV/HVFHV) và Green Taxi.</li><li><strong>Hướng phát triển:</strong> (1) Mở rộng kho dữ liệu tích hợp thêm tập <code>HVFHV</code> (Uber/Lyft) và dữ liệu thời tiết NOAA theo giờ để đánh giá đầy đủ tác động co giãn cầu sau chính sách phí CBD 2025; (2) Tự động hóa cập nhật bản đóng gói <code>.pbix</code> qua Power BI Service / Microsoft Fabric kết hợp cảnh báo bất thường DQ qua Webhook; (3) Triển khai mô hình học máy dự báo nhu cầu theo <code>Zone × Hour</code> trực tiếp trên tầng <code>dds</code>/<code>olap</code> phục vụ điều phối xe chủ động.</li></ul>
+<hr class="section-divider"/>
+<h2 id="tài-liệu-tham-khảo" class="chapter-heading">Tài liệu tham khảo</h2>
+<p class="ref-item" id="ref-1"><span class="ref-num">[1]</span> R. Kimball and M. Ross, <em>The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling</em>, 3rd ed. Indianapolis, IN, USA: Wiley, 2013.</p>
+<p class="ref-item" id="ref-2"><span class="ref-num">[2]</span> NYC Taxi and Limousine Commission (TLC), &quot;TLC Trip Record Data &amp; Yellow Trips Data Dictionary,&quot; [Online]. Available: <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" rel="noopener">https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page</a> (truy cập ngày 08/12/2026).</p>
+<p class="ref-item" id="ref-3"><span class="ref-num">[3]</span> M. Raasveldt and H. Mühleisen, &quot;DuckDB: An Embeddable Analytical Database,&quot; in <em>Proc. ACM SIGMOD Int. Conf. Management of Data</em>, Amsterdam, Netherlands, 2019, pp. 1981–1984.</p>
+<p class="ref-item" id="ref-4"><span class="ref-num">[4]</span> dbt Labs, &quot;dbt Documentation: Models, Snapshots, Data Tests and dbt Docs,&quot; [Online]. Available: <a href="https://docs.getdbt.com/" target="_blank" rel="noopener">https://docs.getdbt.com/</a> (truy cập ngày 08/12/2026).</p>
+<p class="ref-item" id="ref-5"><span class="ref-num">[5]</span> Microsoft Learn, &quot;Power BI Desktop Projects (.pbip), TMDL and PBIR Format Documentation,&quot; [Online]. Available: <a href="https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview" target="_blank" rel="noopener">https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview</a> (truy cập ngày 08/12/2026).</p>
+<p class="ref-item" id="ref-6"><span class="ref-num">[6]</span> Mage.ai, &quot;Mage Data Pipeline Tool Documentation: Blocks, Triggers and Orchestration,&quot; [Online]. Available: <a href="https://docs.mage.ai/" target="_blank" rel="noopener">https://docs.mage.ai/</a> (truy cập ngày 08/12/2026).</p>
+<p class="ref-item" id="ref-7"><span class="ref-num">[7]</span> V. Rainardi, <em>Building a Data Warehouse: With Examples in SQL Server</em>. Berkeley, CA, USA: Apress, 2008.</p>
+<p class="ref-item" id="ref-8"><span class="ref-num">[8]</span> Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên – ĐHQG TP.HCM, <em>Đề cương Đồ án và Tài liệu Seminar 1–3 Học phần CSC12107: Information Systems for Business Intelligence</em>, TP. Hồ Chí Minh, 2026.</p>
+<hr class="section-divider"/>
+<h2 id="phụ-lục-a-hướng-dẫn-tái-lập-hệ-thống-và-danh-mục-ảnh-chụp-minh-c" class="chapter-heading">Phụ lục A. Hướng dẫn Tái lập Hệ thống và Danh mục Ảnh chụp Minh chứng</h2>
+<h3 id="a-1-chuỗi-lệnh-tái-lập-toàn-bộ-hệ-thống-windows-powershell-docke">A.1. Chuỗi lệnh Tái lập Toàn bộ Hệ thống (Windows PowerShell / Docker)</h3>
+<pre class="code-block lang-powershell"><code># 1. Cài đặt môi trường chuẩn ghim cứng phiên bản (Python 3.11 + duckdb==2.0.1)
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item config\.env.example .env
+
+# 2. Khởi chạy Mage.ai UI (http://localhost:6789 -&gt; nyc_taxi_dw_pipeline -&gt; Run@once 2 lần + CRON 0 2 5 * *)
+.\scripts\start_mage_local.ps1
+
+# 3. Hoặc chạy trọn gói ETL 9 bước, OLAP Analytics, Demo SCD2 và Data Catalog qua CLI
+.\.venv\Scripts\python.exe etl\python\run_phase3_etl.py
+.\.venv\Scripts\python.exe etl\python\run_phase3_olap_analytics.py
+.\.venv\Scripts\python.exe scripts\demo_scd2_snapshot.py
+.\.venv\Scripts\python.exe -m dbt.cli.main docs generate --project-dir etl\dbt_taxi --profiles-dir etl\dbt_taxi
+.\.venv\Scripts\python.exe -m dbt.cli.main docs serve --project-dir etl\dbt_taxi --profiles-dir etl\dbt_taxi --port 8085
+
+# 4. Tái tạo gói Power BI .pbip và mở bằng Power BI Desktop -&gt; cập nhật ExportFolderPath -&gt; Refresh -&gt; Save .pbix
+.\.venv\Scripts\python.exe scripts\build_powerbi_project.py</code></pre>
+<h3 id="a-2-danh-mục-14-ảnh-chụp-giao-diện-thực-thi-bổ-sung-khi-xuất-bản">A.2. Danh mục 14 Ảnh chụp Giao diện Thực thi Bổ sung khi Xuất Bản in (<code>.docx</code> / <code>.pdf</code>)</h3>
+<p class="table-caption"><strong>Bảng A.1:</strong> Danh mục ảnh chụp màn hình công cụ thực thi chuẩn bị đính kèm ở bước đóng gói bản nộp cuối trên máy Windows/Power BI (chi tiết quy trình thao tác xem tại <code>dashboards/powerbi/POWERBI_BUILD_GUIDE.md</code>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">STT</th><th style="text-align:left">Tệp ảnh đích (<code>docs/reports/phase-03-final/figures/</code>)</th><th style="text-align:left">Nội dung ảnh chụp minh chứng</th><th style="text-align:left">Vị trí chèn trong báo cáo</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left"><code>fig_01_mage_dag.png</code></td><td style="text-align:left">Sơ đồ DAG 9 bước tuần tự trên Mage.ai UI (<code>localhost:6789</code>)</td><td style="text-align:left">Chương 3, Mục 3.1</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left"><code>fig_02_mage_run1_full.png</code></td><td style="text-align:left">Log chạy <code>Run@once</code> lần 1 xanh <code>9/9</code> block (Full 89,89 triệu dòng)</td><td style="text-align:left">Chương 3, Mục 3.1</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left"><code>fig_03_mage_run2_idempotent.png</code></td><td style="text-align:left">Log chạy <code>Run@once</code> lần 2 chứng minh skip <code>24/24</code> tệp nhờ SHA-256</td><td style="text-align:left">Chương 3, Mục 3.1</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left"><code>fig_04_mage_cron_trigger.png</code></td><td style="text-align:left">Cấu hình Schedule Trigger <code>CRON 0 2 5 * *</code> trạng thái Active</td><td style="text-align:left">Chương 3, Mục 3.1</td></tr><tr><td style="text-align:center">5</td><td style="text-align:left"><code>fig_05_scd2_demo_terminal.png</code></td><td style="text-align:left">Kết quả terminal <code>demo_scd2_snapshot.py</code> (<code>dbt_valid_from / dbt_valid_to</code>)</td><td style="text-align:left">Chương 3, Mục 3.3</td></tr><tr><td style="text-align:center">6</td><td style="text-align:left"><code>fig_06_dbt_docs_lineage.png</code></td><td style="text-align:left">Giao diện Data Catalog &amp; Lineage DAG từ <code>dbt docs serve</code></td><td style="text-align:left">Chương 3, Mục 3.4</td></tr><tr><td style="text-align:center">7</td><td style="text-align:left"><code>fig_07_pbi_model_view.png</code></td><td style="text-align:left">Power BI Model View (18 bảng, 20 quan hệ, <code>dim_date</code> Mark as Date Table, 0 <code>LocalDateTable_*</code>, 3 bảng <code>etl_*</code> cô lập)</td><td style="text-align:left">Chương 5, Mục 5.1</td></tr><tr><td style="text-align:center">8</td><td style="text-align:left"><code>fig_08_pbi_drillthrough_menu.png</code></td><td style="text-align:left">Thao tác chuột phải Drill-through từ Trang 1 sang Trang 4 / Trang 5</td><td style="text-align:left">Chương 5, Mục 5.2</td></tr><tr><td style="text-align:center">9–14</td><td style="text-align:left"><code>fig_09_pbi_page1.png</code> → <code>fig_14_pbi_page6.png</code></td><td style="text-align:left">Ảnh chụp đầy đủ 6 trang Power BI Executive Dashboard sau khi Refresh dữ liệu 89,89 triệu dòng</td><td style="text-align:left">Chương 5, Mục 5.2</td></tr></tbody></table></div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
