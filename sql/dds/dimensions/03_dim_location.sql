@@ -29,7 +29,7 @@ VALUES (-1, -1, 'Unknown', 'Unknown Zone', 'N/A', FALSE, NULL);
 -- Nạp 265 vùng từ stage.taxi_zone_lookup (LEFT JOIN stage.taxi_zone_boundary)
 INSERT INTO dds.Dim_Location
 SELECT
-    CAST(ROW_NUMBER() OVER (ORDER BY l.location_id) AS INTEGER)          AS LocationKey,
+    CAST(l.location_id AS INTEGER)                                       AS LocationKey,
     l.location_id                                                        AS LocationID,
     COALESCE(NULLIF(TRIM(l.borough), ''), 'Unknown')                     AS Borough,
     COALESCE(NULLIF(TRIM(l.zone), ''), 'Unknown')                        AS Zone,

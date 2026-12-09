@@ -51,6 +51,7 @@ WITH base AS (
         f.cbd_congestion_fee_usd,
         f.trip_distance_miles,
         f.duration_minutes,
+        f.is_speed_eligible,
         f.is_valid_for_kpi
     FROM dds.Fact_Taxi_Trip f
     JOIN dds.Dim_Date        d ON f.PickupDateKey     = d.DateKey
@@ -92,6 +93,7 @@ SELECT
     COUNT(cbd_congestion_fee_usd)                                           AS cbd_nonnull_trips,
     COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                        AS distance_valid_trips,
     COUNT(*) FILTER (WHERE duration_minutes >= 0)                           AS duration_valid_trips,
+    COUNT(*) FILTER (WHERE is_speed_eligible)                               AS clean_distance_trips,
     -- Tổng độ đo
     SUM(total_amount_usd)                                                   AS total_amount_sum,
     COALESCE(SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0), 0)  AS gross_total_amount_sum,
@@ -105,7 +107,9 @@ SELECT
     SUM(airport_fee_usd)                                                    AS airport_fee_sum,
     SUM(cbd_congestion_fee_usd)                                             AS cbd_congestion_fee_sum,
     SUM(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0)        AS trip_distance_sum,
-    SUM(duration_minutes)    FILTER (WHERE duration_minutes >= 0)           AS duration_minutes_sum
+    SUM(duration_minutes)    FILTER (WHERE duration_minutes >= 0)           AS duration_minutes_sum,
+    SUM(trip_distance_miles) FILTER (WHERE is_speed_eligible)               AS clean_distance_sum,
+    SUM(duration_minutes)    FILTER (WHERE is_speed_eligible)               AS clean_duration_minutes_sum
 FROM base
 GROUP BY
     ROLLUP (year, quarter, month),
@@ -186,10 +190,14 @@ WITH base AS (
     SELECT
         d.Year                  AS year,
         d.Month                 AS month,
+        l.Borough               AS pickup_borough,
         g.GroupName             AS passenger_group_name,
         r.RateCodeName          AS rate_code_name,
         f.trip_distance_bucket,
         f.trip_distance_miles,
+        f.duration_seconds,
+        f.fare_amount_usd,
+        f.tip_amount_usd,
         f.total_amount_usd,
         f.is_tip_eligible,
         CASE WHEN f.is_tip_eligible THEN 100.0 * f.tip_amount_usd / f.fare_amount_usd ELSE NULL END AS tip_pct,
@@ -197,6 +205,7 @@ WITH base AS (
         f.speed_mph
     FROM dds.Fact_Taxi_Trip f
     JOIN dds.Dim_Date           d ON f.PickupDateKey     = d.DateKey
+    JOIN dds.Dim_Location       l ON f.PickupLocationKey = l.LocationKey
     JOIN dds.Dim_PassengerGroup g ON f.PassengerGroupKey = g.PassengerGroupKey
     JOIN dds.Dim_RateCode       r ON f.RateCodeKey       = r.RateCodeKey
 )
@@ -208,22 +217,30 @@ SELECT
     END AS date_level,
     year,
     month,
+    CASE WHEN GROUPING(pickup_borough)       = 1 THEN 'ALL' ELSE COALESCE(pickup_borough, 'Unknown') END AS pickup_borough,
     CASE WHEN GROUPING(passenger_group_name) = 1 THEN 'ALL' ELSE passenger_group_name END AS passenger_group_name,
     CASE WHEN GROUPING(rate_code_name)       = 1 THEN 'ALL' ELSE rate_code_name       END AS rate_code_name,
     CASE WHEN GROUPING(trip_distance_bucket) = 1 THEN 'ALL' ELSE trip_distance_bucket END AS trip_distance_bucket,
-    GROUPING_ID(year, month, passenger_group_name, rate_code_name, trip_distance_bucket)  AS grouping_id,
-    COUNT(*)                                                        AS trip_count,
-    COUNT(*) FILTER (WHERE is_tip_eligible)                         AS tip_eligible_trips,
-    SUM(tip_pct) FILTER (WHERE is_tip_eligible)                     AS tip_pct_sum,
-    COUNT(*) FILTER (WHERE is_speed_eligible)                       AS speed_eligible_trips,
-    SUM(speed_mph) FILTER (WHERE is_speed_eligible)                 AS speed_mph_sum,
-    COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                AS distance_valid_trips,
-    SUM(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0) AS trip_distance_sum,
-    COUNT(total_amount_usd)                                         AS total_amount_nonnull_trips,
-    SUM(total_amount_usd)                                           AS total_amount_sum
+    GROUPING_ID(year, month, pickup_borough, passenger_group_name, rate_code_name, trip_distance_bucket) AS grouping_id,
+    COUNT(*)                                                                AS trip_count,
+    COUNT(*) FILTER (WHERE is_tip_eligible)                                 AS tip_eligible_trips,
+    COALESCE(SUM(tip_amount_usd)  FILTER (WHERE is_tip_eligible), 0.0)      AS tip_eligible_tip_sum,
+    COALESCE(SUM(fare_amount_usd) FILTER (WHERE is_tip_eligible), 0.0)      AS tip_eligible_fare_sum,
+    SUM(tip_pct) FILTER (WHERE is_tip_eligible)                             AS tip_pct_sum,
+    COUNT(*) FILTER (WHERE is_speed_eligible)                               AS speed_eligible_trips,
+    COALESCE(SUM(trip_distance_miles) FILTER (WHERE is_speed_eligible), 0.0) AS speed_eligible_distance_sum,
+    COALESCE(SUM(duration_seconds)    FILTER (WHERE is_speed_eligible), 0.0) AS speed_eligible_duration_sec_sum,
+    SUM(speed_mph) FILTER (WHERE is_speed_eligible)                         AS speed_mph_sum,
+    COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                        AS distance_valid_trips,
+    SUM(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0)        AS trip_distance_sum,
+    COUNT(*) FILTER (WHERE is_speed_eligible)                               AS clean_distance_trips,
+    COALESCE(SUM(trip_distance_miles) FILTER (WHERE is_speed_eligible), 0.0) AS clean_distance_sum,
+    COUNT(total_amount_usd)                                                 AS total_amount_nonnull_trips,
+    SUM(total_amount_usd)                                                   AS total_amount_sum
 FROM base
 GROUP BY
     ROLLUP (year, month),
+    ROLLUP (pickup_borough),
     CUBE (passenger_group_name, rate_code_name, trip_distance_bucket);
 
 -- ------------------------------------------------------------------------------
@@ -252,7 +269,7 @@ JOIN dds.Dim_Location l ON f.PickupLocationKey = l.LocationKey
 JOIN dds.Dim_Vendor   v ON f.VendorKey         = v.VendorKey
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8;
 
--- 4b. Doanh thu theo từng Ngày cụ thể x Quận (Borough) x Vendor
+-- 4b. Doanh thu, Số chuyến & Hành khách theo từng Ngày cụ thể x Quận (Borough) x Vendor
 CREATE OR REPLACE TABLE olap.agg_revenue_daily_borough_vendor AS
 SELECT
     d.Year                                                  AS year,
@@ -261,6 +278,9 @@ SELECT
     l.Borough                                               AS pickup_borough,
     v.VendorAbbreviation                                    AS vendor_abbr,
     COUNT(*)                                                AS trip_count,
+    COUNT(*) FILTER (WHERE f.passenger_count >= 0)          AS passenger_valid_trips,
+    COALESCE(SUM(f.passenger_count) FILTER (WHERE f.passenger_count >= 0), 0) AS recorded_passengers,
+    COUNT(*) FILTER (WHERE f.passenger_count IS NULL)       AS missing_passenger_trips,
     COUNT(f.total_amount_usd)                               AS total_amount_nonnull_trips,
     SUM(f.total_amount_usd)                                 AS total_amount_sum,
     COALESCE(SUM(f.total_amount_usd) FILTER (WHERE f.total_amount_usd > 0), 0) AS gross_total_amount_sum,

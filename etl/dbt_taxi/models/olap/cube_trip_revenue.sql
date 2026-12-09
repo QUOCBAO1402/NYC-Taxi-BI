@@ -24,6 +24,7 @@ WITH base AS (
         f.cbd_congestion_fee_usd,
         f.trip_distance_miles,
         f.duration_minutes,
+        f.is_speed_eligible,
         f.is_valid_for_kpi
     FROM {{ ref('fact_taxi_trip') }}   f
     JOIN {{ ref('dim_date') }}         d ON f.PickupDateKey     = d.DateKey
@@ -64,6 +65,7 @@ SELECT
     COUNT(cbd_congestion_fee_usd)                                           AS cbd_nonnull_trips,
     COUNT(*) FILTER (WHERE trip_distance_miles >= 0)                        AS distance_valid_trips,
     COUNT(*) FILTER (WHERE duration_minutes >= 0)                           AS duration_valid_trips,
+    COUNT(*) FILTER (WHERE is_speed_eligible)                               AS clean_distance_trips,
     SUM(total_amount_usd)                                                   AS total_amount_sum,
     COALESCE(SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0), 0)  AS gross_total_amount_sum,
     SUM(fare_amount_usd)                                                    AS fare_amount_sum,
@@ -76,7 +78,9 @@ SELECT
     SUM(airport_fee_usd)                                                    AS airport_fee_sum,
     SUM(cbd_congestion_fee_usd)                                             AS cbd_congestion_fee_sum,
     SUM(trip_distance_miles) FILTER (WHERE trip_distance_miles >= 0)        AS trip_distance_sum,
-    SUM(duration_minutes)    FILTER (WHERE duration_minutes >= 0)           AS duration_minutes_sum
+    SUM(duration_minutes)    FILTER (WHERE duration_minutes >= 0)           AS duration_minutes_sum,
+    SUM(trip_distance_miles) FILTER (WHERE is_speed_eligible)               AS clean_distance_sum,
+    SUM(duration_minutes)    FILTER (WHERE is_speed_eligible)               AS clean_duration_minutes_sum
 FROM base
 GROUP BY
     ROLLUP (year, quarter, month),

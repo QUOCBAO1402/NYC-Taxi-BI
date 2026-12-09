@@ -94,7 +94,7 @@ models:
               values: ["unknown", "solo", "group_2_4", "group_5_plus", "zero_or_unspecified", "missing", "out_of_range"]
 
   - name: fact_taxi_trip
-    description: "Bảng Fact giao dịch từng cuốc xe (89.888.448 dòng sau cách ly & dedup)."
+    description: "Bảng Fact giao dịch từng cuốc xe (Grain = 1 chuyến sau cách ly & dedup)."
     columns:
       - name: TripKey
         tests: [unique, not_null]
@@ -163,11 +163,85 @@ models:
           - accepted_values: {values: ["All", "Borough", "Zone"]}
       - name: trip_count
         tests: [not_null]
+      - name: clean_distance_trips
+        tests: [not_null]
+
+  - name: cube_pickup_dropoff_time
+    description: "OLAP Cube tổng hợp lượt đón & trả theo Ngày → Tháng → Quý → Năm, Thứ và 24 Giờ."
+    columns:
+      - name: event_role
+        tests:
+          - not_null
+          - accepted_values: {values: ["Pickup", "Dropoff"]}
+      - name: date_level
+        tests:
+          - not_null
+          - accepted_values: {values: ["All", "Year", "Quarter", "Month", "Day"]}
+      - name: event_count
+        tests: [not_null]
+
+  - name: cube_passenger_rate
+    description: "OLAP Cube phân nhóm hành khách × biểu giá × cự ly × quận đón với tổng gia quyền Tip/Speed/Clean Distance."
+    columns:
+      - name: date_level
+        tests:
+          - not_null
+          - accepted_values: {values: ["All", "Year", "Month"]}
+      - name: pickup_borough
+        tests: [not_null]
+      - name: trip_count
+        tests: [not_null]
+      - name: tip_eligible_tip_sum
+        tests: [not_null]
+      - name: tip_eligible_fare_sum
+        tests: [not_null]
+      - name: speed_eligible_distance_sum
+        tests: [not_null]
+      - name: speed_eligible_duration_sec_sum
+        tests: [not_null]
 
   - name: agg_revenue_location_vendor_hourly
     description: "Tổng hợp doanh thu theo Tháng × Khu vực × Vendor × Giờ (phục vụ BR-02)."
     columns:
       - name: hour
         tests: [not_null]
+      - name: pickup_location_id
+        tests: [not_null]
       - name: trip_count
+        tests: [not_null]
+
+  - name: agg_revenue_daily_borough_vendor
+    description: "Tổng hợp doanh thu, số chuyến & hành khách theo Ngày × Quận × Vendor (phục vụ BR-01 & BR-02)."
+    columns:
+      - name: full_date
+        tests: [not_null]
+      - name: pickup_borough
+        tests: [not_null]
+      - name: vendor_abbr
+        tests: [not_null]
+      - name: trip_count
+        tests: [not_null]
+      - name: recorded_passengers
+        tests: [not_null]
+
+  - name: agg_routes_monthly
+    description: "Tổng hợp tuyến đường có hướng (Pickup LocationID -> Dropoff LocationID) theo tháng (phục vụ BR-06)."
+    columns:
+      - name: pickup_location_id
+        tests: [not_null]
+      - name: dropoff_location_id
+        tests: [not_null]
+      - name: route_trip_count
+        tests: [not_null]
+
+  - name: agg_zone_spatial
+    description: "Tổng hợp lượt đón, lượt trả & doanh thu đón theo 265 vùng không gian (phục vụ AR-05a)."
+    columns:
+      - name: LocationID
+        tests: [not_null]
+      - name: HasPolygonGeometry
+        tests: [not_null]
+      - name: pickup_count
+        tests: [not_null]
+      - name: dropoff_count
         tests: [not_null]

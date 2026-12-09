@@ -13,7 +13,7 @@ WITH unknown_row AS (
 ),
 zones AS (
     SELECT
-        CAST(ROW_NUMBER() OVER (ORDER BY l.location_id) AS INTEGER)      AS LocationKey,
+        CAST(l.location_id AS INTEGER)                                   AS LocationKey,
         CAST(l.location_id AS INTEGER)                                   AS LocationID,
         CAST(COALESCE(NULLIF(TRIM(l.borough), ''), 'Unknown') AS VARCHAR(50))  AS Borough,
         CAST(COALESCE(NULLIF(TRIM(l.zone), ''), 'Unknown') AS VARCHAR(100))    AS Zone,

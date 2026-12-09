@@ -23,7 +23,7 @@ ORDER BY year, quarter;
 
 -- 1b. Mức Năm
 SELECT year, trip_count, total_amount_sum,
-       trip_distance_sum / NULLIF(distance_valid_trips, 0) AS avg_distance_miles
+       clean_distance_sum / NULLIF(clean_distance_trips, 0) AS avg_distance_miles
 FROM olap.cube_trip_revenue
 WHERE date_level = 'Year'
   AND location_level = 'All'
