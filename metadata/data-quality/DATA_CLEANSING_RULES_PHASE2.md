@@ -25,13 +25,14 @@ Tài liệu này quy định bộ quy tắc làm sạch và kiểm soát chất 
 
 ## 2. Chi tiết Quy tắc Xử lý
 
-### 2.1. Lớp 1 — Cách ly vật lý (`stage.quarantine_tripdata`)
-Áp dụng trực tiếp khi DuckDB đọc 24 tệp Parquet gốc từ `data/Yellow Taxi Trip Record Data/`:
-1. **`pickup_outside_2024_2025_scope` (59 dòng):** `tpep_pickup_datetime < TIMESTAMP '2024-01-01'` hoặc `>= TIMESTAMP '2026-01-01'` hoặc `NULL`.
-2. **`dropoff_before_pickup` (3.810 dòng):** `tpep_dropoff_datetime < tpep_pickup_datetime` hoặc `tpep_dropoff_datetime IS NULL`.
-3. **`exact_duplicate_surplus` (5 dòng dư / 10 dòng tham gia):** Trùng lặp 100% trên toàn bộ cột nguồn (so sánh NULL-safe sau khi chuẩn hóa schema 2024/2025); giữ lại dòng đầu tiên theo `(source_file, source_row_number)`, đẩy 5 dòng dư sang `stage.quarantine_tripdata`.
+### 2.1. Lớp 1 — Cách ly vật lý (`stage.quarantine_tripdata`, `Reject · Severity 4–5`) & Bảng Quy tắc động `etl.dq_rules`
+Toàn bộ 9 quy tắc DQ (3 quy tắc **Reject** mức độ `4–5` nhóm `R` và 6 quy tắc **Suspect** mức độ `1–3` nhóm `A/F`) được quản trị động trong bảng `etl.dq_rules(rule_code, rule_name, rule_group, severity_level, action, threshold_value, is_enabled)` và ghi nhận số lượng vi phạm theo từng mẻ tệp vào `etl.dq_audit_log` (phục vụ Trang 6 Power BI).
+Ba quy tắc cách ly cứng (`Reject`):
+1. **`R01_OUTSIDE_SCOPE` — `pickup_outside_2024_2025_scope` (`Severity 5`, 59 dòng):** `tpep_pickup_datetime < SCOPE_START_DATE` (`2024-01-01`) hoặc `>= SCOPE_END_DATE` (`2026-01-01`) hoặc `NULL`.
+2. **`R02_DROPOFF_BEFORE_PICKUP` — `dropoff_before_pickup` (`Severity 5`, 3.810 dòng):** `tpep_dropoff_datetime < tpep_pickup_datetime` hoặc `tpep_dropoff_datetime IS NULL`.
+3. **`R03_EXACT_DUPLICATE` — `exact_duplicate_surplus` (`Severity 4`, 5 dòng dư / 10 dòng tham gia):** Trùng lặp 100% trên toàn bộ cột nguồn (so sánh NULL-safe sau khi chuẩn hóa schema 2024/2025); giữ lại dòng đầu tiên theo `(source_file, source_row_number)`, đẩy 5 dòng dư sang `stage.quarantine_tripdata`.
 
-→ Tổng dòng hợp lệ vào `stage.yellow_tripdata` và `dds.Fact_Taxi_Trip`: **89.892.322 − 3.874 = 89.888.448 dòng**.
+→ Tổng dòng hợp lệ vào `stage.yellow_tripdata` và `dds.Fact_Taxi_Trip`: **89.892.322 − 3.874 = 89.888.448 dòng**. Sáu quy tắc **Suspect (`Severity 1–3`)** (`A01_SPEED_OVER_80_MPH`, `A02_EXTREME_DISTANCE`, `A03_NON_POSITIVE_DISTANCE`, `F01_NON_POSITIVE_TOTAL`, `F02_ZERO_PASSENGER`, `F03_MISSING_PASSENGER`) giữ nguyên dòng vào DW, gắn `quality_flags` ngăn cách bởi `|` và ghi tổng hợp vào `etl.dq_audit_log`.
 
 ### 2.2. Lớp 2 — Gắn cờ & Xử lý trong DDS (Không mất dữ liệu)
 
@@ -56,6 +57,7 @@ Tài liệu này quy định bộ quy tắc làm sạch và kiểm soát chất 
 | **Hành khách ghi nhận (`Total_Passengers`)** | `SUM(passenger_count) FILTER (WHERE passenger_count >= 0)` | Loại `NULL` và số âm; đi kèm `Missing_Passenger_Rate`. |
 | **Tổng doanh thu (`Total_Revenue` – Net)** | `SUM(total_amount_usd)` | Bảo toàn đối soát Staging ↔ DDS (`sai số <= 0,01 USD`). |
 | **Doanh thu gộp (`Gross_Revenue`)** | `SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0)` | Tách riêng khỏi các giao dịch hoàn/hủy âm. |
-| **Tỷ lệ Tip trung bình (`Avg_Tip_Pct`)** | `AVG(100.0 * tip_amount_usd / fare_amount_usd) FILTER (WHERE is_tip_eligible)` | `is_tip_eligible`: `PaymentTypeID = 1` (Credit Card), `fare_amount_usd > 0`, `tip_amount_usd >= 0`. |
-| **Tốc độ trung bình (`Avg_Speed_MPH`)** | `AVG(speed_mph) FILTER (WHERE is_speed_eligible)` | `is_speed_eligible`: `trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0`. |
+| **Tỷ lệ Tip gia quyền (`Weighted_Tip_Pct`)** | `100.0 * SUM(tip_amount_usd) / SUM(fare_amount_usd)` (trên `is_tip_eligible`) | `is_tip_eligible`: `PaymentTypeID = 1` (Credit Card), `fare_amount_usd > 0`, `tip_amount_usd >= 0`. Khắc phục triệt để sai số outlier `>100%` từ chuyến `fare=$0.01`; bổ sung **Median Tip % (`PERCENTILE_CONT(0.5)`)** trong báo cáo đối chiếu. |
+| **Tốc độ gia quyền (`Weighted_Speed_MPH`)** | `SUM(trip_distance_miles) / (SUM(duration_seconds) / 3600.0)` (trên `is_speed_eligible`) | `is_speed_eligible`: `trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0`. Cộng dồn chính xác ở mọi cấp lát cắt OLAP/Power BI. |
+| **Cự ly trung bình sạch (`Avg_Clean_Distance`)** | `SUM(trip_distance_miles) / COUNT(*)` (trên `is_speed_eligible`) | Loại bỏ hoàn toàn ngoại lệ nhảy GPS (ví dụ ~398.608 dặm) làm méo quãng đường bình quân. |
 | **Doanh thu TB chuyến hợp lệ** | `AVG(total_amount_usd) FILTER (WHERE is_valid_for_kpi)` | `is_valid_for_kpi`: `total_amount_usd > 0 AND is_speed_eligible`. |

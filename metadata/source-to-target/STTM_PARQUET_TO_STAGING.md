@@ -7,14 +7,14 @@ Tài liệu này quy định ánh xạ trực tiếp từ **30 tệp nguồn g�
 ## 1. Ánh xạ 24 Tệp Parquet Gốc sang `stage.yellow_tripdata` và `stage.quarantine_tripdata`
 
 - **Nguồn dữ liệu:** `data/Yellow Taxi Trip Record Data/{2024,2025}/yellow_tripdata_YYYY-MM.parquet` (24 tệp, 89.892.322 bản ghi).
-- **Cơ chế đọc DuckDB:** `read_parquet(file_path, union_by_name=true, filename=true)` (tự xử lý lệch 19 cột năm 2024 vs 20 cột năm 2025 mà không dùng Pandas DataFrame).
-- **Phân luồng:** Dòng vi phạm 3 quy tắc cứng (`pickup` ngoài 2024–2025, `dropoff < pickup`, dòng dư trùng 100%) được định tuyến vào `stage.quarantine_tripdata` kèm `quarantine_reason`; **89.888.448 dòng** hợp lệ nạp vào `stage.yellow_tripdata`.
+- **Cơ chế đọc DuckDB:** `read_parquet(file_path, file_row_number=true)` theo từng tệp trong giao dịch nguyên tử (`BEGIN/COMMIT/ROLLBACK`), tự động xử lý lệch 19 cột năm 2024 vs 20 cột năm 2025 mà không dùng Pandas DataFrame và bảo đảm `source_row_number = file_row_number + 1` xác định tuyệt đối ngay cả khi tắt `preserve_insertion_order`.
+- **Phân luồng DQ động (`etl.dq_rules`):** Dòng vi phạm 3 quy tắc cứng (`Reject Sev 4–5`: `pickup` ngoài `[SCOPE_START_DATE, SCOPE_END_DATE)`, `dropoff < pickup`, dòng dư trùng 100%) được định tuyến vào `stage.quarantine_tripdata` kèm `quarantine_reason`; **89.888.448 dòng** hợp lệ nạp vào `stage.yellow_tripdata` kèm `quality_flags` cho 6 quy tắc `Suspect Sev 1–3`, đồng thời tổng hợp vào `etl.dq_audit_log`.
 
 | STT | Cột Parquet gốc (TLC) | Kiểu Parquet | Cột đích trong DuckDB `stage` | Kiểu DuckDB | Quy tắc nạp & Xử lý NULL / Schema |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | 1 | `filename` (metadata DuckDB) | `VARCHAR` | `source_file` | `VARCHAR` | Đường dẫn tương đối từ `data/` (`NOT NULL`) |
 | 2 | *(SHA-256 manifest)* | `VARCHAR` | `source_file_sha256` | `VARCHAR(64)` | Mã băm SHA-256 kiểm chứng toàn vẹn tệp nguồn |
-| 3 | `row_number()` theo tệp | `BIGINT` | `source_row_number` | `BIGINT` | Đánh số từ `1` theo thứ tự vật lý trước lọc/dedup |
+| 3 | `file_row_number + 1` (DuckDB native) | `BIGINT` | `source_row_number` | `BIGINT` | Chỉ số dòng vật lý 1-based từ `read_parquet(..., file_row_number=true)`, bất biến khi chạy lại |
 | 4 | *(Trích từ tên tệp)* | `SMALLINT` | `source_file_year` | `SMALLINT` | `2024` hoặc `2025` |
 | 5 | *(Trích từ tên tệp)* | `TINYINT` | `source_file_month` | `TINYINT` | `1` đến `12` |
 | 6 | `VendorID` | `INTEGER` | `vendor_id` | `INTEGER` | Giữ nguyên (`1, 2, 6, 7` hoặc `NULL`) |
@@ -63,8 +63,8 @@ Tài liệu này quy định ánh xạ trực tiếp từ **30 tệp nguồn g�
 ## 3. Ánh xạ Shapefile Ranh giới Vùng sang `stage.taxi_zone_boundary`
 
 - **Nguồn dữ liệu:** `data/Taxi Zones Boundary/taxi_zones/taxi_zones.shp` (263 polygon, CRS gốc `EPSG:2263`).
-- **Lệnh nạp DuckDB (`INSTALL spatial; LOAD spatial;`):**
-  `ST_AsGeoJSON(ST_Transform(geom, 'EPSG:2263', 'EPSG:4326', always_xy := true))`
+- **Cơ chế đọc & chuyển đổi tọa độ (`pyshp + pyproj + shapely` trong `etl/mage_taxi/utils/etl_helpers.py`):**
+  Đọc Shapefile trực tiếp offline bằng `shapefile.Reader`, chuyển đổi hệ tọa độ `pyproj.Transformer.from_crs("EPSG:2263", "EPSG:4326", always_xy=True)`, tính tâm hình học chính xác bằng `shapely` (dùng `representative_point()` nếu centroid rơi ngoài đa giác lõm) và xuất cả `GeoJSON` lẫn `TopoJSON` (263 vùng) phục vụ Power BI — khắc phục hoàn toàn rủi ro thiếu extension mạng của DuckDB `spatial`.
 
 | Thuộc tính Shapefile | Cột đích `stage.taxi_zone_boundary` | Kiểu DuckDB | Quy tắc chuyển đổi |
 | :--- | :--- | :--- | :--- |
