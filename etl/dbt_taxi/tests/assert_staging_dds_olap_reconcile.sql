@@ -54,6 +54,13 @@ agg_spatial AS (
     SELECT COALESCE(SUM(pickup_count), 0) AS row_count
     FROM {{ ref('agg_zone_spatial') }}
 ),
+-- R15/R16: all eight grouping bits set, exactly one total per role.
+event_totals AS (
+    SELECT event_role, CASE WHEN count(*)=1 THEN max(event_count) END AS n
+    FROM {{ ref('cube_pickup_dropoff_time') }}
+    WHERE date_level='All' AND grouping_id=255
+    GROUP BY event_role
+),
 metrics AS (
     SELECT 'R01' AS check_id, CAST(stg.row_count AS DOUBLE) AS left_val, CAST(dds_fact.row_count AS DOUBLE) AS right_val, 0.0 AS tol FROM stg, dds_fact
     UNION ALL SELECT 'R02', stg.total_amount_sum, dds_fact.total_amount_sum, 0.01 FROM stg, dds_fact
@@ -69,6 +76,11 @@ metrics AS (
     UNION ALL SELECT 'R12', CAST(dds_fact.row_count AS DOUBLE), CAST(agg_routes.row_count AS DOUBLE), 0.0 FROM dds_fact, agg_routes
     UNION ALL SELECT 'R13', CAST(dds_fact.row_count AS DOUBLE), CAST(cube_pr.row_count AS DOUBLE), 0.0 FROM dds_fact, cube_pr
     UNION ALL SELECT 'R14', CAST(dds_fact.row_count AS DOUBLE), CAST(agg_spatial.row_count AS DOUBLE), 0.0 FROM dds_fact, agg_spatial
+    UNION ALL
+    SELECT role_id, CAST(dds_fact.row_count AS DOUBLE),
+           CAST(coalesce(event_totals.n, -1) AS DOUBLE), 0.0
+    FROM dds_fact CROSS JOIN (VALUES ('R15','Pickup'),('R16','Dropoff')) AS roles(role_id,role_name)
+    LEFT JOIN event_totals ON event_role = role_name
 )
 SELECT check_id, left_val, right_val, ABS(left_val - right_val) AS abs_delta, tol
 FROM metrics

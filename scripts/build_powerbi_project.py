@@ -8,7 +8,7 @@ Key Architecture & Week 9-10 Rubric Upgrades:
      - Official dim_date table (DateKey >= 20240101..20251231, sentinel 1900-01-01 removed)
        marked as Date Table (dataCategory: Time, isKey on Ngày) with Year->Quarter->Month->Day hierarchy.
      - Conformed Dimensions (dim_year_month, dim_date, dim_borough, dim_vendor, dim_location, dim_role)
-       so Slicers cross-filter 100% of visuals across all 5 business pages without disconnections.
+       with filter scope limited by each aggregate grain.
      - Isolated Audit tables (etl_batch_run, etl_dq_audit_log, etl_dq_rules) for Page 6 and
        Isolated AI tables (ai_executive_summary, ai_daily_forecast_anomaly) for Page 1 & Page 7
        with ZERO relationships into business Star Schema tables.
@@ -29,6 +29,7 @@ Key Architecture & Week 9-10 Rubric Upgrades:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import uuid
 from pathlib import Path
@@ -756,6 +757,7 @@ def build_semantic_model_spec() -> tuple[list[dict[str, Any]], list[dict[str, st
         "name": "etl_batch_run",
         "doc": "Bảng vận hành cô lập phục vụ Trang 6 (Giám sát ETL & Audit DQ) — không nối vào Star Schema nghiệp vụ.",
         "columns": [
+            col_spec("is_current", "int64", hidden=True),
             col_spec("Mã mẻ", "int64", source_col="batch_id"),
             col_spec("Tên mẻ nạp", "string", source_col="batch_name"),
             col_spec("Bước nạp", "string", source_col="stage_name"),
@@ -1183,7 +1185,7 @@ VAR _rpt25 = CALCULATE([Doanh thu BQ/chuyến], REMOVEFILTERS(dim_year_month), d
 RETURN
     "Khu vực: " & _boro & " · Năm phân rã T5→T6: " & _yr & UNICHAR(10)
     & "• Biến động T5 → T6 (" & _yr & "): " & FORMAT(_dRev / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (" & FORMAT(_dPct, "+0.00%;-0.00%;0.00%")
-    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
+    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Tương tác " & FORMAT([Tác động tương tác] / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
     & "• Động lực RPT 2024 → 2025: Phí CBD mới đóng góp +$" & FORMAT(_cbd, "0.00") & "/chuyến năm 2025; RPT chung chuyển từ $"
     & FORMAT(_rpt24, "0.00") & " → $" & FORMAT(_rpt25, "0.00") & " do tỷ trọng Cước linh hoạt (Flex Fare) tăng mạnh làm pha loãng cơ cấu."''',
             "@",
@@ -1191,9 +1193,9 @@ RETURN
             "Khung diễn giải tự động theo ngữ cảnh Slicer / Drill-through trên Trang 4",
         ),
         # 05. Isolated Operational ETL & DQ Audit (Page 6 Bonus 04/12)
-        meas_spec("Tổng mẻ nạp thành công", 'CALCULATE(COUNTROWS(etl_batch_run), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")', "#,0", "05. Giám sát ETL & Audit DQ"),
-        meas_spec("Tổng dòng đọc thô (ETL)", 'CALCULATE(SUM(etl_batch_run[rows_read]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")', "#,0", "05. Giám sát ETL & Audit DQ"),
-        meas_spec("Tổng dòng nạp sạch", 'CALCULATE(SUM(etl_batch_run[rows_loaded_stage]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")', "#,0", "05. Giám sát ETL & Audit DQ"),
+        meas_spec("Tổng mẻ nạp thành công", 'CALCULATE(COUNTROWS(etl_batch_run), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)', "#,0", "05. Giám sát ETL & Audit DQ"),
+        meas_spec("Tổng dòng đọc thô (ETL)", 'CALCULATE(SUM(etl_batch_run[rows_read]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)', "#,0", "05. Giám sát ETL & Audit DQ"),
+        meas_spec("Tổng dòng nạp sạch", 'CALCULATE(SUM(etl_batch_run[rows_loaded_stage]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)', "#,0", "05. Giám sát ETL & Audit DQ"),
         meas_spec("Dòng cách ly (Reject Sev 4–5)", 'CALCULATE(SUM(etl_dq_audit_log[affected_rows]), etl_dq_audit_log[Hành động] = "REJECT")', "#,0", "05. Giám sát ETL & Audit DQ"),
         meas_spec("Lượt nghi ngờ (Suspect Sev 1–3)", 'CALCULATE(SUM(etl_dq_audit_log[affected_rows]), etl_dq_audit_log[Hành động] = "SUSPECT")', "#,0", "05. Giám sát ETL & Audit DQ"),
         meas_spec("Lượt vi phạm Audit", "SUM(etl_dq_audit_log[affected_rows])", "#,0", "05. Giám sát ETL & Audit DQ"),
@@ -1372,14 +1374,9 @@ def write_tmdl_semantic_model(tables: list[dict[str, Any]], rels: list[dict[str,
         "database\n\tcompatibilityLevel: 1567\n", encoding="utf-8"
     )
 
-    # expressions.tmdl (keep existing Windows ExportFolderPath parameter if already present, else relative hint)
+    # Do not embed a developer's profile or reuse stale machine settings.
     expr_file = MODEL_DEF / "expressions.tmdl"
-    default_export = r"C:\Users\ADMIN\Desktop\NYC-Taxi-BI\data\exports\parquet"
-    if expr_file.exists():
-        # Preserve existing parameter value while keeping clean format
-        txt = expr_file.read_text(encoding="utf-8")
-        if "ExportFolderPath" in txt:
-            default_export = txt.split('"', 2)[1] if txt.count('"') >= 2 else default_export
+    default_export = os.getenv("PBI_EXPORT_FOLDER", r"C:\NYC-Taxi-BI\data\exports\parquet").replace('"', '""')
     expr_tmdl = (
         f'expression ExportFolderPath = "{default_export}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n'
         f"\tlineageTag: {stable_uuid('expr:ExportFolderPath')}\n\n"
@@ -1912,7 +1909,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p1_routes", 14, 496, 758, 218,
             vtype="tableEx",
-            title="Top 15 tuyến đường có mật độ di chuyển cao nhất (phân biệt #LocationID · lọc theo Quận đón)",
+            title="Top 15 tuyến · Không lọc theo nhà cung cấp hoặc thanh toán",
             query_state={
                 "Values": {
                     "projections": [
@@ -1989,7 +1986,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p2_24h", 16, 400, 584, 306,
             vtype="lineChart",
-            title="Biến động lượt đón/trả theo 24 giờ: Ngày thường và Cuối tuần",
+            title="Đón/trả 24 giờ · Toàn NYC, không lọc quận",
             query_state={
                 "Category": {"projections": [_proj_col("cube_pickup_dropoff_time", "Giờ trong ngày", True)]},
                 "Series": {"projections": [_proj_col("cube_pickup_dropoff_time", "Loại ngày")]},
@@ -2006,7 +2003,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p2_heat", 612, 400, 652, 306,
             vtype="pivotTable",
-            title="Mật độ lượt đón/trả theo thứ trong tuần và khung giờ",
+            title="Đón/trả theo thứ và khung giờ · Không lọc quận",
             query_state={
                 "Rows": {"projections": [_proj_col("cube_pickup_dropoff_time", "Thứ trong tuần", True)]},
                 "Columns": {"projections": [_proj_col("cube_pickup_dropoff_time", "Khung giờ", True)]},
@@ -2030,7 +2027,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p3_pay", 16, 74, 576, 300,
             vtype="hundredPercentStackedColumnChart",
-            title="Tỷ trọng hình thức thanh toán qua 24 tháng",
+            title="Tỷ trọng thanh toán · Không lọc biểu giá",
             query_state={
                 "Category": {"projections": [_proj_col("dim_year_month", "Tháng–Năm", True)]},
                 "Series": {"projections": [_proj_col("cube_trip_revenue", "Hình thức thanh toán")]},
@@ -2183,7 +2180,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p5_daily", 16, 74, 618, 294,
             vtype="lineClusteredColumnComboChart",
-            title="Diễn biến Số chuyến, Hành khách & Doanh thu theo Ngày (Drill-up: Ngày → Tháng → Quý → Năm)",
+            title="Chuyến, khách và doanh thu theo ngày · Không lọc theo giờ",
             query_state={
                 "Category": {
                     "projections": [
@@ -2275,7 +2272,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_slicer("p6_s_act", 892, 10, 166, 54, "etl_dq_audit_log", "Hành động", "Nhánh (Reject/Suspect)"),
         pbir_slicer("p6_s_grp", 1066, 10, 198, 54, "etl_dq_rules", "Nhóm quy tắc", "Nhóm quy tắc (R/A/F)"),
         # 5 Operational KPI Cards
-        pbir_card("p6_k_batches", 16, 74, 240, 76, "Tổng mẻ nạp thành công", "Mẻ tệp nạp thành công", 20),
+        pbir_card("p6_k_batches", 16, 74, 240, 76, "Tổng mẻ nạp thành công", "Tệp hiện hành", 20),
         pbir_card("p6_k_raw", 268, 74, 244, 76, "Tổng dòng đọc thô (ETL)", "Tổng dòng đọc thô", 20),
         pbir_card("p6_k_clean", 524, 74, 240, 76, "Tỷ lệ dữ liệu sạch (%)", "Tỷ lệ sạch vào DDS", 20),
         pbir_card("p6_k_rej", 776, 74, 240, 76, "Dòng cách ly (Reject Sev 4–5)", "Cách ly cứng (Reject 4–5)", 20),
@@ -2337,7 +2334,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p6_tbl_batch", 646, 430, 618, 276,
             vtype="tableEx",
-            title="Nhật ký mẻ nạp theo tệp nguồn (etl.batch_run · SHA-256 & Trạng thái)",
+            title="Lịch sử nạp theo tệp · Gồm cả các lần nạp lại",
             query_state={
                 "Values": {
                     "projections": [

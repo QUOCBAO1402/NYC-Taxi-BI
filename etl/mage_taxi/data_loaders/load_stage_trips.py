@@ -21,6 +21,7 @@ if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
 from utils.etl_helpers import (
+    current_trips, trip_config, compute_sha256,
     get_sample_row_limit,
     get_scope_bounds,
     open_duckdb,
@@ -64,19 +65,22 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
     con = open_duckdb(read_only=False)
     processed = 0
     skipped = 0
-    updated_sources: set[str] = set()
     batch_stats_list: list[dict] = []
 
     try:
+        config = trip_config(con)
+        current = current_trips(con)
         dq_rules = _load_active_dq_rules(con)
 
         r01_on = dq_rules.get("R01_OUTSIDE_SCOPE", {}).get("is_enabled", True)
         r02_on = dq_rules.get("R02_DROPOFF_BEFORE_PICKUP", {}).get("is_enabled", True)
         r03_on = dq_rules.get("R03_EXACT_DUPLICATE", {}).get("is_enabled", True)
         a01_on = dq_rules.get("A01_SPEED_OVER_80_MPH", {}).get("is_enabled", True)
-        a01_thr = dq_rules.get("A01_SPEED_OVER_80_MPH", {}).get("threshold_value") or 80.0
+        a01_thr = dq_rules.get("A01_SPEED_OVER_80_MPH", {}).get("threshold_value")
         a02_on = dq_rules.get("A02_EXTREME_DISTANCE", {}).get("is_enabled", True)
-        a02_thr = dq_rules.get("A02_EXTREME_DISTANCE", {}).get("threshold_value") or 100.0
+        a02_thr = dq_rules.get("A02_EXTREME_DISTANCE", {}).get("threshold_value")
+        a01_thr = 80.0 if a01_thr is None else a01_thr
+        a02_thr = 100.0 if a02_thr is None else a02_thr
         a03_on = dq_rules.get("A03_NON_POSITIVE_DISTANCE", {}).get("is_enabled", True)
         f01_on = dq_rules.get("F01_NON_POSITIVE_TOTAL", {}).get("is_enabled", True)
         f02_on = dq_rules.get("F02_ZERO_PASSENGER", {}).get("is_enabled", True)
@@ -105,7 +109,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
 
         flag_exprs: list[str] = []
         if a01_on:
-            flag_exprs.append(f"CASE WHEN calc_speed_mph > {a01_thr} THEN 'speed_over_80_mph' END")
+            flag_exprs.append(f"CASE WHEN calc_speed_mph > {a01_thr} THEN 'speed_over_{a01_thr:g}_mph' END")
         if a02_on:
             flag_exprs.append(f"CASE WHEN trip_distance_miles > {a02_thr} THEN 'extreme_distance' END")
         if a03_on:
@@ -123,7 +127,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
             else "CAST(NULL AS VARCHAR)"
         )
 
-        limit_sql = f"LIMIT {int(sample_limit)}" if sample_limit else ""
+        limit_sql = f"WHERE file_row_number < {int(sample_limit)}" if sample_limit else ""
 
         for item in files:
             src_name = item["source_name"]
@@ -133,7 +137,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
             yr = int(item["year"])
             mo = int(item["month"])
 
-            if item.get("already_loaded") and not force_reload:
+            if current.get((src_name, src_file)) == (sha, config) and not force_reload:
                 skipped += 1
                 continue
 
@@ -141,7 +145,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                 "SELECT lset, cet FROM etl.metadata WHERE source_name = ?",
                 [src_name],
             ).fetchone()
-            cur_lset = wm_row[0] if wm_row else None
+            cur_lset = wm_row[1] if wm_row else None
 
             batch_id = con.execute(
                 """
@@ -308,6 +312,11 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                     rows_valid = int(stats[1])
                     rows_quar = int(stats[2])
 
+                    source_rows = con.execute(f"SELECT count(*) FROM read_parquet({q_abs_path})").fetchone()[0]
+                    expected = min(source_rows, sample_limit) if sample_limit else source_rows
+                    if rows_valid + rows_quar != expected or compute_sha256(Path(abs_path)) != sha:
+                        raise RuntimeError(f"Source changed or row conservation failed: {src_file}")
+
                     # Populate etl.dq_audit_log for BOTH Reject (Sev 4-5) and Suspect (Sev 1-3)
                     con.execute(
                         f"""
@@ -372,7 +381,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                     con.execute(
                         """
                         UPDATE etl.batch_run
-                        SET status = 'SUCCESS',
+                        SET status = 'SUCCESS', load_config = ?,
                             rows_read = ?,
                             rows_loaded_stage = ?,
                             rows_quarantined = ?,
@@ -381,15 +390,16 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                             cet = CURRENT_TIMESTAMP
                         WHERE batch_id = ?
                         """,
-                        [rows_read, rows_valid, rows_quar, float(stats[3]), batch_id],
+                        [config, rows_read, rows_valid, rows_quar, float(stats[3]), batch_id],
                     )
+                    # Metadata tracks the last committed file, not an all-source high-water mark.
+                    con.execute("UPDATE etl.metadata SET lset=cet, cet=CURRENT_TIMESTAMP WHERE source_name=?", [src_name])
                     con.execute("COMMIT;")
                 except Exception:
                     con.execute("ROLLBACK;")
                     raise
 
                 processed += 1
-                updated_sources.add(src_name)
                 batch_stats_list.append(
                     {
                         "source_file": src_file,
@@ -411,17 +421,6 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                     [str(exc)[:1000], batch_id],
                 )
                 raise
-
-        # Update watermark lset/cet ONLY for sources that actually processed >= 1 file
-        for src_name in sorted(updated_sources):
-            con.execute(
-                """
-                UPDATE etl.metadata
-                SET lset = cet, cet = CURRENT_TIMESTAMP
-                WHERE source_name = ?;
-                """,
-                [src_name],
-            )
 
         valid_cnt = con.execute("SELECT COUNT(*) FROM stage.yellow_tripdata").fetchone()[0]
         quar_cnt = con.execute("SELECT COUNT(*) FROM stage.quarantine_tripdata").fetchone()[0]

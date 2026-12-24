@@ -10,7 +10,7 @@ _MAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
-from utils.etl_helpers import compute_sha256, discover_trip_parquet_files, open_duckdb
+from utils.etl_helpers import current_trips, trip_config, compute_sha256, discover_trip_parquet_files, open_duckdb
 
 if "data_loader" not in globals():
     from mage_ai.data_preparation.decorators import data_loader
@@ -36,19 +36,15 @@ def get_lset_cet(init_result=None, *args, **kwargs):
         meta_rows = con.execute(
             "SELECT source_name, CAST(lset AS VARCHAR), CAST(cet AS VARCHAR) FROM etl.metadata ORDER BY source_name"
         ).fetchall()
-        loaded_ok = {
-            (r[0], r[1])
-            for r in con.execute(
-                "SELECT source_file, source_file_sha256 FROM etl.batch_run WHERE status = 'SUCCESS'"
-            ).fetchall()
-        }
+        loaded_ok = current_trips(con)
+        config = trip_config(con)
     finally:
         con.close()
 
     manifest = []
     for item in files:
         sha = compute_sha256(Path(item["abs_path"]))
-        already_loaded = (item["source_file"], sha) in loaded_ok
+        already_loaded = loaded_ok.get((item["source_name"], item["source_file"])) == (sha, config)
         manifest.append({**item, "sha256": sha, "already_loaded": already_loaded})
 
     return {

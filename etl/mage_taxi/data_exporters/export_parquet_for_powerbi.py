@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
+from tempfile import TemporaryDirectory
 import sys
 from pathlib import Path
 
@@ -22,7 +22,7 @@ import duckdb
 from utils.etl_helpers import (
     build_topojson_from_fc,
     compute_geometric_centroids,
-    get_db_path,
+    get_db_path, sample_namespace,
     read_shapefile_wgs84_features,
     resolve_path,
     sql_quote_str,
@@ -37,7 +37,23 @@ if "test" not in globals():
 @data_exporter
 def export_parquet_for_powerbi(olap_res=None, *args, **kwargs):
     out_dir = resolve_path("EXPORT_PARQUET_DIR", "data/exports/parquet")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    sample = sample_namespace()
+    if sample:
+        out_dir = out_dir / sample
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    # Build in isolation: failed generation cannot publish new BI with cached AI.
+    with TemporaryDirectory(dir=out_dir.parent) as temp:
+        work = Path(temp)
+        result = _build_exports(work, sample)
+        _validate(result)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for spec in result['exported_files']:
+            (work / spec['file']).replace(out_dir / spec['file'])
+        result['export_dir'] = out_dir.as_posix()
+        return result
+
+
+def _build_exports(out_dir, sample):
     shp_path = resolve_path("SOURCE_ZONE_BOUNDARY", "data/Taxi Zones Boundary/taxi_zones/taxi_zones.shp")
 
     # Export WGS84 GeoJSON (263 polygons) + TopoJSON (Power BI Shape Map) & exact Shapely centroids
@@ -149,7 +165,11 @@ def export_parquet_for_powerbi(olap_res=None, *args, **kwargs):
                     batch_id, batch_name, stage_name, source_name, source_file,
                     source_file_sha256, source_file_year, source_file_month,
                     lset, cet, status, rows_read, rows_loaded_stage, rows_quarantined,
-                    total_amount_sum, started_at, completed_at, error_message
+                    total_amount_sum, started_at, completed_at, error_message,
+                    CASE WHEN status='SUCCESS' AND stage_name='stage_trips' AND
+                        row_number() OVER (PARTITION BY stage_name, source_name, source_file, status
+                            ORDER BY completed_at DESC NULLS LAST, batch_id DESC)=1
+                        THEN 1 ELSE 0 END AS is_current
                 FROM wh.etl.batch_run
                 ORDER BY batch_id
                 """,
@@ -203,53 +223,48 @@ def export_parquet_for_powerbi(olap_res=None, *args, **kwargs):
         }
     )
 
-    # Export 2 Grounded AI & Predictive BI Parquet files (Packages 1 & 3 -> 22 total files)
-    ai_art_dir = _REPO_ROOT / "ai" / "artifacts"
-    ai_sum_dest = out_dir / "ai_executive_summary.parquet"
-    ai_fc_dest = out_dir / "ai_daily_forecast_anomaly.parquet"
-    try:
-        # Check if full daily history (>=400 distinct days) exists; if sample run, reuse committed artifacts
-        chk = duckdb.connect(":memory:")
-        n_days = chk.execute(
-            f"SELECT COUNT(DISTINCT full_date) FROM read_parquet({sql_quote_str((out_dir / 'agg_revenue_daily_borough_vendor.parquet').as_posix())})"
-        ).fetchone()[0]
-        chk.close()
-        if n_days >= 400:
-            from ai.forecast_and_anomaly import run_forecast_and_anomaly
-            from ai.generate_executive_summaries import generate_summaries
+    if sample:
+        return {"status": "SAMPLE", "ai_status": "SKIPPED", "exported_files": exported}
+    modes = _refresh_ai(out_dir)
+    for name in ("executive_summary", "daily_forecast_anomaly"):
+        path = out_dir / f"ai_{name}.parquet"
+        exported.append({"table": f"ai.{name}", "file": path.name, "size_bytes": path.stat().st_size})
+    return {"status": "OK", "ai_status": "FRESH", "summary_modes": modes, "exported_files": exported}
 
-            use_offline = not bool((os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip())
-            generate_summaries(offline=use_offline, export_dir=out_dir)
-            run_forecast_and_anomaly(export_dir=out_dir)
-        else:
-            for src_name, dst_p in [
-                ("ai_executive_summary.parquet", ai_sum_dest),
-                ("ai_daily_forecast_anomaly.parquet", ai_fc_dest),
-            ]:
-                src_p = ai_art_dir / src_name
-                if src_p.exists():
-                    shutil.copy2(src_p, dst_p)
-    except Exception:
-        # Fallback cleanly to pre-generated ai/artifacts Parquet if AI refresh fails
-        for src_name, dst_p in [
-            ("ai_executive_summary.parquet", ai_sum_dest),
-            ("ai_daily_forecast_anomaly.parquet", ai_fc_dest),
-        ]:
-            src_p = ai_art_dir / src_name
-            if src_p.exists() and not dst_p.exists():
-                shutil.copy2(src_p, dst_p)
 
-    for tbl_lbl, dest_p in [
-        ("ai.executive_summary", ai_sum_dest),
-        ("ai.daily_forecast_anomaly", ai_fc_dest),
-    ]:
-        if dest_p.exists():
-            exported.append({"table": tbl_lbl, "file": dest_p.name, "size_bytes": dest_p.stat().st_size})
+def _refresh_ai(out_dir):
+    daily = out_dir / "agg_revenue_daily_borough_vendor.parquet"
+    with duckdb.connect(":memory:") as chk:
+        coverage = chk.execute("""SELECT count(DISTINCT full_date), min(full_date)::DATE::VARCHAR,
+            max(full_date)::DATE::VARCHAR FROM read_parquet(?)""", [str(daily)]).fetchone()
+        if coverage != (731, '2024-01-01', '2025-12-31'):
+            raise RuntimeError(f"AI requires full 2024-2025 coverage; got {coverage}. Use sample settings for partial data.")
+        from ai.data_bridge import detect_data_mode
+        if detect_data_mode(out_dir) != 'parquet_exports':
+            raise RuntimeError('AI cannot use raw fallback during export')
+        from ai.forecast_and_anomaly import run_forecast_and_anomaly
+        from ai.generate_executive_summaries import generate_summaries
 
-    return {"status": "OK", "export_dir": out_dir.as_posix(), "exported_files": exported}
+        offline = not any(os.getenv(key, '').strip() for key in ('GEMINI_API_KEY', 'GOOGLE_API_KEY'))
+        with TemporaryDirectory(dir=out_dir) as tmp:
+            run_forecast_and_anomaly(export_dir=out_dir, artifact_dir=Path(tmp))
+            generate_summaries(offline=offline, export_dir=out_dir, artifact_dir=Path(tmp))
+        summary = str(out_dir / 'ai_executive_summary.parquet')
+        forecast = str(out_dir / 'ai_daily_forecast_anomaly.parquet')
+        modes = chk.execute('SELECT source_mode, count(*) FROM read_parquet(?) GROUP BY 1', [summary]).fetchall()
+        days = chk.execute("""SELECT count(DISTINCT full_date) FROM read_parquet(?)
+            WHERE full_date BETWEEN DATE '2026-01-01' AND DATE '2026-01-30'""", [forecast]).fetchone()[0]
+        if sum(n for _, n in modes) != 18 or days != 30:
+            raise RuntimeError('Incomplete AI export')
+        return dict(modes)
+
+
+def _validate(output):
+    expected = {'OK': ('FRESH', 22), 'SAMPLE': ('SKIPPED', 20)}
+    if (output['ai_status'], len(output['exported_files'])) != expected.get(output['status']):
+        raise RuntimeError('Unexpected AI status or file count')
 
 
 @test
 def test_output(output, *args) -> None:
-    assert output is not None and output["status"] == "OK"
-    assert len(output["exported_files"]) == 22, f"Expected 22 exported files, got {len(output['exported_files'])}"
+    _validate(output)

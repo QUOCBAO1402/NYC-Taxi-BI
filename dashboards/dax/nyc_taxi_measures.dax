@@ -423,7 +423,7 @@ VAR _rpt25 = CALCULATE([Doanh thu BQ/chuyến], REMOVEFILTERS(dim_year_month), d
 RETURN
     "Khu vực: " & _boro & " · Năm phân rã T5→T6: " & _yr & UNICHAR(10)
     & "• Biến động T5 → T6 (" & _yr & "): " & FORMAT(_dRev / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (" & FORMAT(_dPct, "+0.00%;-0.00%;0.00%")
-    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
+    & ") = Lượng chuyến " & FORMAT(_vol / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Giá/chuyến " & FORMAT(_prc / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M + Tương tác " & FORMAT([Tác động tương tác] / 1000000, "+$#,0.00;-$#,0.00;$0.00") & "M (lưu ý T5 có 31 ngày vs T6 có 30 ngày)." & UNICHAR(10)
     & "• Động lực RPT 2024 → 2025: Phí CBD mới đóng góp +$" & FORMAT(_cbd, "0.00") & "/chuyến năm 2025; RPT chung chuyển từ $"
     & FORMAT(_rpt24, "0.00") & " → $" & FORMAT(_rpt25, "0.00") & " do tỷ trọng Cước linh hoạt (Flex Fare) tăng mạnh làm pha loãng cơ cấu."
 // Format: @
@@ -433,15 +433,15 @@ RETURN
    ------------------------------------------------------------------------------ */
 
 Tổng mẻ nạp thành công =
-CALCULATE(COUNTROWS(etl_batch_run), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+CALCULATE(COUNTROWS(etl_batch_run), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)
 // Format: #,0
 
 Tổng dòng đọc thô (ETL) =
-CALCULATE(SUM(etl_batch_run[rows_read]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+CALCULATE(SUM(etl_batch_run[rows_read]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)
 // Format: #,0
 
 Tổng dòng nạp sạch =
-CALCULATE(SUM(etl_batch_run[rows_loaded_stage]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips")
+CALCULATE(SUM(etl_batch_run[rows_loaded_stage]), etl_batch_run[Trạng thái] = "SUCCESS", etl_batch_run[Bước nạp] = "stage_trips", etl_batch_run[is_current] = 1)
 // Format: #,0
 
 Dòng cách ly (Reject Sev 4–5) =

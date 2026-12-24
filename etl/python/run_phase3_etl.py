@@ -3,7 +3,7 @@ Executes the exact 9 Mage.ai pipeline blocks sequentially with timing & evidence
 producing:
   - data/duckdb/warehouse.duckdb (etl, stage, dds, olap schemas + SCD2 snapshot + Audit logs)
   - data/exports/parquet/*.parquet + taxi_zones_wgs84.geojson + taxi_zones_wgs84.topojson (22 files)
-  - docs/reports/phase-03-final/evidence/phase3_milestone1_summary.json
+  - tmp/phase3_milestone1_summary.json
 """
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ if not hasattr(builtins, "custom"):
     sys.modules.setdefault("mage_ai.data_preparation", types.ModuleType("mage_ai.data_preparation"))
     sys.modules.setdefault("mage_ai.data_preparation.decorators", fake_mod)
 
+from utils.etl_helpers import open_duckdb
 from custom.init_duckdb import init_duckdb, test_output as test_init
 from data_loaders.get_lset_cet import get_lset_cet, test_output as test_lset
 from data_loaders.load_stage_trips import load_stage_trips, test_output as test_trips
@@ -63,7 +64,7 @@ def main() -> int:
     parser.add_argument("--skip-dds-build", action="store_true", help="Skip rebuilding DDS dims/fact when already loaded.")
     parser.add_argument(
         "--evidence-path",
-        default="docs/reports/phase-03-final/evidence/phase3_milestone1_summary.json",
+        default="tmp/phase3_milestone1_summary.json",
         help="Relative or absolute path to write execution summary JSON.",
     )
     args = parser.parse_args()
@@ -92,6 +93,14 @@ def main() -> int:
     r2 = run_step("2_get_lset_cet", get_lset_cet, test_lset, r1)
     r3a = run_step("3a_load_stage_trips", load_stage_trips, test_trips, r2, force_reload=args.force_reload)
     r3b = run_step("3b_load_stage_zones_and_boundary", load_stage_zones_and_boundary, test_zones, r3a, force_reload=args.force_reload)
+    # A failed previous run may already have committed Stage. A no-op this
+    # time alone is not sufficient proof that the DDS is current.
+    with open_duckdb() as con:
+        con.execute('CREATE TABLE IF NOT EXISTS etl.dds_checkpoint (batch_id BIGINT)')
+        latest = con.execute("SELECT max(batch_id) FROM etl.batch_run WHERE status='SUCCESS'").fetchone()[0]
+        built = con.execute('SELECT max(batch_id) FROM etl.dds_checkpoint').fetchone()[0]
+    if args.skip_dds_build and (not built or latest != built):
+        raise RuntimeError('No matching DDS checkpoint. Rerun without --skip-dds-build.')
     if args.skip_dds_build:
         print("\n[SKIP] Steps 4 & 5 skipped (--skip-dds-build); reusing existing dds.* tables.", flush=True)
         r4, r5 = None, None
@@ -99,6 +108,9 @@ def main() -> int:
         r4 = run_step("4_run_dbt_dds_dims", run_dbt_dds_dims, test_dims, r3b)
         r5 = run_step("5_run_dbt_dds_fact", run_dbt_dds_fact, test_fact, r4)
     r6 = run_step("6_run_quality_reconcile_gate", run_quality_reconcile_gate, test_gate, r5)
+    if not args.skip_dds_build:
+        with open_duckdb() as con:
+            con.execute('CREATE OR REPLACE TABLE etl.dds_checkpoint AS SELECT ?::BIGINT AS batch_id', [latest])
     r7 = run_step("7_run_dbt_olap_cubes", run_dbt_olap_cubes, test_olap, r6)
     r8 = run_step("8_export_parquet_for_powerbi", export_parquet_for_powerbi, test_export, r7)
 

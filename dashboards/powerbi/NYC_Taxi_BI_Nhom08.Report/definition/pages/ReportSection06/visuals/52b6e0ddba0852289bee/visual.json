@@ -47,7 +47,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mẻ tệp nạp thành công'"
+                  "Value": "'Tệp hiện hành'"
                 }
               }
             },

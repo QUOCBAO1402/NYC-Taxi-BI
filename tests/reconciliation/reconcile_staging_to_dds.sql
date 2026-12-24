@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Script: reconcile_staging_to_dds.sql (DuckDB)
--- Mô tả: Đối soát toàn diện 14 tiêu chí xuyên suốt Stage <-> DDS Fact <-> 7 bảng OLAP:
+-- Mô tả: Đối soát toàn diện 16 tiêu chí xuyên suốt Stage <-> DDS Fact <-> 7 bảng OLAP:
 --        • R01–R06: stage.yellow_tripdata <-> dds.Fact_Taxi_Trip (Số dòng & 5 khoản tiền)
 --        • R07–R08: dds.Fact_Taxi_Trip <-> olap.cube_trip_revenue (Grand Total)
 --        • R09–R10: dds.Fact_Taxi_Trip <-> olap.agg_revenue_daily_borough_vendor
@@ -68,6 +68,13 @@ agg_spatial AS (
     SELECT COALESCE(SUM(pickup_count), 0) AS row_count
     FROM olap.agg_zone_spatial
 ),
+-- R15/R16: all eight grouping bits set, exactly one total per role.
+event_totals AS (
+    SELECT event_role, CASE WHEN count(*)=1 THEN max(event_count) END AS n
+    FROM olap.cube_pickup_dropoff_time
+    WHERE date_level='All' AND grouping_id=255
+    GROUP BY event_role
+),
 metrics AS (
     SELECT 'R01' AS check_id, 'Row count (Stage vs DDS Fact)' AS metric,
            CAST(stg.row_count AS DOUBLE) AS left_val, CAST(dds_fact.row_count AS DOUBLE) AS right_val, 0.0 AS tolerance
@@ -119,6 +126,11 @@ metrics AS (
     UNION ALL
     SELECT 'R14', 'Pickup count (DDS Fact vs agg_zone_spatial)',
            CAST(dds_fact.row_count AS DOUBLE), CAST(agg_spatial.row_count AS DOUBLE), 0.0 FROM dds_fact, agg_spatial
+    UNION ALL
+    SELECT role_id, 'DDS Fact vs ' || role_name, CAST(dds_fact.row_count AS DOUBLE),
+           CAST(coalesce(event_totals.n, -1) AS DOUBLE), 0.0
+    FROM dds_fact CROSS JOIN (VALUES ('R15','Pickup'),('R16','Dropoff')) AS roles(role_id,role_name)
+    LEFT JOIN event_totals ON event_role = role_name
 )
 SELECT
     check_id,

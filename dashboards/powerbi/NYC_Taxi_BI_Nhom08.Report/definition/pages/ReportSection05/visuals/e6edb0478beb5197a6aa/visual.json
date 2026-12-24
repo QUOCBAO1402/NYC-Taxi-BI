@@ -180,7 +180,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Diễn biến Số chuyến, Hành khách & Doanh thu theo Ngày (Drill-up: Ngày → Tháng → Quý → Năm)'"
+                  "Value": "'Chuyến, khách và doanh thu theo ngày · Không lọc theo giờ'"
                 }
               }
             },

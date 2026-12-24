@@ -5,6 +5,7 @@ updating etl.batch_run (with stage_name, lset, cet) and etl.metadata.
 """
 from __future__ import annotations
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -33,7 +34,9 @@ def load_stage_zones_and_boundary(upstream_payload=None, *args, **kwargs):
     shp_path = resolve_path("SOURCE_ZONE_BOUNDARY", "data/Taxi Zones Boundary/taxi_zones/taxi_zones.shp")
 
     lookup_sha = compute_sha256(lookup_csv)
-    shp_sha = compute_sha256(shp_path)
+    # Attribute/index changes can affect the polygons even if .shp is unchanged.
+    parts = [shp_path.with_suffix(ext) for ext in ('.shp', '.shx', '.dbf')]
+    shp_sha = hashlib.sha256(''.join(compute_sha256(part) for part in parts).encode()).hexdigest()
 
     con = open_duckdb(read_only=False)
     try:
@@ -41,7 +44,10 @@ def load_stage_zones_and_boundary(upstream_payload=None, *args, **kwargs):
         loaded_ok = {
             (r[0], r[1])
             for r in con.execute(
-                "SELECT source_name, source_file_sha256 FROM etl.batch_run WHERE status = 'SUCCESS'"
+                """SELECT source_name, source_file_sha256 FROM etl.batch_run
+                WHERE status = 'SUCCESS' AND stage_name IN ('stage_zones','stage_boundary')
+                QUALIFY row_number() OVER (PARTITION BY source_name
+                    ORDER BY completed_at DESC NULLS LAST, batch_id DESC) = 1"""
             ).fetchall()
         }
         cur_lookup = con.execute("SELECT COUNT(*) FROM stage.taxi_zone_lookup").fetchone()[0]
@@ -61,8 +67,8 @@ def load_stage_zones_and_boundary(upstream_payload=None, *args, **kwargs):
             }
 
         boundary_rows, _ = read_shapefile_wgs84_features(shp_path)
-        wm_lookup = con.execute("SELECT lset FROM etl.metadata WHERE source_name = 'taxi_zone_lookup'").fetchone()
-        wm_boundary = con.execute("SELECT lset FROM etl.metadata WHERE source_name = 'taxi_zone_boundary'").fetchone()
+        wm_lookup = con.execute("SELECT cet FROM etl.metadata WHERE source_name = 'taxi_zone_lookup'").fetchone()
+        wm_boundary = con.execute("SELECT cet FROM etl.metadata WHERE source_name = 'taxi_zone_boundary'").fetchone()
         lset_lookup = wm_lookup[0] if wm_lookup else None
         lset_boundary = wm_boundary[0] if wm_boundary else None
 
@@ -101,6 +107,9 @@ def load_stage_zones_and_boundary(upstream_payload=None, *args, **kwargs):
                 ],
             )
             boundary_cnt = con.execute("SELECT COUNT(*) FROM stage.taxi_zone_boundary").fetchone()[0]
+
+            if lookup_cnt < 265 or boundary_cnt < 263:
+                raise ValueError('Incomplete zone lookup or boundary; rolling back')
 
             # Audit log & watermark update
             con.execute(

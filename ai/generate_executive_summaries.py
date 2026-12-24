@@ -251,7 +251,7 @@ def _fetch_all_18_slices(export_dir: Path | None = None) -> list[dict[str, Any]]
     return slices
 
 
-def generate_summaries(offline: bool = False, export_dir: Path | None = None) -> Path:
+def generate_summaries(offline: bool = False, export_dir: Path | None = None, *, artifact_dir: Path | None = None) -> Path:
     t0 = time.perf_counter()
     slices = _fetch_all_18_slices(export_dir)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -291,7 +291,7 @@ def generate_summaries(offline: bool = False, export_dir: Path | None = None) ->
         )
 
     df = pd.DataFrame(records)
-    art_path = get_ai_artifacts_dir() / "ai_executive_summary.parquet"
+    art_path = (artifact_dir or get_ai_artifacts_dir()) / "ai_executive_summary.parquet"
     df.to_parquet(art_path, index=False, compression="zstd")
 
     edir = export_dir or get_export_dir()
@@ -302,7 +302,7 @@ def generate_summaries(offline: bool = False, export_dir: Path | None = None) ->
     elapsed = time.perf_counter() - t0
     print(
         f"[PASS] Generated {len(df)} grounded AI executive summaries in {elapsed:.2f}s "
-        f"(mode={records[0]['source_mode'] if records else 'none'}, file={art_path.relative_to(_ROOT).as_posix()})"
+        f"(mode={records[0]['source_mode'] if records else 'none'}, file={art_path.as_posix()})"
     )
     return art_path
 

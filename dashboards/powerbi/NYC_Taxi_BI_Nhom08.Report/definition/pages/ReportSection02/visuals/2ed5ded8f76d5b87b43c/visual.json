@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mật độ lượt đón/trả theo thứ trong tuần và khung giờ'"
+                  "Value": "'Đón/trả theo thứ và khung giờ · Không lọc quận'"
                 }
               }
             },

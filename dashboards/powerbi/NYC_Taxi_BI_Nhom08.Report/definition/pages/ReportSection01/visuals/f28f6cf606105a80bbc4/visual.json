@@ -120,7 +120,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 15 tuyến đường có mật độ di chuyển cao nhất (phân biệt #LocationID · lọc theo Quận đón)'"
+                  "Value": "'Top 15 tuyến · Không lọc theo nhà cung cấp hoặc thanh toán'"
                 }
               }
             },

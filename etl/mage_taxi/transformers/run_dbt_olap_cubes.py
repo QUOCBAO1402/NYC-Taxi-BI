@@ -60,6 +60,8 @@ def run_dbt_olap_cubes(gate_res=None, *args, **kwargs):
         }
         for r in reconcile_rows
     ]
+    if sorted(r['check_id'] for r in reconcile) != [f'R{i:02d}' for i in range(1, 17)]:
+        raise RuntimeError('Expected exactly R01 through R16')
     failed = [r for r in reconcile if r["status"] != "PASS"]
     if failed:
         raise RuntimeError(f"Reconciliation FAILED: {failed}")
@@ -77,5 +79,5 @@ def run_dbt_olap_cubes(gate_res=None, *args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None and output["status"] == "PASS"
-    assert output["reconcile_checks_passed"] >= 8
+    assert output["reconcile_checks_passed"] == 16
     assert all(v > 0 for v in output["olap_counts"].values())

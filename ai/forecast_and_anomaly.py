@@ -211,7 +211,7 @@ def _detect_daily_anomalies(
     return is_anom, np.round(rev_z, 2), reasons
 
 
-def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path]:
+def run_forecast_and_anomaly(export_dir: Path | None = None, *, artifact_dir: Path | None = None) -> tuple[Path, Path]:
     t0 = time.perf_counter()
     daily_df = get_daily_series_for_ml(export_dir)
 
@@ -323,7 +323,7 @@ def run_forecast_and_anomaly(export_dir: Path | None = None) -> tuple[Path, Path
         for _, r in city_anom.iterrows()
     ]
 
-    art_dir = get_ai_artifacts_dir()
+    art_dir = (artifact_dir or get_ai_artifacts_dir())
     pq_path = art_dir / "ai_daily_forecast_anomaly.parquet"
     json_path = art_dir / "forecast_metrics.json"
     out_df.to_parquet(pq_path, index=False, compression="zstd")

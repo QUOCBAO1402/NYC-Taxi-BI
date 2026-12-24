@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
-from dotenv import load_dotenv
+
 
 
 def sql_quote_str(value: str) -> str:
@@ -35,6 +35,7 @@ def load_project_env() -> Path:
     root = get_project_root()
     env_file = root / ".env"
     if env_file.exists():
+        from dotenv import load_dotenv
         load_dotenv(env_file, override=False)
     return root
 
@@ -46,8 +47,35 @@ def resolve_path(env_key: str, default_rel: str) -> Path:
     return p if p.is_absolute() else (root / p).resolve()
 
 
+def sample_namespace() -> str:
+    limit = get_sample_row_limit()
+    months = sorted(set(os.environ.get('SAMPLE_MONTHS', '').split(',')) - {''})
+    if not limit and not months:
+        return ''
+    return 'sample-' + hashlib.sha256(json.dumps([limit, months]).encode()).hexdigest()[:16]
+
+
+def trip_config(con) -> str:
+    # Bump the version if classification semantics change without changing rules.
+    rules = con.execute('SELECT rule_code, rule_group, severity_level, action, threshold_value, is_enabled FROM etl.dq_rules ORDER BY rule_code').fetchall()
+    payload = json.dumps(['trips-v2', sample_namespace(), get_scope_bounds(), rules], default=str)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def current_trips(con) -> dict:
+    rows = con.execute("""
+        SELECT source_name, source_file, source_file_sha256, load_config
+        FROM etl.batch_run WHERE stage_name='stage_trips' AND status='SUCCESS'
+        QUALIFY row_number() OVER (PARTITION BY source_name, source_file
+            ORDER BY completed_at DESC NULLS LAST, batch_id DESC) = 1
+    """).fetchall()
+    return {(name, path): (sha, config) for name, path, sha, config in rows}
+
+
 def get_db_path() -> Path:
     db_path = resolve_path("DUCKDB_DATABASE_PATH", "data/duckdb/warehouse.duckdb")
+    if sample_namespace():
+        db_path = db_path.parent / sample_namespace() / db_path.name
     db_path.parent.mkdir(parents=True, exist_ok=True)
     return db_path
 

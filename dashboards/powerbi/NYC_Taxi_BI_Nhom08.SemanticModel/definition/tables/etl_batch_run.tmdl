@@ -2,6 +2,13 @@
 table etl_batch_run
 	lineageTag: 79eab4ea-cdaa-5b41-9b3c-d016ddfd2936
 
+	column is_current
+		dataType: int64
+		isHidden
+		lineageTag: fec10f7b-233c-56fa-b61b-f631c94460ed
+		summarizeBy: none
+		sourceColumn: is_current
+
 	column 'Mã mẻ'
 		dataType: int64
 		lineageTag: dbc4e23f-4445-557c-932e-c883466800c6

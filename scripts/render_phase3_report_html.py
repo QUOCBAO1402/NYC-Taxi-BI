@@ -962,10 +962,10 @@ def build_html_document(body_html: str, toc: list[tuple[int, str, str]]) -> str:
         <!-- Executive Snapshot Ribbon -->
         <section class="kpi-ribbon" aria-label="Chỉ số tổng quan hệ thống">
           <div class="kpi-tile"><div class="kpi-val">89,89 triệu</div><div class="kpi-lbl">Chuyến hợp lệ (24 tháng)</div></div>
-          <div class="kpi-tile"><div class="kpi-val">$2,46 tỷ</div><div class="kpi-lbl">Doanh thu Net (lệch $0,0025)</div></div>
-          <div class="kpi-tile accent"><div class="kpi-val">98 / 98</div><div class="kpi-lbl">dbt Tests + 14/14 Đối soát</div></div>
-          <div class="kpi-tile accent"><div class="kpi-val">1,95–8,20 ms</div><div class="kpi-lbl">9 Truy vấn 5 Phép toán OLAP</div></div>
-          <div class="kpi-tile"><div class="kpi-val">7 Trang · 90 DAX</div><div class="kpi-lbl">Power BI + Audit + AI 30d</div></div>
+          <div class="kpi-tile"><div class="kpi-val">$2,46 tỷ</div><div class="kpi-lbl">Doanh thu Net (lệch tối đa $0,002637)</div></div>
+          <div class="kpi-tile accent"><div class="kpi-val">98 / 98</div><div class="kpi-lbl">dbt + 14/14 đối soát gốc</div></div>
+          <div class="kpi-tile accent"><div class="kpi-val">1,72–7,41 ms</div><div class="kpi-lbl">9 Truy vấn 5 Phép toán OLAP</div></div>
+          <div class="kpi-tile"><div class="kpi-val">7 Trang · 91 DAX</div><div class="kpi-lbl">Power BI + Audit + AI 30d</div></div>
         </section>
 
         <!-- Print-ready TOC -->

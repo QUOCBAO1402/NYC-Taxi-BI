@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Biến động lượt đón/trả theo 24 giờ: Ngày thường và Cuối tuần'"
+                  "Value": "'Đón/trả 24 giờ · Toàn NYC, không lọc quận'"
                 }
               }
             },

@@ -149,7 +149,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Nhật ký mẻ nạp theo tệp nguồn (etl.batch_run · SHA-256 & Trạng thái)'"
+                  "Value": "'Lịch sử nạp theo tệp · Gồm cả các lần nạp lại'"
                 }
               }
             },

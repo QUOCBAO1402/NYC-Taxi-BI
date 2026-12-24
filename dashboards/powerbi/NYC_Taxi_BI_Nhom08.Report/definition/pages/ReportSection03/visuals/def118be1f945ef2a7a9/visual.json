@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tỷ trọng hình thức thanh toán qua 24 tháng'"
+                  "Value": "'Tỷ trọng thanh toán · Không lọc biểu giá'"
                 }
               }
             },
