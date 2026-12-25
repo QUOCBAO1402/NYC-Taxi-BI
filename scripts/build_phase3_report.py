@@ -1,5 +1,5 @@
 """Build the official Final Submission Report:
-docs/reports/phase-03-final/Nhom08_22127107_23127182_23127192_22127328.docx
+docs/reports/phase-03-final/Nhom08_22127107_23127182_23127192_23127328.docx
 
 Strict HCMUS academic typography & formatting rules:
 - 100% pure black text (#000000) on pure white background (#FFFFFF) throughout.
@@ -38,7 +38,7 @@ FIG_P2_DIR = ROOT / "docs/reports/phase-02-dds-design/figures"
 FIG_P3_DIR = OUT_DIR / "figures"
 EVIDENCE_DIR = OUT_DIR / "evidence"
 AI_METRICS_PATH = ROOT / "ai/artifacts/forecast_metrics.json"
-TARGET = OUT_DIR / "Nhom08_22127107_23127182_23127192_22127328.docx"
+TARGET = OUT_DIR / "Nhom08_22127107_23127182_23127192_23127328.docx"
 
 BLACK = RGBColor(0, 0, 0)
 PRINT_WIDTH_CM = 15.90
@@ -749,7 +749,7 @@ def build_official_hcmus_cover(doc: Document):
             "22127107 - Nguyễn Thế Hiển\n"
             "23127182 - Nguyễn Trường Duy\n"
             "23127192 - Nguyễn Văn Hộp\n"
-            "22127328 - Nguyễn Quốc Bảo",
+            "23127328 - Nguyễn Quốc Bảo",
         ),
     ]
     tbl = doc.add_table(rows=len(meta_rows), cols=2)
@@ -841,10 +841,10 @@ def build():
         doc,
         ["STT", "MSSV", "Họ và tên", "Hạng mục phụ trách chính", "Hoàn thành", "Đóng góp"],
         [
-            ["1", "", "", "Khảo sát toàn bộ nguồn dữ liệu; đặc tả 13 yêu cầu nghiệp vụ (BR-01 đến BR-08, AR-01 đến AR-05); thiết kế kiến trúc 4 tầng DuckDB, dbt và Mage.ai; đặc tả ánh xạ Staging sang DDS; phân tích chuyên sâu AR-02, AR-03, AR-04 và tổng hợp báo cáo.", "100%", "25%"],
-            ["2", "", "", "Thiết kế Star Schema DDS (Fact_Taxi_Trip và 7 bảng Dimension dùng chung) kèm SCD Type 2 (snap_dim_location); triển khai mô hình dbt DDS và 7 bảng OLAP Cube/Aggregate (công thức Tip và Tốc độ gia quyền, cự ly sạch); viết 9 truy vấn đại diện 5 phép toán OLAP.", "100%", "25%"],
-            ["3", "", "", "Triển khai tầng Staging (stage.*), các bảng siêu dữ liệu etl.metadata (LSET/CET), etl.batch_run (cờ is_current, load_config), etl.dds_checkpoint, etl.dq_rules và etl.dq_audit_log (mức độ nghiêm trọng từ 1 đến 5); xử lý GIS (pyshp, pyproj, shapely); điều phối pipeline 9 bước trên Mage.ai và lập lịch CRON.", "100%", "25%"],
-            ["4", "", "", f"Xây dựng bộ kiểm thử tự động (98 bài kiểm thử dbt, 16 kiểm tra toàn vẹn DDS, {reconcile_count} luật đối soát R01 đến R16, 5 bài kiểm thử hồi quy); xây dựng Power BI Dashboard 7 trang (20 bảng, 21 quan hệ, 96 chỉ số DAX, 81 biểu đồ, dim_date Mark as Date Table, Drill-through, Audit DQ, Dự báo AI) và lớp Grounded AI.", "100%", "25%"],
+            ["1", "22127107", "Nguyễn Thế Hiển", "Khảo sát toàn bộ nguồn dữ liệu; đặc tả 13 yêu cầu nghiệp vụ (BR-01 đến BR-08, AR-01 đến AR-05); thiết kế kiến trúc 4 tầng DuckDB, dbt và Mage.ai; đặc tả ánh xạ Staging sang DDS; phân tích chuyên sâu AR-02, AR-03, AR-04 và tổng hợp báo cáo.", "100%", "25%"],
+            ["2", "23127182", "Nguyễn Trường Duy", "Thiết kế Star Schema DDS (Fact_Taxi_Trip và 7 bảng Dimension dùng chung) kèm SCD Type 2 (snap_dim_location); triển khai mô hình dbt DDS và 7 bảng OLAP Cube/Aggregate (công thức Tip và Tốc độ gia quyền, cự ly sạch); viết 9 truy vấn đại diện 5 phép toán OLAP.", "100%", "25%"],
+            ["3", "23127192", "Nguyễn Văn Hộp", "Triển khai tầng Staging (stage.*), các bảng siêu dữ liệu etl.metadata (LSET/CET), etl.batch_run (cờ is_current, load_config), etl.dds_checkpoint, etl.dq_rules và etl.dq_audit_log (mức độ nghiêm trọng từ 1 đến 5); xử lý GIS (pyshp, pyproj, shapely); điều phối pipeline 9 bước trên Mage.ai và lập lịch CRON.", "100%", "25%"],
+            ["4", "23127328", "Nguyễn Quốc Bảo", f"Xây dựng bộ kiểm thử tự động (98 bài kiểm thử dbt, 16 kiểm tra toàn vẹn DDS, {reconcile_count} luật đối soát R01 đến R16, 5 bài kiểm thử hồi quy); xây dựng Power BI Dashboard 7 trang (20 bảng, 21 quan hệ, 96 chỉ số DAX, 81 biểu đồ, dim_date Mark as Date Table, Drill-through, Audit DQ, Dự báo AI) và lớp Grounded AI.", "100%", "25%"],
             ["", "Nhóm 08", "Tổng cộng (4 thành viên)", "Rà soát chéo mã nguồn qua Git/GitHub, đối soát số liệu thực nghiệm và hoàn thiện hồ sơ nộp bài.", "100%", "100%"],
         ],
         [1.0, 2.1, 3.1, 6.9, 1.5, 1.3],
@@ -1304,7 +1304,10 @@ def build():
         "Hai trigger này được đồng bộ với tệp cấu hình triggers.yaml trong mã nguồn: trigger thủ công "
         "manual_full_load_once (@once) dùng khi cần chạy nạp lại theo yêu cầu, còn trigger định kỳ "
         "monthly_tlc_incremental_refresh (lịch CRON 0 2 5 * *, trạng thái Active) tự động chạy vào 02:00 sáng ngày "
-        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC."
+        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC. Lưu ý rằng các lượt chạy toàn phần trong quá "
+        "trình kiểm chứng được kích hoạt bằng dòng lệnh etl/python/run_phase3_etl.py gọi trực tiếp đúng 9 hàm block "
+        "của Mage.ai để xuất tệp bằng chứng JSON, vì vậy cột số lượt chạy trên giao diện Trigger Mage UI hiển thị 0 "
+        "trong khi lịch CRON vẫn đang bật sẵn sàng chạy tự động định kỳ."
     )
 
     add_h(doc, "3.2. Hệ thống Quy tắc Động etl.dq_rules và Kiểm toán Theo Mức độ Nghiêm trọng từ 1 đến 5", 2)
@@ -1377,7 +1380,10 @@ def build():
         doc,
         "Ghi chú: Một chuyến xe hợp lệ thuộc nhánh SUSPECT có thể mang đồng thời nhiều cờ chất lượng trong chuỗi "
         "quality_flags (ngăn cách bởi dấu '|'), nên con số 20.168.239 lượt là tổng lượt cảnh báo theo từng quy tắc, "
-        "không cộng dồn lên số chuyến duy nhất của bảng Fact (89.888.448 chuyến).",
+        "không cộng dồn lên số chuyến duy nhất của bảng Fact (89.888.448 chuyến). Về phạm vi cấu hình động, bảng "
+        "etl.dq_rules điều khiển trực tiếp các ngưỡng kiểm tra và gắn cờ tại tầng Staging (load_stage_trips.py và "
+        "etl.dq_audit_log), trong khi tầng DDS (fact_taxi_trip.sql) áp dụng ngưỡng tốc độ chuẩn hóa cố định <= 80 mph "
+        "cho cờ is_speed_eligible và is_valid_for_kpi để bảo đảm ổn định công thức KPI phân tích.",
         italic=True,
     )
 
@@ -1397,9 +1403,13 @@ def build():
         "tác quay lại phiên bản A (A → B → A) sẽ bị bỏ qua nhầm vì bản A từng xuất hiện trước đó trong khi kho đang "
         "chứa bản B. Nhóm đã bổ sung cột is_current (đánh dấu phiên bản đang hiện hành) và cột load_config (chữ ký "
         "cấu hình nạp), đồng thời tách không gian tên tệp chạy mẫu (sample_namespace) để các lượt chạy thử nghiệm "
-        "không ảnh hưởng tới kho chính. Cả cơ chế này lẫn kịch bản kiểm chứng SCD Type 2 trên vùng LocationID = 132 "
-        "(scripts/demo_scd2_snapshot.py: tự động đóng mốc dbt_valid_to của dòng cũ và mở dòng mới với dbt_valid_to = "
-        "NULL) đều đã được kiểm thử tự động trong bộ 5 bài kiểm thử hồi quy (tests/phase3_regression.py)."
+        "không ảnh hưởng tới kho chính. Năm bài kiểm thử hồi quy tự động tại tests/phase3_regression.py xác nhận lần "
+        "lượt: kịch bản thay đổi và quay lại A → B → A kèm trạng thái lỗi/thử lại và trùng lặp liên tệp; kiểm tra "
+        "phiên bản và từ chối tệp thiếu cho danh mục vùng và bản đồ; cô lập sample_namespace và thay đổi tham số "
+        "động etl.dq_rules ở Staging; chặn xuất AI khi thiếu dữ liệu hoặc lỗi giữa chừng; và kiểm chứng "
+        "cube_pickup_dropoff_time cùng cặp đối soát R15/R16 trên cả cổng SQL lẫn dbt test. Riêng cơ chế SCD Type 2 "
+        "trên vùng LocationID = 132 (tự động đóng mốc dbt_valid_to của dòng cũ và mở dòng mới với dbt_valid_to = NULL) "
+        "được kiểm chứng độc lập qua kịch bản scripts/demo_scd2_snapshot.py."
     )
 
     add_h(doc, f"3.4. Kết quả Kiểm thử Toàn diện (98 dbt test, 16 Toàn vẹn, {reconcile_count} Đối soát, 5 Hồi quy) và Data Catalog", 2)
@@ -1417,7 +1427,7 @@ def build():
             ["dbt Schema & Singular Tests", "etl/dbt_taxi/models/schema.yml (96 YAML test) + 2 singular test (assert_dds_integrity, assert_staging_dds_olap_reconcile)", "98 / 98 kiểm thử đạt (63 DDS và 35 OLAP, 0 lỗi)", "PASS"],
             ["Toàn vẹn DDS (T01 đến T05)", "tests/data-quality/verify_dds_integrity.sql (PK TripKey, 10 FK, 7 Sentinel -1, 3 cờ KPI, khớp 263 vùng đa giác)", "16 / 16 hạng mục đạt (0 dòng vi phạm)", "PASS"],
             [f"Đối soát 3 tầng (R01 đến R{reconcile_count})", "tests/reconciliation/reconcile_staging_to_dds.sql (số dòng, 5 cột tiền tệ, R15 lượt đón và R16 lượt trả)", f"{reconcile_count} / {reconcile_count} luật khớp; lệch tiền lớn nhất ${fmt_dec(max_rev_delta, 4)} (<= $0,01), R15 và R16 lệch 0", "PASS"],
-            ["Kiểm thử hồi quy tự động", "tests/phase3_regression.py (kịch bản A → B → A, tách sample_namespace, R15/R16, dds_checkpoint, diễn giải Tháng 5 sang Tháng 6)", "5 / 5 bài kiểm thử đạt (chạy trong 5,61 giây)", "PASS"],
+            ["Kiểm thử hồi quy tự động", "tests/phase3_regression.py (kịch bản A → B → A cho chuyến/vùng/bản đồ, cô lập sample_namespace & dq_rules động Staging, chặn xuất AI thiếu ngày, R15/R16 trên SQL & dbt)", "5 / 5 bài kiểm thử đạt (trên kho tạm độc lập)", "PASS"],
             ["Nạp tăng dần & Bất biến khóa", "Chạy liên tiếp 2 lượt run_phase3_etl.py và kiểm tra SHA-256 TripKey khi nạp lại cưỡng bức", f"Lượt 2 bỏ qua 24/24 tệp trong {fmt_dec(step3a_sec, 2)} giây; 100% TripKey bất biến", "PASS"],
             ["SCD Type 2 & Data Catalog", "scripts/demo_scd2_snapshot.py và dbt docs generate (sinh target/catalog.json và manifest.json)", "SCD2 đóng/mở phiên bản chính xác; Catalog đủ 15 models, 1 snapshot, 98 tests, 4 sources", "PASS"],
             ["Kiểm định Power BI PBIP/PBIX", "Quét tự động schema 16/16 bảng Parquet ↔ TMDL, 21 quan hệ, 96 chỉ số DAX và 81 biểu đồ trên 7 trang", "Khớp cột 100%; 0 trường lỗi, 0 tràn khung, làm mới thực tế thành công trên Power BI Desktop", "PASS"],
@@ -1723,13 +1733,19 @@ def build():
     )
     add_body(
         doc,
-        f"Ngoài bức tranh theo năm, chuỗi theo tháng cũng cho thấy bước nhảy rất rõ vào cao điểm cuối năm từ Tháng 11 "
-        f"sang Tháng 12/2025: số chuyến chỉ tăng {fmt_pct(m_2025_12['trips_mom_pct'], 2, signed=True)} (từ "
-        f"{fmt_int(m_2025_11['trip_count'])} lên {fmt_int(m_2025_12['trip_count'])} chuyến), nhưng tổng doanh thu thực "
-        f"tăng tới {fmt_pct(m_2025_12['rev_mom_pct'], 2, signed=True)} (từ {fmt_usd(m_2025_11['net_revenue_usd'])} lên "
-        f"{fmt_usd(m_2025_12['net_revenue_usd'])}) nhờ RPT tăng thêm {fmt_usd(nov_dec_rpt_diff, 2, signed=True)}/chuyến "
-        f"(từ {fmt_usd(m_2025_11['rpt'])} lên {fmt_usd(m_2025_12['rpt'])}). Điều này khẳng định tăng trưởng doanh thu "
-        f"tháng cuối năm chủ yếu đến từ cơ cấu chuyến giá trị cao (sân bay, du lịch mùa lễ) chứ không chỉ do tăng số chuyến."
+        f"Ngoài bức tranh theo năm, chuỗi theo tháng ghi nhận bước nhảy mạnh từ Tháng 11 sang Tháng 12/2025: số chuyến "
+        f"chỉ tăng {fmt_pct(m_2025_12['trips_mom_pct'], 2, signed=True)} (từ {fmt_int(m_2025_11['trip_count'])} lên "
+        f"{fmt_int(m_2025_12['trip_count'])} chuyến), nhưng tổng doanh thu thực tăng tới "
+        f"{fmt_pct(m_2025_12['rev_mom_pct'], 2, signed=True)} (từ {fmt_usd(m_2025_11['net_revenue_usd'])} lên "
+        f"{fmt_usd(m_2025_12['net_revenue_usd'])}, tăng $25,86 triệu) khi RPT bật thêm "
+        f"{fmt_usd(nov_dec_rpt_diff, 2, signed=True)}/chuyến (từ {fmt_usd(m_2025_11['rpt'])} lên "
+        f"{fmt_usd(m_2025_12['rpt'])}). Khi phân tách trực tiếp trên bảng Fact_Taxi_Trip, toàn bộ mức tăng này đến từ "
+        f"nhóm cước linh hoạt Flex Fare: đơn giá bình quân của Flex Fare nhảy vọt từ $15,03/chuyến (Tháng 11, doanh "
+        f"thu $15,24 triệu) lên $34,16/chuyến (Tháng 12, doanh thu $40,84 triệu, đóng góp +$25,60 triệu). Trong khi "
+        f"đó, các chuyến còn lại có RPT gần như ổn định ($29,01 lên $29,61/chuyến) và tỷ trọng chuyến đi/đến sân bay "
+        f"thậm chí giảm nhẹ từ 8,23% xuống 8,13%. Vì dữ liệu công bố của TLC không nêu nguyên nhân thay đổi mức giá "
+        f"hoặc cách hạch toán Flex Fare trong Tháng 12/2025, hệ thống ghi nhận khách quan đúng nguồn biến động này "
+        f"thay vì suy đoán theo yếu tố mùa lễ hay sân bay."
     )
     c24 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2024)
     c25 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2025)
@@ -2099,7 +2115,7 @@ def build():
     add_figure(
         doc,
         FIG_P3_DIR / "fig_13_streamlit_copilot.jpg",
-        "Hình 5.10. Giao diện ứng dụng Streamlit AI Copilot (gemini-3.5-flash-lite) đối chiếu đúng 89.888.448 chuyến, $2,46 tỷ doanh thu và $25,80M phí CBD kèm JSON Audit Trail",
+        "Hình 5.10. Giao diện ứng dụng Streamlit AI Copilot (gemini-3.5-flash-lite) ở bộ lọc mặc định Toàn giai đoạn 2024 đến 2025 (89.888.448 chuyến, $2,46 tỷ và $25,80M phí CBD) kèm JSON Audit Trail",
         max_width_cm=15.5,
         max_height_cm=10.5,
     )
@@ -2108,7 +2124,7 @@ def build():
         "Cấu trúc kỹ thuật của ba mô-đun AI trong hệ thống gồm:"
     )
     add_bullet(doc, "Kho Tóm tắt Điều hành AI (ai/generate_executive_summaries.py): Sinh trực tiếp 18/18 bản tóm tắt tiếng Việt cho đủ ma trận Năm (Toàn bộ, 2024, 2025) x Quận (Toàn NYC và 5 Quận) bằng mô hình gemini-3.5-flash-lite (18/18 thành công qua API, 0 fallback), lưu vào ai_executive_summary.parquet cho Trang 1 và Trang 7.")
-    add_bullet(doc, "Ứng dụng Streamlit AI Copilot 4 Tab (ai/app.py, Hình 5.10): Cho phép người dùng đặt câu hỏi tiếng Việt về KPI, chẩn đoán AR-01/02/03, kiểm toán chất lượng dữ liệu và dự báo ML; áp dụng kiểm soát Prompt Injection (bọc thẻ <user_question>, danh sách tham số hợp lệ, giới hạn 600 ký tự, không lộ khóa API) kèm khung JSON Anti-Hallucination Audit Trail công khai toàn bộ số liệu gốc gửi vào mô hình.")
+    add_bullet(doc, "Ứng dụng Streamlit AI Copilot 4 Tab (ai/app.py, Hình 5.10): Cho phép người dùng đặt câu hỏi tiếng Việt về KPI, chẩn đoán AR-01/02/03, kiểm toán chất lượng dữ liệu và dự báo ML; áp dụng kiểm soát Prompt Injection (bọc thẻ <user_question>, danh sách tham số hợp lệ, giới hạn 600 ký tự, không lộ khóa API) kèm khung JSON Anti-Hallucination Audit Trail công khai số liệu lát cắt đang chọn trên thanh lọc bên trái (ở Hình 5.10 đang để bộ lọc mặc định cả hai năm 2024 đến 2025 nên phí CBD bình quân tính trên toàn bộ 89,89 triệu chuyến là $0,287/chuyến; khi chọn lọc riêng năm 2025 chỉ số này tương ứng $0,53/chuyến).")
     add_bullet(doc, f"Mô hình ML Dự báo 30 ngày đầu 2026 và Phát hiện Bất thường (ai/forecast_and_anomaly.py): Kết hợp hồi quy Ridge (thành phần mùa vụ, lịch lễ Mỹ và độ trễ tự hồi quy lag 1/7/14/28, rolling 7/28) với IsolationForest và Z-score phần dư (|Z| >= 2,2) trên chuỗi 731 ngày. Hệ thống sử dụng sai số có trọng số wMAPE (tránh méo mẫu số nhỏ của MAPE chuẩn trên quận ít chuyến như Staten Island: wMAPE {fmt_dec(ai_si['revenue_q4_wmape_pct'])}% thay vì MAPE {fmt_dec(ai_si['revenue_q4_mape_pct'])}%) và báo cáo cả kiểm định đệ quy 30 ngày thực (Tháng 12/2025) song song Backtest Q4/2025 1-step (Bảng 5.2).")
 
     t52_rows = []

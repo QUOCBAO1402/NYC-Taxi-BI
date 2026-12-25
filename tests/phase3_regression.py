@@ -25,9 +25,9 @@ class Regression(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()
         shutil.copytree(ROOT / 'sql', self.root / 'sql')
-        env = patch.dict(os.environ, PROJECT_ROOT=tmp.name, SOURCE_TRIPS_DIR=tmp.name,
+        env = patch.dict(os.environ, PROJECT_ROOT=str(self.root), SOURCE_TRIPS_DIR=str(self.root),
                          DUCKDB_DATABASE_PATH='db/test.duckdb', DUCKDB_TEMP_DIR='spill',
                          SAMPLE_MONTHS='', SAMPLE_ROW_LIMIT='', SCOPE_START_DATE='2024-01-01',
                          SCOPE_END_DATE='2026-01-01', EXPORT_PARQUET_DIR='exports')

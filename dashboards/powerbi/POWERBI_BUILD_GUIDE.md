@@ -1,15 +1,15 @@
 # Hướng dẫn Mở, Làm mới, Kiểm chứng & Bàn giao Power BI Dashboard (Nhóm 08)
 
-Tài liệu này hướng dẫn sử dụng, làm mới dữ liệu và vận hành trọn gói bộ Dashboard **7 trang / 74 biểu đồ / 90 chỉ số DAX tiếng Việt** (định dạng chuẩn **v4.2 TMDL + v4.0 PBIR**), đáp ứng trọn vẹn **13/13 yêu cầu** (`BR-01..BR-08` + `AR-01..AR-05`) cùng các hạng mục mở rộng Tuần 9–10 (**Mark as Date Table** + Time Intelligence `TOTALYTD`/`SAMEPERIODLASTYEAR`, **Drill-through**, **Trang 6 Giám sát ETL & Audit DQ Severity 1–5**, **Trang 7 Dự báo AI 30 ngày 2026 & Bất thường + Tóm tắt Gemini `LOOKUPVALUE`**).
+Tài liệu này hướng dẫn sử dụng, làm mới dữ liệu và vận hành trọn gói bộ Dashboard **7 trang / 81 biểu đồ / 96 chỉ số DAX tiếng Việt** (định dạng chuẩn **v4.2 TMDL + v4.0 PBIR**), đáp ứng trọn vẹn **13/13 yêu cầu** (`BR-01..BR-08` + `AR-01..AR-05`) cùng các hạng mục mở rộng Tuần 9–10 (**Mark as Date Table** + Time Intelligence `TOTALYTD`/`SAMEPERIODLASTYEAR`, **Drill-through**, **Trang 6 Giám sát ETL & Audit DQ Severity 1–5**, **Trang 7 Dự báo AI 30 ngày 2026 & Bất thường + Tóm tắt Gemini `LOOKUPVALUE`**).
 
 ---
 
-## 1. Kiến trúc Semantic Model (20 bảng · 20 quan hệ · 0 bảng Date rác)
+## 1. Kiến trúc Semantic Model (20 bảng · 21 quan hệ · 0 bảng Date rác)
 
 - **Tắt Auto Date/Time (`__PBI_TimeIntelligenceEnabled = 0`):** Loại bỏ hoàn toàn các bảng rác `LocalDateTable_*` và `DateTableTemplate_*`.
 - **Bảng lịch chuẩn `dim_date` (`Mark as Date Table`):** Lọc `DateKey >= 20240101 and DateKey <= 20251231` (731 ngày liên tục 2024–2025, loại bỏ sentinel `1900-01-01`), gắn `dataCategory: Time` và khóa `Ngày` (`isKey`), nối `1 -> *` vào `agg_revenue_daily_borough_vendor[Ngày]` với phân cấp 4 tầng `Năm → Quý → Tháng → Ngày`.
-- **Conformed Dimensions dùng chung xuyên suốt 5 trang nghiệp vụ:** `dim_year_month`, `dim_date`, `dim_borough`, `dim_vendor`, `dim_location`, `dim_role` — bảo đảm mọi Slicer lọc chéo 100% biểu đồ trên trang mà không bị đứt liên kết.
-- **Nhánh kiểm toán ETL cô lập (`Trang 6`):** 3 bảng `etl_batch_run`, `etl_dq_rules` và `etl_dq_audit_log` tách biệt hoàn toàn (`0` quan hệ sang Star Schema nghiệp vụ).
+- **Conformed Dimensions dùng chung trên 5 trang nghiệp vụ:** `dim_year_month`, `dim_date`, `dim_borough`, `dim_vendor`, `dim_location`, `dim_role` (các biểu đồ tổng hợp cấp rộng hơn như Top 15 tuyến, 24h Toàn NYC, Tỷ trọng thanh toán và Doanh thu ngày ghi rõ phạm vi lọc ngay trên tiêu đề phụ).
+- **Nhánh kiểm toán ETL cô lập (`Trang 6`):** 3 bảng `etl_batch_run`, `etl_dq_rules` và `etl_dq_audit_log` nối nội bộ qua 2 quan hệ `1 -> *` và tách biệt hoàn toàn (`0` quan hệ sang Star Schema nghiệp vụ).
 - **Nhánh Grounded AI & Dự báo ML cô lập (`Trang 1 & Trang 7`):** 2 bảng `ai_executive_summary` (18 lát cắt Năm × Quận, đọc bằng DAX `LOOKUPVALUE` tránh Many-to-Many) và `ai_daily_forecast_anomaly` (731 ngày lịch sử + 30 ngày dự báo 01/2026 + cờ bất thường) có `0` quan hệ sang Star Schema nghiệp vụ.
 
 ---
@@ -24,7 +24,7 @@ Tài liệu này hướng dẫn sử dụng, làm mới dữ liệu và vận h�
 | **Trang 4** | `4. Phân tích chuyên sâu` | **Đích Drill-through (`Quận`, `Tháng–Năm`)**; Slicer Năm (`2024/2025`) & Quận đón; Waterfall phân rã `T5 → T6` (mặc định năm đang chọn/mới nhất, không cộng gộp 2 năm); Cột chồng cấu phần USD/chuyến `2024 vs 2025` (`Phí CBD mới`); Bảng 7 cột `MoM & YoY`; **Thẻ Diễn giải định lượng DAX động** | `AR-02`, `AR-03`, `AR-04`, Drill-through |
 | **Trang 5** | `5. Doanh thu Ngày & Giờ` | **Đích Drill-through (`Quận`, `Nhà cung cấp`, `Tháng–Năm`)**; 5 Slicer; Combo `dim_date` hiển thị **Số chuyến, Hành khách & Doanh thu theo từng Ngày** (Drill-up `Ngày → Tháng → Quý → Năm`, Tooltip tích hợp Time Intelligence `TOTALYTD`, `SAMEPERIODLASTYEAR` & `YoY % theo ngày`); Cột chồng 24 giờ theo 4 hãng; Bảng tra cứu chi tiết `Quận × Khu vực × Hãng × Giờ` | `BR-01`, `BR-02`, `BR-07`, Drill-through |
 | **Trang 6** | `6. Giám sát ETL & Audit DQ` | 3 Slicer (`Năm nguồn`, `Nhánh Reject/Suspect`, `Nhóm R/A/F`); 5 KPI mẻ nạp, tổng dòng đọc thô, tỷ lệ sạch vào DDS, Reject Sev 4–5, Suspect Sev 1–3; Biểu đồ cột ngang theo `Mã quy tắc × Severity 1–5`; Xu hướng cảnh báo theo 24 tệp tháng; Danh mục 9 quy tắc `etl.dq_rules` & Nhật ký `etl.batch_run` | Bonus Audit DQ (Tuần 9–10) |
-| **Trang 7** | `7. Dự báo AI & Bất thường` | 2 Slicer (`Phạm vi địa lý` mặc định Toàn NYC, `Giai đoạn Thực tế / Dự báo 2026`); 4 KPI Dự báo Doanh thu & Chuyến 30 ngày 01/2026, Holdout Q4 MAPE (`7,37%`), Số ngày bất thường (`22`); Đường so sánh Thực tế vs Dự báo ML kèm dải tin cậy 90% trong Tooltip; Bảng Ngày bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini | Predictive & GenAI BI |
+| **Trang 7** | `7. Dự báo AI & Bất thường` | 2 Slicer (`Phạm vi địa lý` mặc định Toàn NYC, `Giai đoạn Thực tế / Dự báo 2026`); 4 KPI Dự báo Doanh thu & Chuyến 30 ngày 01/2026, Holdout Q4 wMAPE (`6,73%`), Số ngày bất thường (`22`); Đường so sánh Thực tế vs Dự báo ML kèm dải tin cậy 90% trong Tooltip; Bảng Ngày bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini | Predictive & GenAI BI |
 
 ### Cách trình diễn Drill-through khi bảo vệ
 1. Từ **Trang 1** (biểu đồ cột ngang `Doanh thu theo quận`, Donut `Nhà cung cấp`, hoặc biểu đồ `Tháng–Năm`), **nhấn chuột phải** vào một Quận (ví dụ `Manhattan` hoặc `Queens`) hoặc một Nhà cung cấp (`VTS / Curb`) → chọn **Drill through** → **4. Phân tích chuyên sâu** hoặc **5. Doanh thu Ngày & Giờ**.
@@ -109,11 +109,11 @@ git push origin main
 | Tổng dòng đọc thô (`24` tệp Parquet) | `89,892,322` |
 | Dòng cách ly cứng (`Reject Sev 4–5` → `stage.quarantine_tripdata`) | `3,874` (`0.0043%`) |
 | Tổng số chuyến hợp lệ (`dds.Fact_Taxi_Trip`) | `89,888,448` (`89.89M`) |
-| Tổng doanh thu thực (Net `total_amount_usd`) | `$2,456,825,580.10` (`$2.46bn`, sai số đối soát `<= $0.01`, thực đo `$0.0025`) |
+| Tổng doanh thu thực (Net `total_amount_usd`) | `$2,456,825,580.10` (`$2.46bn`, sai số đối soát `<= $0.01`, thực đo `$0.0026`) |
 | Tổng phí vùng CBD 2025 (`cbd_congestion_fee_usd`) | `$25,795,767.25` |
 | Tổng hành khách ghi nhận | `97,533,859` (`97.53M`) |
 | Doanh thu bình quân mỗi chuyến (RPT) | `$27.33` |
 | Tỷ lệ khuyết hành khách | `17.47%` |
 | Lượt đón ngoài bản đồ (Mã 264 & 265) | `249,001` (`249K`) |
 
-Danh mục 90 công thức DAX đồng bộ nằm tại [../dax/nyc_taxi_measures.dax](../dax/nyc_taxi_measures.dax), hướng dẫn chạy 3 gói AI tại [../../ai/README.md](../../ai/README.md), theme chuẩn hóa tại [NYC_Taxi_Executive_Theme.json](NYC_Taxi_BI_Nhom08.Report/StaticResources/RegisteredResources/NYC_Taxi_Executive_Theme.json).
+Danh mục 96 công thức DAX đồng bộ nằm tại [../dax/nyc_taxi_measures.dax](../dax/nyc_taxi_measures.dax), hướng dẫn chạy 3 gói AI tại [../../ai/README.md](../../ai/README.md), theme chuẩn hóa tại [NYC_Taxi_Executive_Theme.json](NYC_Taxi_BI_Nhom08.Report/StaticResources/RegisteredResources/NYC_Taxi_Executive_Theme.json).
