@@ -84,6 +84,7 @@ Tài liệu được sinh tự động trực tiếp từ `warehouse.duckdb` (`r
 | `R03_EXACT_DUPLICATE` | R | 4 | REJECT | 5 | 0.0000% |
 | `A01_SPEED_OVER_80_MPH` | A | 3 | SUSPECT | 26,943 | 0.0300% |
 | `A02_EXTREME_DISTANCE` | A | 3 | SUSPECT | 4,483 | 0.0050% |
+| `F04_EXTREME_TOTAL` | F | 3 | SUSPECT | 9 | 0.0000% |
 | `A03_NON_POSITIVE_DISTANCE` | A | 2 | SUSPECT | 2,179,246 | 2.4243% |
 | `F01_NON_POSITIVE_TOTAL` | F | 2 | SUSPECT | 1,594,801 | 1.7741% |
 | `F03_MISSING_PASSENGER` | F | 1 | SUSPECT | 15,701,366 | 17.4669% |

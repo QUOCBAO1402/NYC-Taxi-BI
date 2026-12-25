@@ -1218,6 +1218,262 @@
       "rev_per_day_pct_change": -0.89
     }
   ],
+  "ar02_day_mix": [
+    {
+      "year": 2024,
+      "month": 5,
+      "is_weekend": false,
+      "days": 23,
+      "trip_count": 2797938,
+      "trips_per_day": 121649.0
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "is_weekend": true,
+      "days": 8,
+      "trip_count": 925863,
+      "trips_per_day": 115733.0
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "is_weekend": false,
+      "days": 20,
+      "trip_count": 2420297,
+      "trips_per_day": 121015.0
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "is_weekend": true,
+      "days": 10,
+      "trip_count": 1118865,
+      "trips_per_day": 111887.0
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "is_weekend": false,
+      "days": 22,
+      "trip_count": 3267411,
+      "trips_per_day": 148519.0
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "is_weekend": true,
+      "days": 9,
+      "trip_count": 1324332,
+      "trips_per_day": 147148.0
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "is_weekend": false,
+      "days": 21,
+      "trip_count": 3050229,
+      "trips_per_day": 145249.0
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "is_weekend": true,
+      "days": 9,
+      "trip_count": 1272489,
+      "trips_per_day": 141388.0
+    }
+  ],
+  "ar02_payment_segment": [
+    {
+      "year": 2024,
+      "month": 5,
+      "segment": "Flex Fare",
+      "trip_count": 404629,
+      "net_revenue_usd": 10398651.28,
+      "rpt": 25.6992,
+      "extreme_total_usd": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 5,
+      "segment": "Non-Flex",
+      "trip_count": 3319172,
+      "net_revenue_usd": 95262203.56,
+      "rpt": 28.7006,
+      "extreme_total_usd": 384703.98
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "segment": "Flex Fare",
+      "trip_count": 410780,
+      "net_revenue_usd": 10307785.13,
+      "rpt": 25.0932,
+      "extreme_total_usd": 0.0
+    },
+    {
+      "year": 2024,
+      "month": 6,
+      "segment": "Non-Flex",
+      "trip_count": 3128382,
+      "net_revenue_usd": 88546307.41,
+      "rpt": 28.3042,
+      "extreme_total_usd": 12903.4
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "segment": "Flex Fare",
+      "trip_count": 1196082,
+      "net_revenue_usd": 25458512.78,
+      "rpt": 21.2849,
+      "extreme_total_usd": 0.0
+    },
+    {
+      "year": 2025,
+      "month": 5,
+      "segment": "Non-Flex",
+      "trip_count": 3395661,
+      "net_revenue_usd": 97969364.04,
+      "rpt": 28.8513,
+      "extreme_total_usd": 0.0
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "segment": "Flex Fare",
+      "trip_count": 1212716,
+      "net_revenue_usd": 28994713.51,
+      "rpt": 23.9089,
+      "extreme_total_usd": 0.0
+    },
+    {
+      "year": 2025,
+      "month": 6,
+      "segment": "Non-Flex",
+      "trip_count": 3110002,
+      "net_revenue_usd": 89392954.95,
+      "rpt": 28.7437,
+      "extreme_total_usd": 325528.45
+    }
+  ],
+  "ar03_component_by_segment": [
+    {
+      "year": 2024,
+      "segment": "Flex Fare",
+      "trip_count": 4090644,
+      "rpt": 24.6092,
+      "congestion_nonnull_trips": 0,
+      "airport_fee_nonnull_trips": 0,
+      "avg_congestion_when_recorded": null,
+      "avg_residual": 2.2242
+    },
+    {
+      "year": 2024,
+      "segment": "Non-Flex",
+      "trip_count": 37077462,
+      "rpt": 28.1884,
+      "congestion_nonnull_trips": 37077462,
+      "airport_fee_nonnull_trips": 37077462,
+      "avg_congestion_when_recorded": 2.2322,
+      "avg_residual": -0.5526
+    },
+    {
+      "year": 2025,
+      "segment": "Flex Fare",
+      "trip_count": 11610722,
+      "rpt": 22.388,
+      "congestion_nonnull_trips": 0,
+      "airport_fee_nonnull_trips": 0,
+      "avg_congestion_when_recorded": null,
+      "avg_residual": 2.8903
+    },
+    {
+      "year": 2025,
+      "segment": "Non-Flex",
+      "trip_count": 37109620,
+      "rpt": 28.3232,
+      "congestion_nonnull_trips": 37109620,
+      "airport_fee_nonnull_trips": 37109620,
+      "avg_congestion_when_recorded": 2.1832,
+      "avg_residual": -0.5724
+    }
+  ],
+  "dq_extreme_total_trips": [
+    {
+      "pickup_date_key": 20250120,
+      "pickup_borough": "Queens",
+      "payment_type": "Dispute",
+      "distance_miles": 1.6,
+      "duration_minutes": 5.4,
+      "total_amount_usd": 863380.37
+    },
+    {
+      "pickup_date_key": 20241101,
+      "pickup_borough": "Manhattan",
+      "payment_type": "No charge",
+      "distance_miles": 2.0,
+      "duration_minutes": 15.4,
+      "total_amount_usd": 335550.94
+    },
+    {
+      "pickup_date_key": 20240519,
+      "pickup_borough": "Manhattan",
+      "payment_type": "Dispute",
+      "distance_miles": 0.0,
+      "duration_minutes": 3.0,
+      "total_amount_usd": 334145.3
+    },
+    {
+      "pickup_date_key": 20250611,
+      "pickup_borough": "Manhattan",
+      "payment_type": "Cash",
+      "distance_miles": 20.6,
+      "duration_minutes": 93.6,
+      "total_amount_usd": 325528.45
+    },
+    {
+      "pickup_date_key": 20250902,
+      "pickup_borough": "Queens",
+      "payment_type": "Cash",
+      "distance_miles": 11.8,
+      "duration_minutes": 89.9,
+      "total_amount_usd": 323820.17
+    },
+    {
+      "pickup_date_key": 20250221,
+      "pickup_borough": "Manhattan",
+      "payment_type": "No charge",
+      "distance_miles": 2.2,
+      "duration_minutes": 24.4,
+      "total_amount_usd": 132555.41
+    },
+    {
+      "pickup_date_key": 20240501,
+      "pickup_borough": "Manhattan",
+      "payment_type": "No charge",
+      "distance_miles": 0.0,
+      "duration_minutes": 0.0,
+      "total_amount_usd": 50558.68
+    },
+    {
+      "pickup_date_key": 20250309,
+      "pickup_borough": "Manhattan",
+      "payment_type": "Cash",
+      "distance_miles": 1191.9,
+      "duration_minutes": 6.4,
+      "total_amount_usd": 46269.44
+    },
+    {
+      "pickup_date_key": 20240617,
+      "pickup_borough": "Manhattan",
+      "payment_type": "Cash",
+      "distance_miles": 0.0,
+      "duration_minutes": 0.0,
+      "total_amount_usd": 12903.4
+    }
+  ],
   "ar03_rpt_components_yearly": [
     {
       "year": 2024,
@@ -2065,6 +2321,15 @@
       "total_affected_rows": 4483,
       "total_evaluated_rows": 89892322,
       "affected_pct": 0.005
+    },
+    {
+      "rule_code": "F04_EXTREME_TOTAL",
+      "rule_group": "F",
+      "severity_level": 3,
+      "action": "SUSPECT",
+      "total_affected_rows": 9,
+      "total_evaluated_rows": 89892322,
+      "affected_pct": 0.0
     },
     {
       "rule_code": "A03_NON_POSITIVE_DISTANCE",

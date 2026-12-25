@@ -32,14 +32,14 @@ Khảo sát toàn bộ **89.892.322 bản ghi** trên 30 tệp nguồn gốc (`4
 ### Giai đoạn 3 — Triển khai ETL, Kho dữ liệu, OLAP & Power BI Dashboard
 - **ETL & Data Warehouse (DuckDB `2.0.1` + `dbt-core 1.10.3` / `dbt-duckdb 1.11.1` + `Mage.ai 0.9.79`):**
   - Dự án dbt ([etl/dbt_taxi/](etl/dbt_taxi/)): `7` bảng Dimension (`Dim_Date`, `Dim_Time`, `Dim_Location`, `Dim_Vendor`, `Dim_PaymentType`, `Dim_RateCode`, `Dim_PassengerGroup`), `1` bảng Fact (`Fact_Taxi_Trip` — **89.888.448 dòng hợp lệ**, khóa `TripKey` xác định qua `file_row_number=true`, cách ly **3.874 dòng lỗi** vào `stage.quarantine_tripdata`), `1` snapshot SCD Type 2 (`dds.snap_dim_location`) và `7` mô hình OLAP Cube / Aggregate (`olap.*` với công thức **Weighted Tip %**, **Weighted Speed**, **Clean Distance** không nhiễu GPS).
-  - Hệ thống kiểm toán DQ động & đa mức (`etl` schema): `etl.metadata` (`LSET/CET`), `etl.batch_run` (`stage_name`, `lset`, `cet`, `SHA-256`), `etl.dq_rules` (`9` quy tắc động nhóm `R/A/F`, mức độ `Severity 1–5`) và `etl.dq_audit_log` (tách 2 nhánh **Reject Sev 4–5** và **Suspect Sev 1–3**).
+  - Hệ thống kiểm toán DQ động & đa mức (`etl` schema): `etl.metadata` (`LSET/CET`), `etl.batch_run` (`stage_name`, `lset`, `cet`, `SHA-256`), `etl.dq_rules` (`10` quy tắc động nhóm `R/A/F`, mức độ `Severity 1–5`) và `etl.dq_audit_log` (tách 2 nhánh **Reject Sev 4–5** và **Suspect Sev 1–3**).
   - Pipeline Mage.ai 9 bước tuần tự ([etl/mage_taxi/](etl/mage_taxi/)): tránh xung đột Single-Writer Lock, nạp tăng dần idempotent theo SHA-256 & `LSET/CET`, xử lý hình học GIS bằng `pyshp + pyproj + shapely` (tâm hình học chính xác + xuất cả `GeoJSON` & `TopoJSON`), cổng kiểm định chất lượng và xuất `22` tệp cho Power BI (gồm 2 tệp AI cô lập).
   - **Báo cáo Tổng kết Đồ án (Word chính thức):** [Nhom08_22127107_23127182_23127192_23127328.docx](docs/reports/phase-03-final/Nhom08_22127107_23127182_23127192_23127328.docx)
-  - Kiểm định toàn phần: **`98` `dbt test` PASS** (bao phủ cả 7 bảng OLAP), **`16/16` kiểm tra toàn vẹn DDS (`0` vi phạm)**, **`16/16` đối soát Stage ↔ DDS ↔ OLAP (`R01–R16`, gồm riêng `R15` Pickup và `R16` Dropoff lệch `0`) khớp trong ngưỡng `<= 0,01 USD`** (lệch tiền tối đa `0,002629 USD` trên tổng **`$2.456.825.580,10`**, trong đó `cbd_congestion_fee = $25.795.767,25`), **`5/5` kiểm thử hồi quy (`tests/phase3_regression.py`) PASS**, `dbt snapshot` SCD2 và `dbt docs generate` (Data Catalog + Lineage DAG).
+  - Kiểm định toàn phần: **`98` `dbt test` PASS** (bao phủ cả 7 bảng OLAP), **`26/26` kiểm tra toàn vẹn DDS (`0` vi phạm)**, **`16/16` đối soát Stage ↔ DDS ↔ OLAP (`R01–R16`, gồm riêng `R15` Pickup và `R16` Dropoff lệch `0`) khớp trong ngưỡng `<= 0,01 USD`** (lệch tiền tối đa `0,0040 USD` ở lần chạy gần nhất, thay đổi nhẹ theo thứ tự cộng số thực, trên tổng **`$2.456.825.580,10`**, trong đó `cbd_congestion_fee = $25.795.767,25`), **`9/9` kiểm thử hồi quy (`tests/phase3_regression.py`) PASS**, `dbt snapshot` SCD2 và `dbt docs generate` (Data Catalog + Lineage DAG).
 - **Grounded Generative & Predictive AI Layer ([ai/](ai/) — 3 gói mở rộng):**
   - **Gói 1 — In-Dashboard AI Executive Summary ([generate_executive_summaries.py](ai/generate_executive_summaries.py)):** Sinh 18/18 bản tóm tắt tiếng Việt có grounding theo `Năm × Quận` bằng Gemini (`gemini-3.5-flash-lite` + chế độ `--offline`), xuất `ai_executive_summary.parquet` đọc qua DAX `LOOKUPVALUE` trên Trang 1 & Trang 7 Power BI.
   - **Gói 2 — Streamlit AI Copilot ([app.py](ai/app.py)):** Web app 4 tab (KPI Q&A chống ảo giác, Chẩn đoán AR-01/02/03, Trợ lý Kiểm toán Audit DQ `Severity 1–5`, Dự báo & Bất thường) chạy bằng DuckDB `:memory:` (0 khóa `warehouse.duckdb`), tích hợp phòng thủ Prompt Injection và JSON Audit Trail.
-  - **Gói 3 — Predictive BI ([forecast_and_anomaly.py](ai/forecast_and_anomaly.py)):** Mô hình Ridge mùa vụ + lag AR & IsolationForest trên chuỗi 731 ngày (`holdout Q4/2025`: **Revenue wMAPE `6,73%`**, **Trips wMAPE `5,69%`**), dự báo 30 ngày đầu 2026 (`$98,00M` / `3,97M` chuyến) và phát hiện **22 ngày bất thường** (bão tuyết 13/02/2024, lễ Tạ ơn, Giáng sinh, Ngày bầu cử).
+  - **Gói 3 — Predictive BI ([forecast_and_anomaly.py](ai/forecast_and_anomaly.py)):** Mô hình Ridge mùa vụ + lag AR & IsolationForest trên chuỗi 731 ngày (`holdout Q4/2025`: **Revenue wMAPE `6,68%`**, **Trips wMAPE `5,09%`**), dự báo 30 ngày đầu 2026 (`$97,00M` / `3,97M` chuyến) và phát hiện **22 ngày bất thường** (chỉ gắn nhãn ngày lễ/cuối năm khi trùng lịch; các ngày khác ghi chưa xác định nguyên nhân).
 - **OLAP & Phân tích định lượng 13 yêu cầu (8 Cơ bản + 5 Nâng cao):**
   - Kịch bản thực thi 9 truy vấn OLAP (`Roll-up`, `Drill-down`, `Slice`, `Dice`, `Pivot`) và phân tích định lượng (gồm **Weighted Tip %**, **Median Tip %**, **Weighted Speed**, **AR-03 Residual** & **DQ Audit Summary**): [etl/python/run_phase3_olap_analytics.py](etl/python/run_phase3_olap_analytics.py).
   - Kết quả & tổng hợp phát hiện: [PHASE3_ANALYTICS_INSIGHTS.md](docs/reports/phase-03-final/evidence/PHASE3_ANALYTICS_INSIGHTS.md), [phase3_milestone1_summary.json](docs/reports/phase-03-final/evidence/phase3_milestone1_summary.json), [olap_operations_results.json](docs/reports/phase-03-final/evidence/olap_operations_results.json) và [olap_csv/](docs/reports/phase-03-final/evidence/olap_csv/).
@@ -54,8 +54,8 @@ Khảo sát toàn bộ **89.892.322 bản ghi** trên 30 tệp nguồn gốc (`4
     3. **Thanh toán & Dịch vụ** — 100% Thanh toán 24 tháng, Ma trận Khách × Cự ly lọc đồng bộ theo Quận, Combo **Weighted Tip % & Weighted Speed** trên đủ biểu giá + Cự ly sạch (`BR-03`, `BR-05`, `BR-08`, `AR-01`)
     4. **Phân tích chuyên sâu (Drill-through)** — Waterfall `T5→T6`, Cấu phần RPT & Phí CBD 2025, Bảng 7 cột `MoM & YoY`, Khung Diễn giải DAX động (`AR-02`, `AR-03`, `AR-04`)
     5. **Doanh thu Ngày & Giờ (Drill-through)** — Combo `dim_date` Drill-up `Ngày → Tháng → Quý → Năm` (Số chuyến, Hành khách, Doanh thu + Tooltip `TOTALYTD`/`SAMEPERIODLASTYEAR`), 24 Giờ theo Hãng & Bảng tra cứu chi tiết (`BR-01`, `BR-02`, `BR-07`)
-    6. **Giám sát ETL & Audit DQ (Cô lập)** — 5 KPI mẻ nạp & tỷ lệ sạch, Biểu đồ phát hiện theo `Severity 1–5` (Reject vs Suspect), Xu hướng cảnh báo theo tệp tháng, Danh mục 9 quy tắc `etl.dq_rules` & Nhật ký `etl.batch_run`
-    7. **Dự báo AI & Bất thường (Cô lập)** — 4 KPI Dự báo 30 ngày đầu 2026 & Q4 MAPE, Biểu đồ Thực tế vs Dự báo ML (dải tin cậy 90%), Bảng 22 Ngày Bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini
+    6. **Giám sát ETL & Audit DQ (Cô lập)** — 5 KPI mẻ nạp & tỷ lệ sạch, Biểu đồ phát hiện theo `Severity 1–5` (Reject vs Suspect), Xu hướng cảnh báo theo tệp tháng, Danh mục 10 quy tắc `etl.dq_rules` & Nhật ký `etl.batch_run`
+    7. **Dự báo AI & Bất thường (Cô lập)** — 4 KPI Dự báo 30 ngày đầu 2026 & Q4 MAPE, Biểu đồ Thực tế vs Dự báo ML (dải sai số xấp xỉ 90%), Bảng 22 Ngày Bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini
 
 ---
 
@@ -85,7 +85,7 @@ Dữ liệu công bố bởi [NYC Taxi and Limousine Commission (TLC)](https://w
 | `sql/`, `olap/` | DDL kho dữ liệu DuckDB (gồm Audit DQ Severity 1–5) và kịch bản 5 phép toán OLAP |
 | `docs/` | Đề cương, tài liệu seminar, kiến trúc, thiết kế, báo cáo & bằng chứng kiểm chứng |
 | `metadata/` | Từ điển dữ liệu, bảng đối chiếu schema và quy tắc chất lượng |
-| `tests/` | Kiểm thử chất lượng (16 toàn vẹn DDS + 16 đối soát Stage ↔ DDS ↔ OLAP + 5 kiểm thử hồi quy) |
+| `tests/` | Kiểm thử chất lượng (26 toàn vẹn DDS + 16 đối soát Stage ↔ DDS ↔ OLAP + 9 kiểm thử hồi quy) |
 | `scripts/` | Khởi chạy Mage.ai (`start_mage_local.ps1`), sinh `.pbip` (`build_powerbi_project.py`), demo SCD2 (`demo_scd2_snapshot.py`) |
 | `docker/`, `docker-compose.yml` | Đóng gói đồng bộ Python 3.11 + `duckdb==2.0.1` + `dbt-core==1.10.3` + `mage-ai==0.9.79` |
 
@@ -102,7 +102,7 @@ Copy-Item config\.env.example .env
 ```
 *(Hoặc khởi chạy qua Docker bằng `docker compose up --build`.)*
 
-### 2. Chạy toàn bộ pipeline ETL (89,89 triệu dòng → DuckDB 2.0.1 → 98 dbt tests → 20 tệp Export)
+### 2. Chạy toàn bộ pipeline ETL (89,89 triệu dòng → DuckDB 2.0.1 → 98 dbt tests → 22 tệp Export)
 ```powershell
 .\.venv\Scripts\python.exe etl\python\run_phase3_etl.py
 ```

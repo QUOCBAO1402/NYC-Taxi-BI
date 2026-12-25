@@ -29,8 +29,8 @@ Tài liệu này đặc tả chi tiết công thức chuyển đổi **DuckDB SQ
 | 28 | `store_and_forward_flag` | `VARCHAR(1)` | `store_and_forward_flag` | - | `LEFT(TRIM(store_and_forward_flag), 1)` |
 | 29 | `source_has_cbd_column` | `BOOLEAN` | `source_has_cbd_column` | - | `COALESCE(source_has_cbd_column, FALSE)` |
 | 30 | `is_tip_eligible` | `BOOLEAN` | `payment_type, fare_amount_usd, tip_amount_usd` | - | `COALESCE(payment_type = 1 AND fare_amount_usd > 0 AND tip_amount_usd >= 0, FALSE)` |
-| 31 | `is_speed_eligible` | `BOOLEAN` | `trip_distance_miles, duration_seconds, speed_mph` | - | `COALESCE(trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0, FALSE)` |
-| 32 | `is_valid_for_kpi` | `BOOLEAN` | `total_amount_usd, is_speed_eligible` | - | `COALESCE(total_amount_usd > 0 AND is_speed_eligible, FALSE)` |
+| 31 | `is_speed_eligible` | `BOOLEAN` | `trip_distance_miles, duration_seconds, quality_flags` | - | `COALESCE(trip_distance_miles > 0 AND duration_seconds > 0 AND NOT contains(quality_flags, 'speed_over_'), FALSE)` |
+| 32 | `is_valid_for_kpi` | `BOOLEAN` | `total_amount_usd, is_speed_eligible, quality_flags` | - | `COALESCE(total_amount_usd > 0 AND is_speed_eligible AND NOT contains(quality_flags, 'extreme_total'), FALSE)` |
 | 33 | `quality_flags` | `VARCHAR` | `quality_flags` | - | Giữ nguyên chuỗi cờ cảnh báo |
 | 34–35 | `source_file`, `source_row_number` | `VARCHAR`, `BIGINT` | `source_file`, `source_row_number` | - | Truy vết nguồn gốc 100% |
 | 36 | `dw_loaded_at` | `TIMESTAMP` | *(Hệ thống sinh)* | - | `CURRENT_TIMESTAMP` |
@@ -100,8 +100,8 @@ SELECT
     LEFT(TRIM(s.store_and_forward_flag), 1) AS store_and_forward_flag,
     COALESCE(s.source_has_cbd_column, FALSE) AS source_has_cbd_column,
     COALESCE(s.payment_type = 1 AND s.fare_amount_usd > 0 AND s.tip_amount_usd >= 0, FALSE) AS is_tip_eligible,
-    COALESCE(s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND s.calc_speed_mph <= 80.0, FALSE) AS is_speed_eligible,
-    COALESCE(s.total_amount_usd > 0 AND s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND s.calc_speed_mph <= 80.0, FALSE) AS is_valid_for_kpi,
+    COALESCE(s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND NOT s.has_speed_flag, FALSE) AS is_speed_eligible,
+    COALESCE(s.total_amount_usd > 0 AND s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND NOT s.has_speed_flag AND NOT s.has_extreme_total_flag, FALSE) AS is_valid_for_kpi,
     s.quality_flags,
     s.source_file,
     s.source_row_number,

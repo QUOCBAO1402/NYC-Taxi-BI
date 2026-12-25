@@ -17,7 +17,7 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
 ## 2. Đặc tả Bảng Fact Trung tâm: `dds.Fact_Taxi_Trip`
 
 - **Grain:** 1 dòng = 1 cuốc xe Yellow Taxi hoàn tất sau khi cách ly 3 quy tắc cứng và loại trùng 100% (`89.888.448` dòng trên tập 2024–2025).
-- **Materialization trong dbt:** `table` (hoặc `incremental` theo `source_file` / `unique_key='TripKey'`), sắp xếp vật lý theo `(PickupDateKey, PickupLocationKey)` để tối ưu Min-Max Zone Maps của DuckDB.
+- **Materialization trong dbt:** `table`, dựng lại toàn phần theo thứ tự tệp tháng; dữ liệu cùng tháng nằm gần nhau nên Zone Map của DuckDB lọc theo ngày hiệu quả mà không cần `ORDER BY` toàn bảng.
 
 | Nhóm | Tên cột | Kiểu DuckDB | Ràng buộc / Vai trò | Mô tả & Quy tắc nghiệp vụ |
 | :--- | :--- | :--- | :--- | :--- |
@@ -51,8 +51,8 @@ Mô hình gồm **1 bảng Fact trung tâm** (`dds.Fact_Taxi_Trip`) liên kết 
 | **Flags & Lineage** | `store_and_forward_flag` | `VARCHAR(1)` | `NULL` | `'Y'`, `'N'` hoặc `NULL` |
 | | `source_has_cbd_column` | `BOOLEAN` | `NOT NULL` | `FALSE` (2024) / `TRUE` (2025) |
 | | `is_tip_eligible` | `BOOLEAN` | `NOT NULL` | `payment_type = 1 AND fare > 0 AND tip >= 0` |
-| | `is_speed_eligible` | `BOOLEAN` | `NOT NULL` | `distance > 0 AND duration_seconds > 0 AND speed_mph <= 80.0` |
-| | `is_valid_for_kpi` | `BOOLEAN` | `NOT NULL` | `total_amount > 0 AND is_speed_eligible` |
+| | `is_speed_eligible` | `BOOLEAN` | `NOT NULL` | `distance > 0 AND duration_seconds > 0` và không bị cờ `A01` (ngưỡng trong `etl.dq_rules`, mặc định 80 mph) |
+| | `is_valid_for_kpi` | `BOOLEAN` | `NOT NULL` | `total_amount > 0 AND is_speed_eligible` và không bị cờ `F04_EXTREME_TOTAL` (mặc định > 10.000 USD) |
 | | `quality_flags` | `VARCHAR` | `NULL` | Chuỗi cờ rà soát ngăn cách bởi `\|` |
 | | `source_file` | `VARCHAR` | `NOT NULL` | Đường dẫn/tên tệp Parquet gốc |
 | | `source_row_number` | `BIGINT` | `NOT NULL` | Số thứ tự dòng (1-based) trong tệp nguồn |

@@ -820,6 +820,11 @@ def build():
     clean_rate_pct = 100.0 * step3a["stage_valid_rows"] / raw_total_rows
 
     ai_all = ai_m["borough_metrics"]["Toàn NYC"]
+    z_by_date = {x["date"]: x["z_score"] for x in ai_m["top_citywide_anomalies"]}
+
+    def anom(iso_date):
+        y, m, d = iso_date.split("-")
+        return f"{d}/{m}/{y} (Z = {'+' if z_by_date[iso_date] > 0 else ''}{fmt_dec(z_by_date[iso_date])})"
     ai_si = ai_m["borough_metrics"]["Staten Island"]
 
     doc = Document()
@@ -843,8 +848,8 @@ def build():
         [
             ["1", "22127107", "Nguyễn Thế Hiển", "Khảo sát toàn bộ nguồn dữ liệu; đặc tả 13 yêu cầu nghiệp vụ (BR-01 đến BR-08, AR-01 đến AR-05); thiết kế kiến trúc 4 tầng DuckDB, dbt và Mage.ai; đặc tả ánh xạ Staging sang DDS; phân tích chuyên sâu AR-02, AR-03, AR-04 và tổng hợp báo cáo.", "100%", "25%"],
             ["2", "23127182", "Nguyễn Trường Duy", "Thiết kế Star Schema DDS (Fact_Taxi_Trip và 7 bảng Dimension dùng chung) kèm SCD Type 2 (snap_dim_location); triển khai mô hình dbt DDS và 7 bảng OLAP Cube/Aggregate (công thức Tip và Tốc độ gia quyền, cự ly sạch); viết 9 truy vấn đại diện 5 phép toán OLAP.", "100%", "25%"],
-            ["3", "23127192", "Nguyễn Văn Hộp", "Triển khai tầng Staging (stage.*), các bảng siêu dữ liệu etl.metadata (LSET/CET), etl.batch_run (cờ is_current, load_config), etl.dds_checkpoint, etl.dq_rules và etl.dq_audit_log (mức độ nghiêm trọng từ 1 đến 5); xử lý GIS (pyshp, pyproj, shapely); điều phối pipeline 9 bước trên Mage.ai và lập lịch CRON.", "100%", "25%"],
-            ["4", "23127328", "Nguyễn Quốc Bảo", f"Xây dựng bộ kiểm thử tự động (98 bài kiểm thử dbt, 16 kiểm tra toàn vẹn DDS, {reconcile_count} luật đối soát R01 đến R16, 5 bài kiểm thử hồi quy); xây dựng Power BI Dashboard 7 trang (20 bảng, 21 quan hệ, 96 chỉ số DAX, 81 biểu đồ, dim_date Mark as Date Table, Drill-through, Audit DQ, Dự báo AI) và lớp Grounded AI.", "100%", "25%"],
+            ["3", "23127192", "Nguyễn Văn Hộp", "Triển khai tầng Staging (stage.*), các bảng siêu dữ liệu etl.metadata (LSET/CET), etl.batch_run (chữ ký load_config), etl.dds_checkpoint, etl.dq_rules và etl.dq_audit_log (mức độ nghiêm trọng từ 1 đến 5); xử lý GIS (pyshp, pyproj, shapely); điều phối pipeline 9 bước trên Mage.ai và lập lịch CRON.", "100%", "25%"],
+            ["4", "23127328", "Nguyễn Quốc Bảo", f"Xây dựng bộ kiểm thử tự động (98 bài kiểm thử dbt, 26 kiểm tra toàn vẹn DDS, {reconcile_count} luật đối soát R01 đến R16, 9 bài kiểm thử hồi quy); xây dựng Power BI Dashboard 7 trang (20 bảng, 21 quan hệ, 96 chỉ số DAX, 81 biểu đồ, dim_date Mark as Date Table, Drill-through, Audit DQ, Dự báo AI) và lớp Grounded AI.", "100%", "25%"],
             ["", "Nhóm 08", "Tổng cộng (4 thành viên)", "Rà soát chéo mã nguồn qua Git/GitHub, đối soát số liệu thực nghiệm và hoàn thiện hồ sơ nộp bài.", "100%", "100%"],
         ],
         [1.0, 2.1, 3.1, 6.9, 1.5, 1.3],
@@ -868,9 +873,9 @@ def build():
             ],
             [
                 "Độ tin cậy và kiểm chứng kỹ thuật",
-                f"Đạt 98/98 bài kiểm thử dbt, 16/16 kiểm tra toàn vẹn DDS không có dòng vi phạm, {reconcile_count}/{reconcile_count} "
+                f"Đạt 98/98 bài kiểm thử dbt, 26/26 kiểm tra toàn vẹn DDS không có dòng vi phạm, {reconcile_count}/{reconcile_count} "
                 f"luật đối soát giữa Stage, DDS và OLAP khớp trong ngưỡng <= $0,01 (độ lệch tiền lớn nhất ${fmt_dec(max_rev_delta, 4)} "
-                f"trên tổng {fmt_usd(total_net_rev)}, R15 lượt đón và R16 lượt trả lệch 0 dòng), 5/5 kiểm thử hồi quy đạt (gồm cả "
+                f"trên tổng {fmt_usd(total_net_rev)}, R15 lượt đón và R16 lượt trả lệch 0 dòng), 9/9 kiểm thử hồi quy đạt (gồm cả "
                 f"kịch bản tệp quay lại A → B → A); 9 truy vấn OLAP trên các bảng tổng hợp chạy trong {fmt_dec(min_ms)} đến "
                 f"{fmt_dec(max_ms)} ms; Power BI gồm 20 bảng, 21 quan hệ, 96 chỉ số DAX và 81 biểu đồ không phát sinh lỗi."
             ],
@@ -938,9 +943,9 @@ def build():
         f"Sau khi cách ly cứng {fmt_int(step3a['stage_quarantine_rows'])} bản ghi lỗi vật lý (tỷ lệ bản ghi hợp lệ "
         f"đạt {fmt_dec(clean_rate_pct, 4)}%), toàn bộ {fmt_int(total_trips)} chuyến xe hợp lệ mang lại tổng doanh thu "
         f"thực {fmt_usd(total_net_rev)}, trong đó phí CBD năm 2025 đóng góp {fmt_usd(cbd_total_usd)}. Hệ thống vượt "
-        f"qua 98/98 bài kiểm thử dbt, 16/16 kiểm tra toàn vẹn DDS, {reconcile_count}/{reconcile_count} luật đối soát "
+        f"qua 98/98 bài kiểm thử dbt, 26/26 kiểm tra toàn vẹn DDS, {reconcile_count}/{reconcile_count} luật đối soát "
         f"giữa Staging, DDS và OLAP (độ lệch tiền lớn nhất chỉ {fmt_usd(max_rev_delta, 4)}, nằm trong ngưỡng <= $0,01; "
-        f"đối soát riêng lượt đón R15 và lượt trả R16 lệch 0 dòng) và 5/5 bài kiểm thử hồi quy tự động. Chín truy vấn "
+        f"đối soát riêng lượt đón R15 và lượt trả R16 lệch 0 dòng) và 9/9 bài kiểm thử hồi quy tự động. Chín truy vấn "
         f"đại diện 5 phép toán OLAP trên các bảng tổng hợp sẵn phản hồi trong {fmt_dec(min_ms)} đến {fmt_dec(max_ms)} "
         f"ms; công thức tỷ lệ tip gia quyền khắc phục sai lệch ở biểu giá thỏa thuận từ 136,44% về 14,94%. Phần trình "
         f"bày gồm 7 trang Power BI Dashboard (20 bảng, 21 quan hệ, 96 chỉ số DAX, 81 trực quan hóa) kết hợp lớp AI có "
@@ -1140,10 +1145,10 @@ def build():
         doc,
         ["Thành phần kiến trúc", "Công nghệ và Phiên bản cố định", "Vai trò kỹ thuật trong hệ thống"],
         [
-            ["Môi trường thực thi", "Python 3.11.x (kiểm thử thực tế trên Python 3.11.9)", "Môi trường chạy thống nhất giữa .venv cục bộ và Docker Image (python:3.11-slim)."],
+            ["Môi trường thực thi", "Python 3.11.x (kiểm thử thực tế trên Python 3.11.9 và 3.11.15)", "Môi trường chạy thống nhất giữa .venv cục bộ và Docker Image (python:3.11-slim)."],
             ["Hệ quản trị Kho dữ liệu", "duckdb==2.0.1", "Cơ sở dữ liệu phân tích dạng cột hỗ trợ xử lý vector hóa SIMD và tràn đĩa temp_directory chống tràn RAM."],
-            ["Biến đổi & Kiểm thử mô hình", "dbt-core==1.10.3, dbt-duckdb==1.11.1 (chạy thực tế 1.9.11 / 1.9.6)", "Xây dựng 15 mô hình (dds và olap), 1 snapshot SCD Type 2, 98 bài kiểm thử tự động và danh mục dữ liệu dbt docs."],
-            ["Điều phối đường ống ETL", "mage-ai==0.9.79 (chạy thực tế 0.9.81)", "Điều phối DAG 9 bước tuần tự (nyc_taxi_dw_pipeline), chạy thủ công @once và lập lịch tự động CRON."],
+            ["Biến đổi & Kiểm thử mô hình", "dbt-core==1.10.3, dbt-duckdb==1.11.1", "Xây dựng 15 mô hình (dds và olap), 1 snapshot SCD Type 2, 98 bài kiểm thử tự động và danh mục dữ liệu dbt docs."],
+            ["Điều phối đường ống ETL", "mage-ai==0.9.79 (giao diện chụp trên 0.9.81)", "Điều phối DAG 9 bước tuần tự (nyc_taxi_dw_pipeline), chạy thủ công @once và lập lịch tự động CRON."],
             ["Xử lý bảng & Parquet", "pandas==2.3.3, pyarrow==19.0.1+", "Trao đổi siêu dữ liệu với Mage.ai và kiểm tra cấu trúc tệp Parquet (không nạp 90 triệu dòng vào RAM)."],
             ["Xử lý Không gian GIS", "pyshp==3.1.13, pyproj==3.7.2, shapely==2.2.0", "Đọc trực tiếp Shapefile ngoại tuyến, chuyển tọa độ EPSG:2263 sang EPSG:4326, tính tâm hình học và xuất GeoJSON/TopoJSON."],
             ["Trực quan hóa BI", "Power BI Desktop (PBIP v4.2 TMDL + v4.0 PBIR)", "Mô hình ngữ nghĩa 20 bảng, 21 quan hệ, 96 chỉ số DAX tiếng Việt và 7 trang báo cáo (81 biểu đồ) có Drill-through."],
@@ -1207,7 +1212,7 @@ def build():
             ["dds.Dim_PaymentType", "PaymentTypeKey (INT)", "8", "SCD Type 1 (Table)", "Tách riêng mã 0 (Flex Fare trip) với sentinel -1 (Unknown) theo từ điển TLC tháng 03/2025."],
             ["dds.Dim_RateCode", "RateCodeKey (INT)", "8", "SCD Type 1 (Table)", "Gồm mã từ 1 đến 6, mã 99 (Null/Unknown) và sentinel -1; gắn cờ IsFlatRate cho tuyến giá cố định."],
             ["dds.Dim_PassengerGroup", "PassengerGroupKey (INT)", "7", "Danh mục cố định", "Tách riêng missing (NULL), zero (0), solo (1), 2 đến 4, 5 đến 6, out_of_range (>6) và sentinel -1."],
-            ["dds.Fact_Taxi_Trip", "TripKey (VARCHAR 64)", fmt_int(total_trips), "Xác định & Tái tạo", "Khóa SHA-256(source_file || '/' || source_row_number); 10 FK NOT NULL; cờ KPI và quality_flags; sắp xếp theo (PickupDateKey, PickupLocationKey)."],
+            ["dds.Fact_Taxi_Trip", "TripKey (VARCHAR 64)", fmt_int(total_trips), "Xác định & Tái tạo", "Khóa SHA-256(source_file || '/' || source_row_number); 10 FK NOT NULL; cờ KPI và quality_flags; dựng theo thứ tự tệp tháng."],
         ],
         [3.3, 3.0, 2.0, 2.5, 5.1],
         "Bảng 2.2. Tổng hợp cấu trúc 7 bảng Dimension, 1 bảng Fact và bảng lịch sử SCD Type 2 trong tầng dds",
@@ -1239,9 +1244,9 @@ def build():
         doc,
         ["Tiêu chí so sánh", "Phương án 1: Dựng lại toàn phần (Full Rebuild dbt)", "Phương án 2: Nạp tăng dần theo tệp (Staging Incremental)", "Phương án 3: Hoàn tác giao dịch + Watermark (Atomic Rollback)"],
         [
-            ["Cơ chế hoạt động", "Dựng lại toàn bộ dds.Dim_*, Fact_Taxi_Trip và olap.* từ stage.* theo đúng thứ tự DAG của dbt và ghi mốc vào etl.dds_checkpoint.", "So sánh mã băm SHA-256 và load_config với bản đang hiện hành (is_current = TRUE) trong etl.batch_run; chỉ nạp lại tệp thay đổi.", "Bao bọc từng tệp nạp trong BEGIN / COMMIT / ROLLBACK; nếu lỗi thì hoàn tác toàn bộ thay đổi ở stage.*, giữ nguyên LSET/CET và ghi FAILED."],
+            ["Cơ chế hoạt động", "Dựng lại toàn bộ dds.Dim_*, Fact_Taxi_Trip và olap.* từ stage.* theo đúng thứ tự DAG của dbt và ghi mốc vào etl.dds_checkpoint.", "So sánh mã băm SHA-256 và load_config với lần nạp thành công gần nhất của tệp trong etl.batch_run; chỉ nạp lại tệp thay đổi.", "Bao bọc từng tệp nạp trong BEGIN / COMMIT / ROLLBACK; nếu lỗi thì hoàn tác toàn bộ thay đổi ở stage.*, giữ nguyên LSET/CET và ghi FAILED."],
             ["Thời gian khôi phục (RTO)", "Trung bình (khoảng 2 đến 4 phút cho 89,89 triệu dòng trên DuckDB).", "Nhanh (khoảng 8 đến 15 giây cho 1 tệp tháng thay đổi; bỏ qua 24 tệp không đổi trong 0,07 giây).", "Tức thì ở tầng Staging, không để lại dữ liệu dở dang."],
-            ["Độ an toàn khóa ngoại và đối soát", "Rất cao vì mọi khóa ngoại và tổng hợp OLAP được tính mới đồng bộ theo danh mục hiện hành.", "Cao nhờ khóa TripKey bất biến (file_row_number=true) và theo dõi đúng bản hiện hành is_current (xử lý được cả kịch bản quay lại A → B → A).", "Cao đối với sự cố giữa chừng, giữ nguyên cân bằng giữa valid và quarantine."],
+            ["Độ an toàn khóa ngoại và đối soát", "Rất cao vì mọi khóa ngoại và tổng hợp OLAP được tính mới đồng bộ theo danh mục hiện hành.", "Cao nhờ khóa TripKey bất biến (file_row_number=true) và theo dõi đúng lần nạp gần nhất của từng tệp (xử lý được cả kịch bản quay lại A → B → A).", "Cao đối với sự cố giữa chừng, giữ nguyên cân bằng giữa valid và quarantine."],
             ["Chi phí tài nguyên đĩa", "Tạm thời cần 15 đến 20 GB vùng đệm tràn đĩa (tmp/duckdb_spill).", "Thấp vì chỉ xử lý lại đúng tệp bị thay đổi.", "Rất thấp nhờ cơ chế ghi nhật ký giao dịch nguyên tử của DuckDB."],
             ["Vai trò trong NYC-Taxi-BI", "Áp dụng cho tầng DDS và OLAP sau khi Staging ổn định.", "Cơ chế nạp chính của tầng Staging (load_stage_trips.py, hỗ trợ chế độ nạp lại cưỡng bức).", "Lớp bảo vệ bắt buộc tích hợp trong mọi bước nạp dữ liệu tầng stage."],
         ],
@@ -1277,13 +1282,13 @@ def build():
         "tầng OLAP (Bước 8) được dựng lại đầy đủ bằng dbt nhằm bảo đảm mọi khóa ngoại, cờ chất lượng và bảng tổng hợp "
         "luôn đồng nhất, đồng thời lưu mốc hoàn tất vào bảng etl.dds_checkpoint. Chi tiết 9 bước thực thi gồm:"
     )
-    add_bullet(doc, "Bước 1 (init_duckdb - Custom): Khởi tạo tệp warehouse.duckdb, 4 schema (etl, stage, dds, olap), các bảng siêu dữ liệu (etl.metadata, etl.batch_run, etl.dds_checkpoint) và nạp sẵn 9 quy tắc chất lượng động vào bảng etl.dq_rules.")
-    add_bullet(doc, "Bước 2 (get_lset_cet - Data Loader): Đọc mốc thời gian chiết xuất LSET/CET từ etl.metadata, quét danh mục tệp nguồn, tính mã băm SHA-256 và đối chiếu với bản đang hiện hành (is_current = TRUE) cùng chữ ký cấu hình nạp load_config.")
+    add_bullet(doc, "Bước 1 (init_duckdb - Custom): Khởi tạo tệp warehouse.duckdb, 4 schema (etl, stage, dds, olap), các bảng siêu dữ liệu (etl.metadata, etl.batch_run, etl.dds_checkpoint) và nạp sẵn 10 quy tắc chất lượng động vào bảng etl.dq_rules.")
+    add_bullet(doc, "Bước 2 (get_lset_cet - Data Loader): Đọc mốc thời gian chiết xuất LSET/CET từ etl.metadata, quét danh mục tệp nguồn, tính mã băm SHA-256 và đối chiếu với lần nạp thành công gần nhất cùng chữ ký cấu hình nạp load_config. Nếu có tệp tháng nằm ngoài phạm vi SCOPE_START_DATE/SCOPE_END_DATE, pipeline dừng ngay kèm danh sách tệp thay vì âm thầm cách ly toàn bộ.")
     add_bullet(doc, f"Bước 3 (load_stage_trips - Data Loader): Nạp từng tệp qua DuckDB SQL read_parquet(..., file_row_number=true) trong giao dịch nguyên tử; tự động bỏ qua tệp chưa đổi (khi chạy lại lượt 2, bước này bỏ qua 24/24 tệp chỉ trong {fmt_dec(step3a_sec, 2)} giây) và ghi nhật ký kiểm toán vào etl.dq_audit_log.")
     add_bullet(doc, "Bước 4 (load_stage_zones_and_boundary - Data Loader): Nạp tuần tự 265 vùng tra cứu CSV và 263 đa giác đã chuyển tọa độ từ EPSG:2263 sang EPSG:4326 bằng pyshp, pyproj và shapely vào tầng Staging.")
     add_bullet(doc, "Bước 5 (run_dbt_dds_dims - Transformer): Dựng lại 7 bảng Dimension và chạy lệnh dbt snapshot để cập nhật bảng lịch sử SCD Type 2 dds.snap_dim_location.")
-    add_bullet(doc, "Bước 6 (run_dbt_dds_fact - Transformer): Dựng lại bảng dds.Fact_Taxi_Trip, kiểm tra điều kiện bảo toàn động fact_rows == stage_valid_rows (không gán cứng con số cố định để sẵn sàng nạp tiếp năm 2026) và cập nhật bảng etl.dds_checkpoint.")
-    add_bullet(doc, "Bước 7 (run_quality_reconcile_gate - Transformer): Cổng chặn lỗi sớm (Fail-fast Gate) thực thi 63 bài kiểm thử dbt tầng DDS và 16 kiểm tra toàn vẹn (verify_dds_integrity.sql) trước khi cho phép dựng tầng OLAP.")
+    add_bullet(doc, "Bước 6 (run_dbt_dds_fact - Transformer): Dựng lại bảng dds.Fact_Taxi_Trip, kiểm tra điều kiện bảo toàn động fact_rows == stage_valid_rows (không gán cứng con số cố định).")
+    add_bullet(doc, "Bước 7 (run_quality_reconcile_gate - Transformer): Cổng chặn lỗi sớm (Fail-fast Gate) thực thi 63 bài kiểm thử dbt tầng DDS và 26 kiểm tra toàn vẹn (verify_dds_integrity.sql), ghi mốc etl.dds_checkpoint khi đạt rồi mới cho phép dựng tầng OLAP.")
     add_bullet(doc, f"Bước 8 (run_dbt_olap_cubes - Transformer): Dựng lại 7 bảng OLAP Cube/Agg, chạy 35 bài kiểm thử dbt tầng OLAP và xác nhận {reconcile_count}/{reconcile_count} luật đối soát tài chính từ R01 đến R16.")
     add_bullet(doc, f"Bước 9 (export_parquet_for_powerbi - Data Exporter): Xuất nguyên tử đủ {len(step8['exported_files'])} tệp (20 tệp Parquet ZSTD và 2 tệp bản đồ GIS), đồng bộ lớp AI (18/18 tóm tắt gemini_api) và đóng sạch kết nối DuckDB.")
 
@@ -1304,19 +1309,20 @@ def build():
         "Hai trigger này được đồng bộ với tệp cấu hình triggers.yaml trong mã nguồn: trigger thủ công "
         "manual_full_load_once (@once) dùng khi cần chạy nạp lại theo yêu cầu, còn trigger định kỳ "
         "monthly_tlc_incremental_refresh (lịch CRON 0 2 5 * *, trạng thái Active) tự động chạy vào 02:00 sáng ngày "
-        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC. Lưu ý rằng các lượt chạy toàn phần trong quá "
-        "trình kiểm chứng được kích hoạt bằng dòng lệnh etl/python/run_phase3_etl.py gọi trực tiếp đúng 9 hàm block "
-        "của Mage.ai để xuất tệp bằng chứng JSON, vì vậy cột số lượt chạy trên giao diện Trigger Mage UI hiển thị 0 "
-        "trong khi lịch CRON vẫn đang bật sẵn sàng chạy tự động định kỳ."
+        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC. Toàn bộ 9 khối đã được kiểm chứng bằng "
+        "lệnh mage run trên đủ 24 tệp tháng và xuất đủ 22 tệp; tệp bằng chứng JSON được sinh từ "
+        "etl/python/run_phase3_etl.py gọi cùng 9 hàm block. Hình 3.2 chụp cấu hình trước lượt chạy theo lịch đầu tiên "
+        "nên cột Runs hiển thị 0. Khi nạp dữ liệu từ năm 2026, cần tăng SCOPE_END_DATE (bảng Dim_Date tự kéo dài "
+        "theo) và mở rộng bộ lọc năm ở tầng Power BI."
     )
 
     add_h(doc, "3.2. Hệ thống Quy tắc Động etl.dq_rules và Kiểm toán Theo Mức độ Nghiêm trọng từ 1 đến 5", 2)
     add_body(
         doc,
-        "Thay vì viết cứng các ngưỡng kiểm tra rải rác trong mã nguồn, hệ thống tập trung toàn bộ 9 quy tắc chất lượng "
+        "Thay vì viết cứng các ngưỡng kiểm tra rải rác trong mã nguồn, hệ thống tập trung toàn bộ 10 quy tắc chất lượng "
         "dữ liệu vào bảng tham số động etl.dq_rules chia làm 3 nhóm (R là cách ly cứng, A là ngoại lệ vận hành và F là "
-        "tài chính/trường thiếu), gắn thang mức độ nghiêm trọng từ mức 1 đến mức 5. Khi nạp từng tệp tháng (24 tệp x 9 "
-        "quy tắc = 216 bản ghi kiểm toán), kết quả được ghi tự động vào bảng etl.dq_audit_log tách thành hai nhánh: "
+        "tài chính/trường thiếu), gắn thang mức độ nghiêm trọng từ mức 1 đến mức 5. Khi nạp từng tệp tháng (24 tệp x 10 "
+        "quy tắc = 240 bản ghi kiểm toán), kết quả được ghi tự động vào bảng etl.dq_audit_log tách thành hai nhánh: "
         "nhánh REJECT (mức 4 đến 5, cách ly không đưa vào kho) và nhánh SUSPECT (mức 1 đến 3, giữ nguyên trong Fact "
         "kèm cờ cảnh báo để không làm lệch tổng doanh thu thực), như tổng hợp tại Bảng 3.1."
     )
@@ -1331,11 +1337,12 @@ def build():
         "F01_NON_POSITIVE_TOTAL": "Tổng tiền total_amount <= 0 USD (hoàn tiền, hủy chuyến, tranh chấp)",
         "F02_ZERO_PASSENGER": "Ghi nhận số hành khách passenger_count = 0",
         "F03_MISSING_PASSENGER": "Khuyết số hành khách passenger_count IS NULL (chủ yếu Flex Fare)",
+        "F04_EXTREME_TOTAL": "Tổng tiền total_amount > 10.000 USD (lỗi ghi nhận giá trị)",
     }
     dq_order = [
         "R01_OUTSIDE_SCOPE", "R02_DROPOFF_BEFORE_PICKUP", "R03_EXACT_DUPLICATE",
         "A01_SPEED_OVER_80_MPH", "A02_EXTREME_DISTANCE", "A03_NON_POSITIVE_DISTANCE",
-        "F01_NON_POSITIVE_TOTAL", "F02_ZERO_PASSENGER", "F03_MISSING_PASSENGER",
+        "F01_NON_POSITIVE_TOTAL", "F02_ZERO_PASSENGER", "F03_MISSING_PASSENGER", "F04_EXTREME_TOTAL",
     ]
     dq_by_code = {x["rule_code"]: x for x in an["dq_audit_summary"]}
     dq_table_rows = []
@@ -1361,7 +1368,7 @@ def build():
             dq_desc[code], fmt_int(r["total_affected_rows"]), fmt_pct(r["affected_pct"], 4)
         ])
     dq_table_rows.append([
-        "Tổng lượt gắn cờ nghi ngờ (6 quy tắc SUSPECT)", "A, F", "1 đến 3", "SUSPECT",
+        "Tổng lượt gắn cờ nghi ngờ (7 quy tắc SUSPECT)", "A, F", "1 đến 3", "SUSPECT",
         "Giữ nguyên trong Fact để bảo toàn doanh thu Net, gắn cờ quality_flags",
         fmt_int(suspect_sum), "Đa cờ/dòng"
     ])
@@ -1370,7 +1377,7 @@ def build():
         ["Mã quy tắc (rule_code)", "Nhóm", "Mức", "Hành động", "Điều kiện phát hiện", "Số dòng thực đo", "Tỷ lệ (%)"],
         dq_table_rows,
         [3.4, 1.4, 1.3, 1.8, 4.1, 2.2, 1.7],
-        f"Bảng 3.1. Danh mục 9 quy tắc động (etl.dq_rules) và kết quả kiểm toán thực đo trên {fmt_int(raw_total_rows)} bản ghi",
+        f"Bảng 3.1. Danh mục 10 quy tắc động (etl.dq_rules) và kết quả kiểm toán thực đo trên {fmt_int(raw_total_rows)} bản ghi",
         font_size=9.3,
         center_cols={1, 2, 3, 6},
         right_cols={5},
@@ -1378,13 +1385,24 @@ def build():
     )
     add_body(
         doc,
-        "Ghi chú: Một chuyến xe hợp lệ thuộc nhánh SUSPECT có thể mang đồng thời nhiều cờ chất lượng trong chuỗi "
-        "quality_flags (ngăn cách bởi dấu '|'), nên con số 20.168.239 lượt là tổng lượt cảnh báo theo từng quy tắc, "
-        "không cộng dồn lên số chuyến duy nhất của bảng Fact (89.888.448 chuyến). Về phạm vi cấu hình động, bảng "
-        "etl.dq_rules điều khiển trực tiếp các ngưỡng kiểm tra và gắn cờ tại tầng Staging (load_stage_trips.py và "
-        "etl.dq_audit_log), trong khi tầng DDS (fact_taxi_trip.sql) áp dụng ngưỡng tốc độ chuẩn hóa cố định <= 80 mph "
-        "cho cờ is_speed_eligible và is_valid_for_kpi để bảo đảm ổn định công thức KPI phân tích.",
+        f"Ghi chú: Một chuyến xe hợp lệ thuộc nhánh SUSPECT có thể mang đồng thời nhiều cờ chất lượng trong chuỗi "
+        f"quality_flags (ngăn cách bởi dấu '|'), nên con số {fmt_int(suspect_sum)} lượt là tổng lượt cảnh báo theo từng "
+        f"quy tắc, không cộng dồn lên số chuyến duy nhất của bảng Fact (89.888.448 chuyến). Bảng etl.dq_rules quyết định "
+        f"việc bật tắt, ngưỡng và nhánh xử lý (REJECT hoặc SUSPECT) của từng quy tắc; các cờ is_speed_eligible và "
+        f"is_valid_for_kpi ở tầng DDS dùng lại đúng cờ đã gắn tại Staging nên luôn đồng bộ với ngưỡng cấu hình.",
         italic=True,
+    )
+
+    ext = an["dq_extreme_total_trips"]
+    add_body(
+        doc,
+        f"Quy tắc F04_EXTREME_TOTAL xử lý các giao dịch có giá trị phi thực tế. Phân bố đơn giá cho thấy nhóm chuyến từ "
+        f"$500 đến $2.000 vẫn có trung vị khoảng $6,4 đến $6,8 mỗi dặm như chuyến đường dài thông thường, trong khi "
+        f"{len(ext)} chuyến trên $10.000 có trung vị khoảng $43.800 mỗi dặm; lớn nhất là một chuyến "
+        f"{fmt_usd(ext[0]['total_amount_usd'])} cho {fmt_dec(ext[0]['distance_miles'], 1)} dặm ngày 20/01/2025. "
+        f"{len(ext)} chuyến này có tổng giá trị {fmt_usd(sum(x['total_amount_usd'] for x in ext))} (khoảng 0,1% doanh thu), "
+        f"được giữ trong doanh thu Net để đối soát khớp với nguồn, nhưng bị loại khỏi cờ is_valid_for_kpi và khỏi dữ liệu "
+        f"huấn luyện mô hình dự báo."
     )
 
     add_h(doc, "3.3. Tính Xác định của Khóa TripKey, Kịch bản Quay lại A → B → A và SCD Type 2", 2)
@@ -1401,18 +1419,20 @@ def build():
         "Bên cạnh đó, nhóm đã phát hiện và xử lý một tình huống dễ gây sai sót trong cơ chế nạp tăng dần tầng Staging: "
         "nếu chỉ so mã băm SHA-256 với toàn bộ lịch sử etl.batch_run, một tệp bị sửa từ phiên bản A sang B rồi hoàn "
         "tác quay lại phiên bản A (A → B → A) sẽ bị bỏ qua nhầm vì bản A từng xuất hiện trước đó trong khi kho đang "
-        "chứa bản B. Nhóm đã bổ sung cột is_current (đánh dấu phiên bản đang hiện hành) và cột load_config (chữ ký "
-        "cấu hình nạp), đồng thời tách không gian tên tệp chạy mẫu (sample_namespace) để các lượt chạy thử nghiệm "
-        "không ảnh hưởng tới kho chính. Năm bài kiểm thử hồi quy tự động tại tests/phase3_regression.py xác nhận lần "
+        "chứa bản B. Hệ thống vì vậy chỉ so với lần nạp thành công gần nhất của từng tệp, bổ sung cột load_config (chữ ký "
+        "cấu hình nạp) và tính cờ is_current khi xuất dữ liệu cho Trang 6, đồng thời tách không gian tên tệp chạy mẫu (sample_namespace) để các lượt chạy thử nghiệm "
+        "không ảnh hưởng tới kho chính. Chín bài kiểm thử hồi quy tự động tại tests/phase3_regression.py xác nhận lần "
         "lượt: kịch bản thay đổi và quay lại A → B → A kèm trạng thái lỗi/thử lại và trùng lặp liên tệp; kiểm tra "
         "phiên bản và từ chối tệp thiếu cho danh mục vùng và bản đồ; cô lập sample_namespace và thay đổi tham số "
-        "động etl.dq_rules ở Staging; chặn xuất AI khi thiếu dữ liệu hoặc lỗi giữa chừng; và kiểm chứng "
-        "cube_pickup_dropoff_time cùng cặp đối soát R15/R16 trên cả cổng SQL lẫn dbt test. Riêng cơ chế SCD Type 2 "
+        "động etl.dq_rules ở Staging; chặn xuất AI khi thiếu dữ liệu hoặc lỗi giữa chừng; kiểm chứng "
+        "cube_pickup_dropoff_time cùng cặp đối soát R15/R16 trên cả cổng SQL lẫn dbt test; mã nguồn 9 khối chạy được "
+        "theo đúng cách Mage.ai nạp khối; dừng khi có tệp ngoài phạm vi; quy tắc F04 và nhánh REJECT/SUSPECT hoạt động "
+        "theo bảng cấu hình; và cổng toàn vẹn phát hiện được khóa ngoại hoặc cờ KPI bị gán sai. Riêng cơ chế SCD Type 2 "
         "trên vùng LocationID = 132 (tự động đóng mốc dbt_valid_to của dòng cũ và mở dòng mới với dbt_valid_to = NULL) "
         "được kiểm chứng độc lập qua kịch bản scripts/demo_scd2_snapshot.py."
     )
 
-    add_h(doc, f"3.4. Kết quả Kiểm thử Toàn diện (98 dbt test, 16 Toàn vẹn, {reconcile_count} Đối soát, 5 Hồi quy) và Data Catalog", 2)
+    add_h(doc, f"3.4. Kết quả Kiểm thử Toàn diện (98 dbt test, 26 Toàn vẹn, {reconcile_count} Đối soát, 9 Hồi quy) và Data Catalog", 2)
     add_body(
         doc,
         f"Toàn bộ đường ống ETL, mô hình Star Schema, tầng OLAP và gói Power BI được kiểm định qua 7 lớp kiểm tra độc "
@@ -1425,9 +1445,9 @@ def build():
         ["Hạng mục kiểm chứng", "Phạm vi và Công cụ thực thi", "Kết quả thực đo", "Trạng thái"],
         [
             ["dbt Schema & Singular Tests", "etl/dbt_taxi/models/schema.yml (96 YAML test) + 2 singular test (assert_dds_integrity, assert_staging_dds_olap_reconcile)", "98 / 98 kiểm thử đạt (63 DDS và 35 OLAP, 0 lỗi)", "PASS"],
-            ["Toàn vẹn DDS (T01 đến T05)", "tests/data-quality/verify_dds_integrity.sql (PK TripKey, 10 FK, 7 Sentinel -1, 3 cờ KPI, khớp 263 vùng đa giác)", "16 / 16 hạng mục đạt (0 dòng vi phạm)", "PASS"],
+            ["Toàn vẹn DDS (T01 đến T06)", "tests/data-quality/verify_dds_integrity.sql (PK TripKey, 10 FK, 7 Sentinel -1, 3 cờ KPI kiểm hai chiều, 263 vùng đa giác, phân phối 10 FK khớp Staging)", "26 / 26 hạng mục đạt (0 dòng vi phạm)", "PASS"],
             [f"Đối soát 3 tầng (R01 đến R{reconcile_count})", "tests/reconciliation/reconcile_staging_to_dds.sql (số dòng, 5 cột tiền tệ, R15 lượt đón và R16 lượt trả)", f"{reconcile_count} / {reconcile_count} luật khớp; lệch tiền lớn nhất ${fmt_dec(max_rev_delta, 4)} (<= $0,01), R15 và R16 lệch 0", "PASS"],
-            ["Kiểm thử hồi quy tự động", "tests/phase3_regression.py (kịch bản A → B → A cho chuyến/vùng/bản đồ, cô lập sample_namespace & dq_rules động Staging, chặn xuất AI thiếu ngày, R15/R16 trên SQL & dbt)", "5 / 5 bài kiểm thử đạt (trên kho tạm độc lập)", "PASS"],
+            ["Kiểm thử hồi quy tự động", "tests/phase3_regression.py (kịch bản A → B → A cho chuyến/vùng/bản đồ, cô lập sample_namespace & dq_rules động Staging, chặn xuất AI thiếu ngày, R15/R16 trên SQL & dbt, khối Mage, tệp ngoài phạm vi, F04, cổng toàn vẹn)", "9 / 9 bài kiểm thử đạt (trên kho tạm độc lập)", "PASS"],
             ["Nạp tăng dần & Bất biến khóa", "Chạy liên tiếp 2 lượt run_phase3_etl.py và kiểm tra SHA-256 TripKey khi nạp lại cưỡng bức", f"Lượt 2 bỏ qua 24/24 tệp trong {fmt_dec(step3a_sec, 2)} giây; 100% TripKey bất biến", "PASS"],
             ["SCD Type 2 & Data Catalog", "scripts/demo_scd2_snapshot.py và dbt docs generate (sinh target/catalog.json và manifest.json)", "SCD2 đóng/mở phiên bản chính xác; Catalog đủ 15 models, 1 snapshot, 98 tests, 4 sources", "PASS"],
             ["Kiểm định Power BI PBIP/PBIX", "Quét tự động schema 16/16 bảng Parquet ↔ TMDL, 21 quan hệ, 96 chỉ số DAX và 81 biểu đồ trên 7 trang", "Khớp cột 100%; 0 trường lỗi, 0 tràn khung, làm mới thực tế thành công trên Power BI Desktop", "PASS"],
@@ -1710,26 +1730,74 @@ def build():
         center_cols={0},
         right_cols={1, 2, 3, 4, 5, 6, 7, 8},
     )
+    day = {(x["year"], x["month"], x["is_weekend"]): x for x in an["ar02_day_mix"]}
+    seg = {(x["year"], x["month"], x["segment"]): x for x in an["ar02_payment_segment"]}
+    ar02 = {x["year"]: x for x in an["ar02_may_vs_june"]}
+
+    def calendar_share(year):
+        """Share of the May -> June trip drop explained by the number of weekdays/weekend days alone."""
+        expected = sum(day[year, 6, w]["days"] * day[year, 5, w]["trips_per_day"] for w in (False, True))
+        return 100.0 * (expected - ar02[year]["may_trips"]) / ar02[year]["delta_trips"]
+
+    def price_effect_without_extremes(year):
+        rpt = {}
+        for month, trips in ((5, ar02[year]["may_trips"]), (6, ar02[year]["june_trips"])):
+            rows = [seg[year, month, name] for name in ("Flex Fare", "Non-Flex")]
+            rpt[month] = sum(x["net_revenue_usd"] - x["extreme_total_usd"] for x in rows) / trips
+        return ar02[year]["may_trips"] * (rpt[6] - rpt[5])
+
+    def musd(value):
+        return f"{'+' if value > 0 else '-'}${fmt_dec(abs(value) / 1e6)} triệu"
+
     add_body(
         doc,
-        "Yếu tố đầu tiên là chênh lệch 1 ngày lịch (Tháng 5 có 31 ngày, Tháng 6 có 30 ngày) tự tạo mức giảm -3,23%; "
-        "khi chuẩn hóa về doanh thu bình quân theo ngày, năm 2024 chỉ giảm -3,32% còn năm 2025 gần như đi ngang "
-        "(-0,89%). Xét từng thành phần, đà giảm sản lượng đầu mùa hè (-4,96% năm 2024 và -5,86% năm 2025) là lực kéo "
-        "chính, làm giảm -$5,24 triệu năm 2024 và -$7,23 triệu năm 2025. Điểm khác biệt giữa hai năm nằm ở hiệu ứng "
-        "giá: năm 2024, RPT giảm từ $28,37 xuống $27,93 kéo giảm thêm -$1,65 triệu; ngược lại năm 2025, RPT tăng từ "
-        "$26,88 lên $27,39 tạo hiệu ứng giá dương +$2,33 triệu (kèm tương tác -$0,14 triệu), giúp bù đắp đáng kể đà "
-        "giảm sản lượng."
+        f"Nguyên nhân thứ nhất là lịch. Tháng 6 ít hơn Tháng 5 một ngày và cơ cấu ngày cũng khác: năm 2024, số ngày "
+        f"thường giảm từ {day[2024, 5, False]['days']} xuống {day[2024, 6, False]['days']}, còn năm 2025 giảm từ "
+        f"{day[2025, 5, False]['days']} xuống {day[2025, 6, False]['days']}. Nếu giữ nguyên số chuyến mỗi ngày của Tháng 5, "
+        f"riêng yếu tố lịch đã giải thích {fmt_dec(calendar_share(2024), 0)}% mức giảm số chuyến năm 2024 và "
+        f"{fmt_dec(calendar_share(2025), 0)}% năm 2025. Phần còn lại là nhu cầu thực giảm nhẹ: năm 2024 mỗi ngày thường gần "
+        f"như không đổi ({fmt_int(day[2024, 5, False]['trips_per_day'])} so với {fmt_int(day[2024, 6, False]['trips_per_day'])} "
+        f"chuyến), năm 2025 giảm từ {fmt_int(day[2025, 5, False]['trips_per_day'])} xuống "
+        f"{fmt_int(day[2025, 6, False]['trips_per_day'])} chuyến. Khi chuẩn hóa theo ngày, doanh thu năm 2024 giảm 3,32% còn "
+        f"năm 2025 chỉ giảm 0,89%."
+    )
+    add_body(
+        doc,
+        f"Nguyên nhân thứ hai là đơn giá, và đây là điểm khác biệt giữa hai năm. Năm 2025, hiệu ứng giá dương "
+        f"{musd(ar02[2025]['price_effect_usd'])} đến từ nhóm cước linh hoạt Flex Fare: RPT của nhóm này tăng từ "
+        f"{fmt_usd(seg[2025, 5, 'Flex Fare']['rpt'])} lên {fmt_usd(seg[2025, 6, 'Flex Fare']['rpt'])}, trong khi các chuyến "
+        f"còn lại gần như đi ngang ({fmt_usd(seg[2025, 5, 'Non-Flex']['rpt'])} so với "
+        f"{fmt_usd(seg[2025, 6, 'Non-Flex']['rpt'])}). Năm 2024, RPT giảm ở cả hai nhóm (Flex Fare từ "
+        f"{fmt_usd(seg[2024, 5, 'Flex Fare']['rpt'])} xuống {fmt_usd(seg[2024, 6, 'Flex Fare']['rpt'])}, nhóm còn lại từ "
+        f"{fmt_usd(seg[2024, 5, 'Non-Flex']['rpt'])} xuống {fmt_usd(seg[2024, 6, 'Non-Flex']['rpt'])}). Các giao dịch bị cờ "
+        f"F04 có ảnh hưởng đáng kể đến hiệu ứng này: khi loại chúng, hiệu ứng giá năm 2024 là "
+        f"{musd(price_effect_without_extremes(2024))} thay vì {musd(ar02[2024]['price_effect_usd'])}, năm 2025 là "
+        f"{musd(price_effect_without_extremes(2025))} thay vì {musd(ar02[2025]['price_effect_usd'])}; chiều tác động không "
+        f"đổi. Dữ liệu TLC không ghi nhận lý do Flex Fare thay đổi đơn giá, nên báo cáo dừng ở mức xác định nguồn biến động."
     )
 
     add_h(doc, "4.5. Động lực Doanh thu mỗi Chuyến 2024 so với 2025, Phí CBD và Bước nhảy Cuối năm (AR-03)", 2)
+    c24 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2024)
+    c25 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2025)
+    sg = {(x["year"], x["segment"]): x for x in an["ar03_component_by_segment"]}
+    share = {y: sg[y, "Flex Fare"]["trip_count"] / (sg[y, "Flex Fare"]["trip_count"] + sg[y, "Non-Flex"]["trip_count"]) for y in (2024, 2025)}
+    gap = {y: sg[y, "Flex Fare"]["rpt"] - sg[y, "Non-Flex"]["rpt"] for y in (2024, 2025)}
+    mix_effect = (share[2025] - share[2024]) * gap[2024]
+    flex_effect = share[2025] * (sg[2025, "Flex Fare"]["rpt"] - sg[2024, "Flex Fare"]["rpt"])
+    other_effect = (1 - share[2025]) * (sg[2025, "Non-Flex"]["rpt"] - sg[2024, "Non-Flex"]["rpt"])
+    rpt_change = c25["rpt_total"] - c24["rpt_total"]
+    assert abs(mix_effect + flex_effect + other_effect - rpt_change) < 0.001
     add_body(
         doc,
-        "Phân rã RPT theo từng khoản thu (Bảng 4.7) chỉ ra hai tác động ngược chiều trong năm 2025: khoản phí tắc "
-        f"nghẽn khu trung tâm mới (cbd_congestion_fee) đóng góp thêm +$0,5295/chuyến (tổng cộng {fmt_usd(cbd_total_usd)} "
-        "trong năm 2025), nhưng RPT chung toàn thành phố vẫn giảm -$0,9239 (-3,32%). Nguyên nhân là kênh cước linh "
-        "hoạt Flex Fare tăng tỷ trọng rất mạnh (đơn giá bình quân thấp hơn khoảng $22,39/chuyến và thường không tách "
-        "tiền tip hay phụ phí congestion), kéo giảm bình quân cước đồng hồ (-$0,8489), tiền tip (-$0,4656) và phụ phí "
-        "tắc nghẽn bang NY (-$0,3475)."
+        f"Tính theo năm, RPT toàn thành phố giảm từ {fmt_usd(c24['rpt_total'])} xuống {fmt_usd(c25['rpt_total'])} "
+        f"({fmt_usd(rpt_change, 4, signed=True)}, tương đương {fmt_pct(100 * rpt_change / c24['rpt_total'], 2, signed=True)}). "
+        f"Mức thay đổi này tách được thành ba phần: tỷ trọng Flex Fare tăng từ {fmt_pct(100 * share[2024])} lên "
+        f"{fmt_pct(100 * share[2025])} số chuyến, là nhóm có đơn giá thấp hơn ({fmt_usd(mix_effect, 2, signed=True)}); đơn "
+        f"giá của chính Flex Fare giảm từ {fmt_usd(sg[2024, 'Flex Fare']['rpt'])} xuống "
+        f"{fmt_usd(sg[2025, 'Flex Fare']['rpt'])} ({fmt_usd(flex_effect, 2, signed=True)}); và các chuyến còn lại tăng nhẹ từ "
+        f"{fmt_usd(sg[2024, 'Non-Flex']['rpt'])} lên {fmt_usd(sg[2025, 'Non-Flex']['rpt'])} "
+        f"({fmt_usd(other_effect, 2, signed=True)}). Phí tắc nghẽn trung tâm mới cbd_congestion_fee đóng góp bình quân "
+        f"+$0,5295/chuyến (tổng {fmt_usd(cbd_total_usd)} trong năm 2025) và là khoản giữ cho RPT của nhóm này không giảm."
     )
     add_body(
         doc,
@@ -1747,8 +1815,6 @@ def build():
         f"hoặc cách hạch toán Flex Fare trong Tháng 12/2025, hệ thống ghi nhận khách quan đúng nguồn biến động này "
         f"thay vì suy đoán theo yếu tố mùa lễ hay sân bay."
     )
-    c24 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2024)
-    c25 = next(x for x in an["ar03_rpt_components_yearly"] if x["year"] == 2025)
     comp_defs = [
         ("Tổng Doanh thu/Chuyến (RPT)", "rpt_total", True),
         ("Tiền cước đồng hồ gốc (fare_amount)", "rpt_fare", True),
@@ -1781,6 +1847,19 @@ def build():
         font_size=9.8,
         right_cols={1, 2, 3},
         bold_rows=None,
+    )
+    add_body(
+        doc,
+        f"Nguồn TLC để trống congestion_surcharge và airport_fee ở 100% chuyến Flex Fare, dù total_amount của nhóm này vẫn "
+        f"cao hơn tổng các khoản được ghi (phần dư {fmt_usd(sg[2024, 'Flex Fare']['avg_residual'])} năm 2024 và "
+        f"{fmt_usd(sg[2025, 'Flex Fare']['avg_residual'])} năm 2025 mỗi chuyến). Vì vậy mức giảm "
+        f"{fmt_usd(c25['rpt_congestion'] - c24['rpt_congestion'], 4, signed=True)} của phụ phí tắc nghẽn bang NY chủ yếu do tỷ "
+        f"trọng Flex Fare tăng; trên các chuyến có ghi nhận, khoản này gần như không đổi "
+        f"({fmt_usd(sg[2024, 'Non-Flex']['avg_congestion_when_recorded'])} so với "
+        f"{fmt_usd(sg[2025, 'Non-Flex']['avg_congestion_when_recorded'])}). Phần dư tăng "
+        f"{fmt_usd(c25['rpt_residual'] - c24['rpt_residual'], 4, signed=True)} cũng bắt nguồn từ đây; việc con số này xấp xỉ "
+        f"phí CBD là trùng hợp, vì phí CBD đã được cộng riêng ở một dòng khác của Bảng 4.7.",
+        bold_prefix="Lưu ý khi đọc phần dư:",
     )
     add_body(
         doc,
@@ -2033,7 +2112,7 @@ def build():
         doc,
         "Biểu đồ thanh ngang bên trái cho thấy quy tắc F03_MISSING_PASSENGER (15,7M lượt) chiếm tỷ trọng lớn nhất "
         "trong nhóm cảnh báo; biểu đồ cột bên phải theo dõi biến động cảnh báo qua 24 tệp tháng (tăng rõ rệt trong năm "
-        "2025 theo đà mở rộng của Flex Fare). Nửa dưới trang hiển thị danh mục 9 quy tắc động từ etl.dq_rules và bảng "
+        "2025 theo đà mở rộng của Flex Fare). Nửa dưới trang hiển thị danh mục 10 quy tắc động từ etl.dq_rules và bảng "
         "lịch sử nạp theo từng tệp từ etl.batch_run (tắt dòng tổng cộng cuối bảng để không cộng trùng khi có các lượt "
         "nạp lại), chốt lại bằng khung tóm tắt vận hành ở đáy trang."
     )
@@ -2044,8 +2123,10 @@ def build():
         doc,
         "Trang 7 đưa kết quả học máy và AI tạo sinh trực tiếp vào môi trường Power BI mà vẫn tách độc lập khỏi các "
         "bảng nghiệp vụ (Hình 5.8). Hai bộ lọc Phạm vi địa lý (Toàn NYC và 5 quận) và Giai đoạn dữ liệu điều khiển "
-        "4 thẻ KPI: dự báo doanh thu 30 ngày đầu tháng 01/2026 đạt $98,00M, dự báo sản lượng 4M chuyến (3.966.226 "
-        "chuyến), sai số kiểm định Q4/2025 wMAPE 6,73% và 22 ngày biến động bất thường trong hai năm 2024 và 2025."
+        f"4 thẻ KPI: dự báo doanh thu 30 ngày đầu tháng 01/2026 đạt ${fmt_dec(ai_all['forecast_30d_revenue_usd'] / 1e6)}M, "
+        f"dự báo sản lượng 4M chuyến ({fmt_int(ai_all['forecast_30d_trips'])} chuyến), sai số kiểm định Q4/2025 wMAPE "
+        f"{fmt_dec(ai_all['revenue_q4_wmape_pct'])}% và {ai_all['anomaly_days_detected']} ngày biến động bất thường trong "
+        f"hai năm 2024 và 2025."
     )
     add_figure(
         doc,
@@ -2057,8 +2138,8 @@ def build():
     add_body(
         doc,
         "Biểu đồ đường trung tâm nối liền chuỗi doanh thu thực tế 731 ngày (màu xanh đại dương) với đường dự báo ML "
-        "30 ngày đầu năm 2026 (màu xanh ngọc, kèm dải tin cậy 90% trong Tooltip). Phía dưới gồm bảng chi tiết các ngày "
-        "biến động bất thường kèm điểm Z-score và nguyên nhân sự kiện (lễ Giáng sinh, Lễ Tạ ơn, bão tuyết), đặt cạnh "
+        "30 ngày đầu năm 2026 (màu xanh ngọc, kèm dải sai số xấp xỉ 90% trong Tooltip). Phía dưới gồm bảng chi tiết các ngày "
+        "biến động bất thường kèm điểm Z-score và nhãn ngày lễ khi trùng lịch, đặt cạnh "
         "kho lưu trữ đủ 18 bản tóm tắt điều hành sinh từ gemini_api (cố định không lọc slicer để tiện tra cứu chéo), "
         "cùng khung tóm tắt đáy trang tích hợp nút mở ứng dụng Streamlit Gemini AI."
     )
@@ -2125,7 +2206,7 @@ def build():
     )
     add_bullet(doc, "Kho Tóm tắt Điều hành AI (ai/generate_executive_summaries.py): Sinh trực tiếp 18/18 bản tóm tắt tiếng Việt cho đủ ma trận Năm (Toàn bộ, 2024, 2025) x Quận (Toàn NYC và 5 Quận) bằng mô hình gemini-3.5-flash-lite (18/18 thành công qua API, 0 fallback), lưu vào ai_executive_summary.parquet cho Trang 1 và Trang 7.")
     add_bullet(doc, "Ứng dụng Streamlit AI Copilot 4 Tab (ai/app.py, Hình 5.10): Cho phép người dùng đặt câu hỏi tiếng Việt về KPI, chẩn đoán AR-01/02/03, kiểm toán chất lượng dữ liệu và dự báo ML; áp dụng kiểm soát Prompt Injection (bọc thẻ <user_question>, danh sách tham số hợp lệ, giới hạn 600 ký tự, không lộ khóa API) kèm khung JSON Anti-Hallucination Audit Trail công khai số liệu lát cắt đang chọn trên thanh lọc bên trái (ở Hình 5.10 đang để bộ lọc mặc định cả hai năm 2024 đến 2025 nên phí CBD bình quân tính trên toàn bộ 89,89 triệu chuyến là $0,287/chuyến; khi chọn lọc riêng năm 2025 chỉ số này tương ứng $0,53/chuyến).")
-    add_bullet(doc, f"Mô hình ML Dự báo 30 ngày đầu 2026 và Phát hiện Bất thường (ai/forecast_and_anomaly.py): Kết hợp hồi quy Ridge (thành phần mùa vụ, lịch lễ Mỹ và độ trễ tự hồi quy lag 1/7/14/28, rolling 7/28) với IsolationForest và Z-score phần dư (|Z| >= 2,2) trên chuỗi 731 ngày. Hệ thống sử dụng sai số có trọng số wMAPE (tránh méo mẫu số nhỏ của MAPE chuẩn trên quận ít chuyến như Staten Island: wMAPE {fmt_dec(ai_si['revenue_q4_wmape_pct'])}% thay vì MAPE {fmt_dec(ai_si['revenue_q4_mape_pct'])}%) và báo cáo cả kiểm định đệ quy 30 ngày thực (Tháng 12/2025) song song Backtest Q4/2025 1-step (Bảng 5.2).")
+    add_bullet(doc, f"Mô hình ML Dự báo 30 ngày đầu 2026 và Phát hiện Bất thường (ai/forecast_and_anomaly.py): Kết hợp hồi quy Ridge (thành phần mùa vụ, lịch lễ Mỹ và độ trễ tự hồi quy lag 1/7/14/28, rolling 7/28) với IsolationForest và Z-score phần dư (|Z| >= 2,2) trên chuỗi 731 ngày. Hệ thống sử dụng sai số có trọng số wMAPE (tránh méo mẫu số nhỏ của MAPE chuẩn trên quận ít chuyến như Staten Island: wMAPE {fmt_dec(ai_si['revenue_q4_wmape_pct'])}% thay vì MAPE {fmt_dec(ai_si['revenue_q4_mape_pct'])}%) và báo cáo cả kiểm định đệ quy 30 ngày thực (Tháng 12/2025) song song Backtest Q4/2025 1-step (Bảng 5.2). Dải sai số của dự báo 30 ngày được tính bằng ±1,645 x RMSE của kiểm định đệ quy 30 ngày, thay vì phần dư 1 bước vốn nhỏ hơn nhiều; doanh thu bị cờ F04 được loại trước khi huấn luyện.")
 
     t52_rows = []
     for scope in ["Toàn NYC", "Manhattan", "Queens", "Brooklyn", "Bronx", "Staten Island"]:
@@ -2154,14 +2235,18 @@ def build():
     add_body(
         doc,
         f"Mô hình dự báo 30 ngày đầu tháng 01/2026 toàn NYC đạt {fmt_usd(ai_all['forecast_30d_revenue_usd'])} "
-        f"(khoảng $98,00 triệu) và {fmt_int(ai_all['forecast_30d_trips'])} chuyến (Q4/2025 1-step wMAPE "
-        f"{fmt_dec(ai_all['revenue_q4_wmape_pct'])}%, Trips wMAPE {fmt_dec(ai_all['trips_q4_wmape_pct'])}%; kiểm chứng "
-        f"đệ quy 30 ngày tháng 12/2025 đạt wMAPE {fmt_dec(ai_all['revenue_dec_30d_recursive_wmape_pct'])}% do nhiễu "
-        f"mùa lễ Giáng sinh). Thuật toán phát hiện {ai_all['anomaly_days_detected']} ngày biến động bất thường trùng "
-        f"khớp các sự kiện có thật tại New York: bão tuyết 13/02/2024 (Z = -4,34), tăng đột biến dịp Valentine "
-        f"14/02/2024 (Z = +4,18), đêm Giáng sinh 24/12/2024 (Z = -4,43) và 24/12/2025 (Z = -3,54), Lễ Tạ ơn 28/11/2024 "
-        f"(Z = -3,73) và 27/11/2025 (Z = -4,41), Ngày bầu cử Mỹ 05/11/2024 (Z = -3,11) và ngày nhậm chức kết hợp Lễ "
-        f"MLK 20/01/2025 (Z = +4,31)."
+        f"(khoảng ${fmt_dec(ai_all['forecast_30d_revenue_usd'] / 1e6)} triệu) và {fmt_int(ai_all['forecast_30d_trips'])} "
+        f"chuyến (Q4/2025 1-step wMAPE {fmt_dec(ai_all['revenue_q4_wmape_pct'])}%, Trips wMAPE "
+        f"{fmt_dec(ai_all['trips_q4_wmape_pct'])}%; kiểm chứng đệ quy 30 ngày tháng 12/2025 có wMAPE "
+        f"{fmt_dec(ai_all['revenue_dec_30d_recursive_wmape_pct'])}%, một phần do Tháng 12/2025 có bước nhảy đơn giá Flex Fare "
+        f"nêu tại mục 4.5). Thuật toán phát hiện {ai_all['anomaly_days_detected']} ngày biến động bất thường. Các ngày trùng "
+        f"dịp lễ gồm {anom('2024-11-28')} và {anom('2025-11-27')} (Lễ Tạ ơn), {anom('2024-12-24')} và {anom('2025-12-24')} "
+        f"(trước Giáng sinh). Những ngày biến động mạnh khác như {anom('2024-02-13')}, {anom('2024-02-14')} và "
+        f"{anom('2024-11-05')} chỉ được ghi nhận là chưa xác định nguyên nhân, vì bộ dữ liệu không có biến thời tiết hay sự "
+        f"kiện để kiểm chứng. Ngày 20/01/2025 cho thấy "
+        f"vai trò của bước lọc F04: doanh thu ghi nhận tăng vọt hoàn toàn do một giao dịch "
+        f"{fmt_usd(ext[0]['total_amount_usd'])}, còn số chuyến trong ngày ở mức bình thường, nên ngày này không bị xem là bất "
+        f"thường."
     )
 
     add_h(doc, "5.4. Đối soát Chỉ số Giữa DuckDB và Power BI cùng Khuyến nghị Quản trị", 2)
@@ -2177,7 +2262,7 @@ def build():
     add_bullet(doc, "Chuẩn hóa dữ liệu đầu vào kênh Flex Fare: Yêu cầu các nền tảng đặt xe theo cước linh hoạt (payment_type = 0) truyền đầy đủ passenger_count, RatecodeID và tách bạch tiền tip nhằm khắc phục tình trạng thiếu dữ liệu đang chiếm 23,83% lưu lượng năm 2025.")
     add_bullet(doc, "Phân bổ lại đội xe theo tốc độ tăng trưởng và biên doanh thu: Tăng cường xe tại Brooklyn (tăng +194,6% số chuyến) trong khung giờ cao điểm từ 10h đến 24h, đồng thời duy trì mật độ phục vụ ổn định tại hai sân bay JFK và LaGuardia (Queens) nơi RPT cao gấp gần 3 lần Manhattan.")
     add_bullet(doc, "Chuẩn hóa công thức KPI gia quyền và lọc nhiễu GPS: Áp dụng thống nhất công thức Tip % gia quyền, Tốc độ gia quyền và cờ is_speed_eligible trong mọi báo cáo vận hành định kỳ để tránh kết luận sai từ ngoại lệ cước nhỏ và lỗi GPS.")
-    add_bullet(doc, "Vận hành giám sát chất lượng dữ liệu hàng tháng: Theo dõi định kỳ Trang 6 Audit DQ gắn với lịch CRON 0 2 5 * * để phát hiện sớm biến động bất thường ở nhóm quy tắc A01 đến A03 và F01 đến F03 theo từng nhà cung cấp thiết bị ngay khi NYC TLC công bố tệp mới.")
+    add_bullet(doc, "Vận hành giám sát chất lượng dữ liệu hàng tháng: Theo dõi định kỳ Trang 6 Audit DQ gắn với lịch CRON 0 2 5 * * để phát hiện sớm biến động bất thường ở nhóm quy tắc A01 đến A03 và F01 đến F04 theo từng nhà cung cấp thiết bị ngay khi NYC TLC công bố tệp mới.")
 
     # ==========================================================================
     # CHƯƠNG 6. KẾT LUẬN, HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN
@@ -2190,15 +2275,15 @@ def build():
         f"Đồ án đã hoàn thành toàn bộ mục tiêu thiết kế, triển khai và kiểm chứng hệ thống Kho dữ liệu và Trí tuệ "
         f"Kinh doanh cho tập dữ liệu NYC Yellow Taxi năm 2024 đến 2025. Về hạ tầng dữ liệu, hệ thống 4 tầng (DuckDB "
         f"2.0.1, dbt-duckdb, Mage.ai và Power BI PBIP v4.2/v4.0) xử lý ổn định {fmt_int(raw_total_rows)} bản ghi với "
-        f"khóa TripKey xác định 100%, cơ chế nạp tăng dần tầng Staging theo (is_current, load_config) bỏ qua 24/24 "
+        f"khóa TripKey xác định 100%, cơ chế nạp tăng dần tầng Staging theo (SHA-256, load_config) bỏ qua 24/24 "
         f"tệp không đổi trong {fmt_dec(step3a_sec, 2)} giây và độ lệch đối soát tài chính lớn nhất chỉ "
         f"{fmt_usd(max_rev_delta, 4)} (dưới ngưỡng <= $0,01)."
     )
     add_body(
         doc,
         f"Về kiểm định và phân tích, hệ thống đáp ứng đầy đủ 13/13 yêu cầu nghiệp vụ (BR-01 đến BR-08 và AR-01 đến "
-        f"AR-05) với 98/98 bài kiểm thử dbt, 16/16 kiểm tra toàn vẹn DDS, {reconcile_count}/{reconcile_count} luật "
-        f"đối soát giữa Staging, DDS và OLAP (gồm R15 lượt đón và R16 lượt trả lệch 0) và 5/5 kiểm thử hồi quy đạt; "
+        f"AR-05) với 98/98 bài kiểm thử dbt, 26/26 kiểm tra toàn vẹn DDS, {reconcile_count}/{reconcile_count} luật "
+        f"đối soát giữa Staging, DDS và OLAP (gồm R15 lượt đón và R16 lượt trả lệch 0) và 9/9 kiểm thử hồi quy đạt; "
         f"9 truy vấn 5 phép toán OLAP trên các bảng tổng hợp sẵn chạy trong {fmt_dec(min_ms)} đến {fmt_dec(max_ms)} "
         f"ms. Toàn bộ kết quả được trực quan hóa trên 7 trang Power BI Executive Dashboard (20 bảng, 21 quan hệ, 96 "
         f"chỉ số DAX, 81 biểu đồ, dim_date Mark as Date Table, Drill-through và khung tóm tắt động từng trang) cùng "
@@ -2212,7 +2297,9 @@ def build():
         "tuần tự (block_run_limit = 1) và tầng DDS/OLAP hiện dựng lại toàn phần thay vì cập nhật tăng dần từng ngày. "
         "Về phạm vi dữ liệu, hệ thống mới tập trung vào Yellow Taxi năm 2024 đến 2025 nên chưa phản ánh tương quan "
         "cạnh tranh với xe công nghệ (HVFHV: Uber/Lyft) và Green Taxi; ngoài ra độ chính xác dự báo đệ quy 30 ngày "
-        "vào mùa lễ lớn còn chịu sai số khi thiếu biến thời tiết và lịch sự kiện đặc biệt.",
+        "vào mùa lễ lớn còn chịu sai số khi thiếu biến thời tiết và lịch sự kiện đặc biệt. Bảng lịch sử SCD Type 2 "
+        "snap_dim_location mới dùng để lưu vết, chưa được bảng Fact tham chiếu theo thời điểm; trên Power BI, doanh thu "
+        "theo ngày mới chi tiết tới cấp quận và cơ cấu thanh toán chưa xem được theo từng khu vực.",
         bold_prefix="Hạn chế hiện tại:",
     )
     add_body(
@@ -2276,7 +2363,7 @@ def build():
             ".\\.venv\\Scripts\\Activate.ps1",
             "pip install -r requirements.txt",
             "Copy-Item config\\.env.example .env",
-            "# 2. Chạy ETL 9 bước (89,89 triệu dòng), OLAP Analytics, kiểm chứng SCD Type 2 và 5 bài kiểm thử hồi quy",
+            "# 2. Chạy ETL 9 bước (89,89 triệu dòng), OLAP Analytics, kiểm chứng SCD Type 2 và 9 bài kiểm thử hồi quy",
             ".\\.venv\\Scripts\\python.exe etl\\python\\run_phase3_etl.py",
             ".\\.venv\\Scripts\\python.exe etl\\python\\run_phase3_olap_analytics.py",
             ".\\.venv\\Scripts\\python.exe scripts\\demo_scd2_snapshot.py",
@@ -2289,8 +2376,7 @@ def build():
             "powershell -ExecutionPolicy Bypass -File .\\scripts\\start_mage_local.ps1",
             ".\\.venv\\Scripts\\python.exe -m dbt.cli.main docs generate --project-dir etl\\dbt_taxi --profiles-dir etl\\dbt_taxi",
             ".\\.venv\\Scripts\\python.exe -m dbt.cli.main docs serve --project-dir etl\\dbt_taxi --profiles-dir etl\\dbt_taxi --port 8085",
-            "# 5. Tái tạo dự án Power BI .pbip → mở bằng Power BI Desktop → Refresh → Save .pbix",
-            ".\\.venv\\Scripts\\python.exe scripts\\build_powerbi_project.py",
+            "# 5. Mở dashboards\\powerbi\\NYC_Taxi_BI_Nhom08.pbip bằng Power BI Desktop → chỉnh ExportFolderPath → Refresh → Save .pbix",
         ],
     )
 

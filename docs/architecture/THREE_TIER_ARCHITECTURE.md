@@ -25,7 +25,7 @@ Tài liệu này đặc tả kiến trúc tổng thể cho hệ thống Kho dữ
 │  │ CONTROL, METADATA & AUDIT DQ LAYER (Schema: etl)                                        │  │
 │  │  • etl.metadata     (source_name, lset, cet) — Watermark nạp incremental theo Seminar 2 │  │
 │  │  • etl.batch_run    (batch_id, stage_name, lset, cet, sha256, status, rows_read/loaded) │  │
-│  │  • etl.dq_rules     (9 quy tắc DQ động nhóm R/A/F, Severity 1–5, is_enabled)            │  │
+│  │  • etl.dq_rules     (10 quy tắc DQ động nhóm R/A/F, Severity 1–5, is_enabled)           │  │
 │  │  • etl.dq_audit_log (Nhật ký tổng hợp 2 nhánh Reject Sev 4–5 & Suspect Sev 1–3)         │  │
 │  └─────────────────────────────────────────────────────────────────────────────────────────┘  │
 │                                              │                                                │
@@ -86,7 +86,7 @@ Hệ thống đọc **trực tiếp** từ 30 tệp nguồn gốc đã kiểm ch
 Áp dụng trực tiếp mẫu **Seminar Topic 2** kết hợp khung Kiểm toán DQ đa mức (`Severity 1–5`):
 - **`etl.metadata(source_name VARCHAR PRIMARY KEY, lset TIMESTAMP, cet TIMESTAMP)`:** Lưu mốc thời gian chiết xuất thành công gần nhất (`lset`) và hiện tại (`cet`), tự động cấp phát cho năm mới (`2026+`) và chỉ tiến watermark khi thực sự có tệp được nạp (`files_processed > 0`).
 - **`etl.batch_run`:** Ghi nhật ký chi tiết theo từng tệp nguồn kèm `stage_name`, `lset`, `cet`, mã băm `SHA-256`, số dòng đọc/nạp/cách ly, tổng `total_amount`, trạng thái `RUNNING / SUCCESS / FAILED` và thông báo lỗi.
-- **`etl.dq_rules`:** Bảng tham số 9 quy tắc DQ động (nhóm `R` Cách ly cứng, `A` Ngoại lệ vận hành, `F` Tài chính & Trường thiếu; mức độ `Severity 1–5`, cờ `is_enabled`) do khối `load_stage_trips.py` đọc trực tiếp từ DuckDB mỗi lần chạy.
+- **`etl.dq_rules`:** Bảng tham số 10 quy tắc DQ động (nhóm `R` Cách ly cứng, `A` Ngoại lệ vận hành, `F` Tài chính & Trường thiếu; mức độ `Severity 1–5`, cờ `is_enabled`) do khối `load_stage_trips.py` đọc trực tiếp từ DuckDB mỗi lần chạy.
 - **`etl.dq_audit_log`:** Tổng hợp kết quả kiểm toán theo từng mẻ nạp cho cả 2 nhánh **Reject (`Severity 4–5`)** và **Suspect (`Severity 1–3`)**, xuất Parquet phục vụ Trang 6 Power BI.
 
 ### 2.3. Tier 2: Tầng Trung gian Staging (Schema `stage` trong DuckDB)
@@ -117,7 +117,7 @@ Triển khai ngay trong dự án **dbt** (`models/olap/*.sql`, `materialized='ta
 Do DuckDB sử dụng cơ chế **Single-Writer Lock** (cảnh báo mục 5, Seminar Topic 1) và Power BI Desktop hỗ trợ đọc tệp Parquet cực nhanh mà không cần cài thêm ODBC driver:
 - Khối cuối cùng trong pipeline **Mage.ai** là **Data Exporter (Python)** chạy lệnh DuckDB:
   `COPY (SELECT * FROM <schema.table>) TO 'data/exports/parquet/<name>.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);`
-- Xuất **20 tệp** vào `data/exports/parquet/`: 7 bảng `dds.Dim_*`, `dim_year_month`, 3 bảng `olap.cube_*`, 4 bảng tổng hợp (`agg_revenue_location_vendor_hourly`, `agg_revenue_daily_borough_vendor`, `agg_routes_monthly`, `agg_zone_spatial`), 3 bảng kiểm toán cô lập (`etl_batch_run`, `etl_dq_audit_log`, `etl_dq_rules`) và 2 tệp GIS (`taxi_zones_wgs84.geojson` + `taxi_zones_wgs84.topojson`).
+- Xuất **22 tệp** vào `data/exports/parquet/`: 7 bảng `dds.Dim_*`, `dim_year_month`, 3 bảng `olap.cube_*`, 4 bảng tổng hợp (`agg_revenue_location_vendor_hourly`, `agg_revenue_daily_borough_vendor`, `agg_routes_monthly`, `agg_zone_spatial`), 3 bảng kiểm toán cô lập (`etl_batch_run`, `etl_dq_audit_log`, `etl_dq_rules`), 2 bảng AI (`ai_executive_summary`, `ai_daily_forecast_anomaly`) và 2 tệp GIS (`taxi_zones_wgs84.geojson` + `taxi_zones_wgs84.topojson`).
 - **Power BI Desktop** kết nối trực tiếp qua **Get Data → File → Parquet** (chế độ Import siêu nhẹ, nén cột sẵn, không bao giờ xung đột khóa file `.duckdb` khi ETL đang chạy).
 
 ---

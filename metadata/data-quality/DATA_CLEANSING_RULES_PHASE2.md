@@ -26,7 +26,7 @@ Tài liệu này quy định bộ quy tắc làm sạch và kiểm soát chất 
 ## 2. Chi tiết Quy tắc Xử lý
 
 ### 2.1. Lớp 1 — Cách ly vật lý (`stage.quarantine_tripdata`, `Reject · Severity 4–5`) & Bảng Quy tắc động `etl.dq_rules`
-Toàn bộ 9 quy tắc DQ (3 quy tắc **Reject** mức độ `4–5` nhóm `R` và 6 quy tắc **Suspect** mức độ `1–3` nhóm `A/F`) được quản trị động trong bảng `etl.dq_rules(rule_code, rule_name, rule_group, severity_level, action, threshold_value, is_enabled)` và ghi nhận số lượng vi phạm theo từng mẻ tệp vào `etl.dq_audit_log` (phục vụ Trang 6 Power BI).
+Toàn bộ 10 quy tắc DQ (3 quy tắc **Reject** mức độ `4–5` nhóm `R` và 7 quy tắc **Suspect** mức độ `1–3` nhóm `A/F`) được quản trị động trong bảng `etl.dq_rules(rule_code, rule_name, rule_group, severity_level, action, threshold_value, is_enabled)` và ghi nhận số lượng vi phạm theo từng mẻ tệp vào `etl.dq_audit_log` (phục vụ Trang 6 Power BI). Cột `action` quyết định nhánh xử lý, nên đổi `SUSPECT` thành `REJECT` sẽ đưa dòng vi phạm vào `stage.quarantine_tripdata`. Quy tắc `F04_EXTREME_TOTAL` (`total_amount_usd > 10000`) gắn cờ 9 chuyến lỗi ghi nhận giá trị.
 Ba quy tắc cách ly cứng (`Reject`):
 1. **`R01_OUTSIDE_SCOPE` — `pickup_outside_2024_2025_scope` (`Severity 5`, 59 dòng):** `tpep_pickup_datetime < SCOPE_START_DATE` (`2024-01-01`) hoặc `>= SCOPE_END_DATE` (`2026-01-01`) hoặc `NULL`.
 2. **`R02_DROPOFF_BEFORE_PICKUP` — `dropoff_before_pickup` (`Severity 5`, 3.810 dòng):** `tpep_dropoff_datetime < tpep_pickup_datetime` hoặc `tpep_dropoff_datetime IS NULL`.
@@ -58,6 +58,6 @@ Ba quy tắc cách ly cứng (`Reject`):
 | **Tổng doanh thu (`Total_Revenue` – Net)** | `SUM(total_amount_usd)` | Bảo toàn đối soát Staging ↔ DDS (`sai số <= 0,01 USD`). |
 | **Doanh thu gộp (`Gross_Revenue`)** | `SUM(total_amount_usd) FILTER (WHERE total_amount_usd > 0)` | Tách riêng khỏi các giao dịch hoàn/hủy âm. |
 | **Tỷ lệ Tip gia quyền (`Weighted_Tip_Pct`)** | `100.0 * SUM(tip_amount_usd) / SUM(fare_amount_usd)` (trên `is_tip_eligible`) | `is_tip_eligible`: `PaymentTypeID = 1` (Credit Card), `fare_amount_usd > 0`, `tip_amount_usd >= 0`. Khắc phục triệt để sai số outlier `>100%` từ chuyến `fare=$0.01`; bổ sung **Median Tip % (`PERCENTILE_CONT(0.5)`)** trong báo cáo đối chiếu. |
-| **Tốc độ gia quyền (`Weighted_Speed_MPH`)** | `SUM(trip_distance_miles) / (SUM(duration_seconds) / 3600.0)` (trên `is_speed_eligible`) | `is_speed_eligible`: `trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0`. Cộng dồn chính xác ở mọi cấp lát cắt OLAP/Power BI. |
+| **Tốc độ gia quyền (`Weighted_Speed_MPH`)** | `SUM(trip_distance_miles) / (SUM(duration_seconds) / 3600.0)` (trên `is_speed_eligible`) | `is_speed_eligible`: `trip_distance_miles > 0 AND duration_seconds > 0` và không bị cờ `A01` (mặc định 80 mph). Cộng dồn chính xác ở mọi cấp lát cắt OLAP/Power BI. |
 | **Cự ly trung bình sạch (`Avg_Clean_Distance`)** | `SUM(trip_distance_miles) / COUNT(*)` (trên `is_speed_eligible`) | Loại bỏ hoàn toàn ngoại lệ nhảy GPS (ví dụ ~398.608 dặm) làm méo quãng đường bình quân. |
-| **Doanh thu TB chuyến hợp lệ** | `AVG(total_amount_usd) FILTER (WHERE is_valid_for_kpi)` | `is_valid_for_kpi`: `total_amount_usd > 0 AND is_speed_eligible`. |
+| **Doanh thu TB chuyến hợp lệ** | `AVG(total_amount_usd) FILTER (WHERE is_valid_for_kpi)` | `is_valid_for_kpi`: `total_amount_usd > 0 AND is_speed_eligible` và không bị cờ `F04_EXTREME_TOTAL`. |

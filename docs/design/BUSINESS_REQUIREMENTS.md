@@ -70,11 +70,11 @@ Tài liệu này đặc tả đầy đủ các yêu cầu phân tích nghiệp v
 - **Mục tiêu:** Đánh giá hành vi tip và hiệu suất lưu thông trên từng `RateCode` (Standard, JFK, Newark, Negotiated...).
 - **Công thức chuẩn (DuckDB / DAX):**
   - **Tỷ lệ Tip trung bình (%):**
-    `Avg_Tip_Pct = AVG(100.0 * tip_amount_usd / fare_amount_usd) FILTER (WHERE is_tip_eligible)`
+    `Weighted_Tip_Pct = 100.0 * SUM(tip_amount_usd) / SUM(fare_amount_usd)` trên `is_tip_eligible` (gia quyền, tránh ngoại lệ `fare = $0.01`)
     với `is_tip_eligible = (PaymentTypeID = 1 AND fare_amount_usd > 0 AND tip_amount_usd >= 0)` (bắt buộc lọc thẻ tín dụng vì tiền mặt không ghi nhận tip trên đồng hồ TPEP).
   - **Tốc độ trung bình (mph):**
-    `Avg_Speed_MPH = AVG(speed_mph) FILTER (WHERE is_speed_eligible)`
-    với `speed_mph = trip_distance_miles / (duration_seconds / 3600.0)` và `is_speed_eligible = (trip_distance_miles > 0 AND duration_seconds > 0 AND speed_mph <= 80.0)`.
+    `Weighted_Speed_MPH = SUM(trip_distance_miles) / (SUM(duration_seconds) / 3600.0)` trên `is_speed_eligible`
+    với `speed_mph = trip_distance_miles / (duration_seconds / 3600.0)` và `is_speed_eligible = (trip_distance_miles > 0 AND duration_seconds > 0 AND không bị cờ A01)`, ngưỡng mặc định 80 mph trong `etl.dq_rules`.
   - Luôn hiển thị kèm mẫu số (`Tip_Eligible_Trips`, `Speed_Eligible_Trips`) cạnh hai giá trị trung bình để đảm bảo minh bạch thống kê.
 
 ### AR-02 (Nâng cao 2): So sánh Doanh thu Tháng 5 với Tháng 6 & Giải thích nguyên nhân gốc rễ
