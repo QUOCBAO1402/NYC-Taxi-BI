@@ -9,7 +9,7 @@ table dim_borough
 		summarizeBy: none
 		sourceColumn: borough_order
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		lineageTag: 06f25c03-62af-5d19-a905-217936f02895
 		summarizeBy: none
@@ -26,3 +26,4 @@ table dim_borough
 				    })
 				in
 				    Source
+

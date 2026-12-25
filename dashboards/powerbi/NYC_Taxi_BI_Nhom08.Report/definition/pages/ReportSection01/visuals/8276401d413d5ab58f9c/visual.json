@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "8276401d413d5ab58f9c",
   "position": {
-    "x": 1066,
-    "y": 186,
-    "z": 12000,
+    "x": 1054,
+    "y": 710,
+    "z": 16000,
     "height": 24,
-    "width": 192,
-    "tabOrder": 12000
+    "width": 204,
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "actionButton",
-    "drillFilterOtherVisuals": true,
     "objects": {
       "icon": [
         {
@@ -55,7 +54,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#12355B'"
                     }
                   }
                 }
@@ -138,7 +137,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3B6FD4'"
+                      "Value": "'#4A7BD0'"
                     }
                   }
                 }
@@ -148,13 +147,6 @@
               "expr": {
                 "Literal": {
                   "Value": "1D"
-                }
-              }
-            },
-            "roundEdge": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
                 }
               }
             }
@@ -239,6 +231,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

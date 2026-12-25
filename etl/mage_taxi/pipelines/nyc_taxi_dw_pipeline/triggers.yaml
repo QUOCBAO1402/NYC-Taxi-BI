@@ -1,15 +1,17 @@
 triggers:
-- envs: []
-  last_enabled_at: null
+- description: null
+  envs: []
+  last_enabled_at: 2026-12-25 04:31:26.898624+00:00
   name: monthly_tlc_incremental_refresh
   pipeline_uuid: nyc_taxi_dw_pipeline
-  schedule_interval: '0 2 5 * *'
+  schedule_interval: 0 2 5 * *
   schedule_type: time
   settings:
     allow_blocks_to_fail: false
   sla: null
   start_time: '2026-12-01 00:00:00+00:00'
-  status: inactive
+  status: active
+  token: null
   variables:
     force_reload: false
 - envs: []

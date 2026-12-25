@@ -32,7 +32,7 @@ table etl_dq_rules
 		summarizeBy: none
 		sourceColumn: action
 
-	column 'Ngưỡng'
+	column Ngưỡng
 		dataType: double
 		lineageTag: 82df98bf-9d2d-5c43-863a-9be4d7588693
 		summarizeBy: none
@@ -50,6 +50,23 @@ table etl_dq_rules
 		summarizeBy: none
 		sourceColumn: is_enabled
 
+	column rule_group
+		dataType: string
+		lineageTag: 80ff341f-0969-492e-8c2b-8827c5a75fcc
+		summarizeBy: none
+		sourceColumn: rule_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 270fe334-fd8f-44fe-82b6-9a0b87db82a5
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
 	partition etl_dq_rules = m
 		mode: import
 		source =
@@ -58,3 +75,4 @@ table etl_dq_rules
 				    AddedGrpVi = Table.AddColumn(Source, "rule_group_vi", each if [rule_group] = "R" then "R — Cách ly cứng" else if [rule_group] = "A" then "A — Ngoại lệ vận hành" else "F — Tài chính & Trường thiếu", type text)
 				in
 				    AddedGrpVi
+

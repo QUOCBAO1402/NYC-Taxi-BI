@@ -39,7 +39,7 @@ table etl_batch_run
 		summarizeBy: none
 		sourceColumn: source_file
 
-	column 'SHA-256'
+	column SHA-256
 		dataType: string
 		isHidden
 		lineageTag: 62c8194c-7ea1-5f23-b7cb-ad639340bf85
@@ -112,6 +112,32 @@ table etl_batch_run
 		summarizeBy: none
 		sourceColumn: completed_at
 
+	column lset
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0314ab80-6b11-43d6-9d74-3e0b7ae6a9e1
+		summarizeBy: none
+		sourceColumn: lset
+
+		annotation SummarizationSetBy = Automatic
+
+	column cet
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fb136907-2864-477a-b09d-bc0485991ccc
+		summarizeBy: none
+		sourceColumn: cet
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_message
+		dataType: string
+		lineageTag: 4d1b3b1f-623c-4341-bf2d-90f6dd71d9d0
+		summarizeBy: none
+		sourceColumn: error_message
+
+		annotation SummarizationSetBy = Automatic
+
 	partition etl_batch_run = m
 		mode: import
 		source =
@@ -120,3 +146,4 @@ table etl_batch_run
 				    AddedFileYM = Table.AddColumn(Source, "file_ym", each if [source_file_year] <> null and [source_file_month] <> null then Text.From([source_file_year]) & "-" & Text.PadStart(Text.From([source_file_month]), 2, "0") else "Lookup/GIS", type text)
 				in
 				    AddedFileYM
+

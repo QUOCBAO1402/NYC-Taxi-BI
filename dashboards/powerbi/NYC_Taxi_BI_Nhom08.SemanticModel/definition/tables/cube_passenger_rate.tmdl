@@ -8,14 +8,14 @@ table cube_passenger_rate
 		summarizeBy: none
 		sourceColumn: date_level
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: be508a6a-6f92-5b76-9a16-be6c8df1d8a5
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 859c5e84-59c1-5620-a731-4a7297bab621
@@ -28,13 +28,6 @@ table cube_passenger_rate
 		lineageTag: fae326c2-82b6-5d6f-927f-079f21539bd7
 		summarizeBy: none
 		sourceColumn: year_month_key
-
-	column 'Quận'
-		dataType: string
-		isHidden
-		lineageTag: 1db43ca1-a2b7-5eb7-a9ca-c6b9e5f80ece
-		summarizeBy: none
-		sourceColumn: borough_vi
 
 	column pax_order
 		dataType: int64
@@ -91,20 +84,6 @@ table cube_passenger_rate
 		summarizeBy: sum
 		sourceColumn: tip_eligible_trips
 
-	column tip_eligible_tip_sum
-		dataType: double
-		isHidden
-		lineageTag: e031c9a5-f8ff-5697-bad3-11f8cbc05837
-		summarizeBy: sum
-		sourceColumn: tip_eligible_tip_sum
-
-	column tip_eligible_fare_sum
-		dataType: double
-		isHidden
-		lineageTag: 9cd60335-ac23-571c-9fc8-4cd8543ad01b
-		summarizeBy: sum
-		sourceColumn: tip_eligible_fare_sum
-
 	column tip_pct_sum
 		dataType: double
 		isHidden
@@ -118,20 +97,6 @@ table cube_passenger_rate
 		lineageTag: 412118c5-f563-5b8c-b0d1-dc421309c24c
 		summarizeBy: sum
 		sourceColumn: speed_eligible_trips
-
-	column speed_eligible_distance_sum
-		dataType: double
-		isHidden
-		lineageTag: 0c2628b2-c278-51f3-8410-426bd93cf734
-		summarizeBy: sum
-		sourceColumn: speed_eligible_distance_sum
-
-	column speed_eligible_duration_sec_sum
-		dataType: double
-		isHidden
-		lineageTag: 0a2c3c69-df91-5929-905f-3137402bbf2d
-		summarizeBy: sum
-		sourceColumn: speed_eligible_duration_sec_sum
 
 	column speed_mph_sum
 		dataType: double
@@ -154,6 +119,55 @@ table cube_passenger_rate
 		summarizeBy: sum
 		sourceColumn: trip_distance_sum
 
+	column total_amount_nonnull_trips
+		dataType: int64
+		isHidden
+		lineageTag: a1380b89-ddf9-5faf-91a0-e1914c56d3ab
+		summarizeBy: sum
+		sourceColumn: total_amount_nonnull_trips
+
+	column total_amount_sum
+		dataType: double
+		isHidden
+		lineageTag: a138e21d-1992-52da-80f7-b17e11d1937e
+		summarizeBy: sum
+		sourceColumn: total_amount_sum
+
+	column Quận
+		dataType: string
+		isHidden
+		lineageTag: 1db43ca1-a2b7-5eb7-a9ca-c6b9e5f80ece
+		summarizeBy: none
+		sourceColumn: borough_vi
+
+	column tip_eligible_tip_sum
+		dataType: double
+		isHidden
+		lineageTag: e031c9a5-f8ff-5697-bad3-11f8cbc05837
+		summarizeBy: sum
+		sourceColumn: tip_eligible_tip_sum
+
+	column tip_eligible_fare_sum
+		dataType: double
+		isHidden
+		lineageTag: 9cd60335-ac23-571c-9fc8-4cd8543ad01b
+		summarizeBy: sum
+		sourceColumn: tip_eligible_fare_sum
+
+	column speed_eligible_distance_sum
+		dataType: double
+		isHidden
+		lineageTag: 0c2628b2-c278-51f3-8410-426bd93cf734
+		summarizeBy: sum
+		sourceColumn: speed_eligible_distance_sum
+
+	column speed_eligible_duration_sec_sum
+		dataType: double
+		isHidden
+		lineageTag: 0a2c3c69-df91-5929-905f-3137402bbf2d
+		summarizeBy: sum
+		sourceColumn: speed_eligible_duration_sec_sum
+
 	column clean_distance_trips
 		dataType: int64
 		isHidden
@@ -168,19 +182,37 @@ table cube_passenger_rate
 		summarizeBy: sum
 		sourceColumn: clean_distance_sum
 
-	column total_amount_nonnull_trips
-		dataType: int64
-		isHidden
-		lineageTag: a1380b89-ddf9-5faf-91a0-e1914c56d3ab
-		summarizeBy: sum
-		sourceColumn: total_amount_nonnull_trips
+	column pickup_borough
+		dataType: string
+		lineageTag: 36499b18-584f-45fb-a7f4-61933ecb6673
+		summarizeBy: none
+		sourceColumn: pickup_borough
 
-	column total_amount_sum
-		dataType: double
-		isHidden
-		lineageTag: a138e21d-1992-52da-80f7-b17e11d1937e
-		summarizeBy: sum
-		sourceColumn: total_amount_sum
+		annotation SummarizationSetBy = Automatic
+
+	column passenger_group_name
+		dataType: string
+		lineageTag: 42505eda-91c8-4a80-af37-9a31799c631c
+		summarizeBy: none
+		sourceColumn: passenger_group_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_code_name
+		dataType: string
+		lineageTag: e571e223-ac41-45cf-a037-514d052b8c50
+		summarizeBy: none
+		sourceColumn: rate_code_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column trip_distance_bucket
+		dataType: string
+		lineageTag: e4353ee4-be01-45bc-a50a-581f40d063e5
+		summarizeBy: none
+		sourceColumn: trip_distance_bucket
+
+		annotation SummarizationSetBy = Automatic
 
 	partition cube_passenger_rate = m
 		mode: import
@@ -197,3 +229,4 @@ table cube_passenger_rate
 				    AddedPaxOrd = Table.AddColumn(AddedPaxVi, "pax_order", each if [passenger_group_name] = "1 Hành khách (Solo)" then 1 else if [passenger_group_name] = "Nhóm 2–4 Hành khách" then 2 else if [passenger_group_name] = "Nhóm 5–6 Hành khách" then 3 else if [passenger_group_name] = "Ghi nhận 0 Hành khách" then 4 else if [passenger_group_name] = "Khuyết thông tin (NULL)" then 5 else 6, Int64.Type)
 				in
 				    AddedPaxOrd
+

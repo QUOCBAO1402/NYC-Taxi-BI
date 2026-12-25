@@ -1,14 +1,14 @@
 table agg_routes_monthly
 	lineageTag: ae347f0a-e73a-57a8-8f7d-179f0fc14cfc
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: fcd7e08d-ac52-538f-bc23-f7af2ed6603a
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 68a78e61-34d8-5f24-83bb-f10b9b837484
@@ -88,6 +88,22 @@ table agg_routes_monthly
 		summarizeBy: sum
 		sourceColumn: route_total_revenue
 
+	column pickup_borough
+		dataType: string
+		lineageTag: e2bf0ef5-813a-498f-b120-ebeae9713410
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_borough
+		dataType: string
+		lineageTag: 59764244-a019-4dd9-980e-8bfedf2af466
+		summarizeBy: none
+		sourceColumn: dropoff_borough
+
+		annotation SummarizationSetBy = Automatic
+
 	partition agg_routes_monthly = m
 		mode: import
 		source =
@@ -99,3 +115,4 @@ table agg_routes_monthly
 				    AddedRoute = Table.AddColumn(AddedDoBoroVi, "route_label", each Text.From([pickup_zone]) & " (#" & Text.From([pickup_location_id]) & ") → " & Text.From([dropoff_zone]) & " (#" & Text.From([dropoff_location_id]) & ")", type text)
 				in
 				    AddedRoute
+

@@ -10,7 +10,7 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: DateKey
 
-	column 'Ngày'
+	column Ngày
 		dataType: dateTime
 		isKey
 		formatString: yyyy-MM-dd
@@ -27,7 +27,7 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: year_month_key
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		lineageTag: f719c325-7aa5-5ed2-b0a4-6f894dc850fd
 		summarizeBy: none
@@ -38,7 +38,7 @@ table dim_date
 		lineageTag: 2b31a519-d446-5441-9c20-d6f760e46bd4
 		summarizeBy: none
 		sourceColumn: year_label_vi
-		sortByColumn: 'Năm'
+		sortByColumn: Năm
 
 	column 'Số quý'
 		dataType: int64
@@ -54,20 +54,20 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: yq_order
 
-	column 'Quý–Năm'
+	column Quý–Năm
 		dataType: string
 		lineageTag: 21974d2a-5cb8-5110-88ce-71be7e12870f
 		summarizeBy: none
 		sourceColumn: year_quarter_vi
 		sortByColumn: yq_order
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		lineageTag: 0bac52de-93e2-52d5-9926-0d9001f679cc
 		summarizeBy: none
 		sourceColumn: Month
 
-	column 'Tháng–Năm'
+	column Tháng–Năm
 		dataType: string
 		lineageTag: 4073440c-3911-5687-83e5-56f5ff12ab83
 		summarizeBy: none
@@ -79,7 +79,7 @@ table dim_date
 		lineageTag: fbed823f-ee49-5536-b72c-549e3bc36327
 		summarizeBy: none
 		sourceColumn: month_name_vi
-		sortByColumn: 'Tháng'
+		sortByColumn: Tháng
 
 	column 'Ngày trong tháng'
 		dataType: int64
@@ -113,24 +113,48 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: IsHoliday
 
+	column QuarterName
+		dataType: string
+		lineageTag: 1bd433ed-b421-4e89-9ef9-407be3cc2f44
+		summarizeBy: none
+		sourceColumn: QuarterName
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 6aa985d8-36f7-4171-abf9-406bfe085a2e
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		dataType: string
+		lineageTag: 8eda3375-31ca-4f91-826b-f7721a102b9d
+		summarizeBy: none
+		sourceColumn: DayName
+
+		annotation SummarizationSetBy = Automatic
+
 	hierarchy 'Lịch thời gian (Năm → Quý → Tháng → Ngày)'
 		lineageTag: dd0ffe3d-5ae6-5787-89be-70cdfa6bdf95
 
-		level 'Năm'
+		level Năm
 			lineageTag: 082156c1-5843-58d5-8f5a-2d5d64626e4a
 			column: 'Năm hiển thị'
 
-		level 'Quý'
+		level Quý
 			lineageTag: 37d20f71-0b70-5ad4-a9ae-cc435e18ec67
-			column: 'Quý–Năm'
+			column: Quý–Năm
 
-		level 'Tháng'
+		level Tháng
 			lineageTag: d7dc3a16-a73b-5b2b-bde4-873a4ccb7dc5
-			column: 'Tháng–Năm'
+			column: Tháng–Năm
 
-		level 'Ngày'
+		level Ngày
 			lineageTag: ff574a8d-274c-5ba2-b792-bdbf58e98aa0
-			column: 'Ngày'
+			column: Ngày
 
 	partition dim_date = m
 		mode: import
@@ -146,3 +170,4 @@ table dim_date
 				    AddedDayVi = Table.AddColumn(AddedYQVi, "day_name_vi", each if [DayOfWeekISO] = 1 then "Thứ Hai" else if [DayOfWeekISO] = 2 then "Thứ Ba" else if [DayOfWeekISO] = 3 then "Thứ Tư" else if [DayOfWeekISO] = 4 then "Thứ Năm" else if [DayOfWeekISO] = 5 then "Thứ Sáu" else if [DayOfWeekISO] = 6 then "Thứ Bảy" else "Chủ Nhật", type text)
 				in
 				    AddedDayVi
+

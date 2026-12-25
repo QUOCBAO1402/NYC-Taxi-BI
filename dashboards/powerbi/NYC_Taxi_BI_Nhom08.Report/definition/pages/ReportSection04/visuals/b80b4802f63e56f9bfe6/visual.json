@@ -3,9 +3,9 @@
   "name": "b80b4802f63e56f9bfe6",
   "position": {
     "x": 16,
-    "y": 74,
+    "y": 72,
     "z": 3000,
-    "height": 300,
+    "height": 304,
     "width": 618,
     "tabOrder": 3000
   },
@@ -74,7 +74,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#12355B'"
                     }
                   }
                 }
@@ -112,7 +112,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#DCE3EE'"
+                      "Value": "'#DCE4EE'"
                     }
                   }
                 }
@@ -122,6 +122,65 @@
               "expr": {
                 "Literal": {
                   "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#12355B'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "95D"
+                }
+              }
+            },
+            "shadowBlur": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "shadowSpread": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "shadowDistance": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "angle": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
                 }
               }
             }
@@ -235,7 +294,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#2E8B57'"
+                      "Value": "'#0D9488'"
                     }
                   }
                 }
@@ -246,7 +305,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#D55E00'"
+                      "Value": "'#E11D48'"
                     }
                   }
                 }
@@ -257,7 +316,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#1B4F72'"
                     }
                   }
                 }

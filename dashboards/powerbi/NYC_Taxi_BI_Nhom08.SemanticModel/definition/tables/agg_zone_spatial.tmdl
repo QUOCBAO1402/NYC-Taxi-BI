@@ -1,14 +1,14 @@
 table agg_zone_spatial
 	lineageTag: 4b2829cb-b471-5c51-9ca9-7f848b37472a
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: e83fc4fa-8609-5243-af80-0720eed874cb
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 6fffa99b-2564-5ebd-b7a6-f4bcab0e5887
@@ -28,7 +28,7 @@ table agg_zone_spatial
 		summarizeBy: none
 		sourceColumn: LocationID
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		isHidden
 		lineageTag: 08f8e367-dea9-5476-b45a-52aaa63dcf1a
@@ -91,3 +91,4 @@ table agg_zone_spatial
 				    AddedBoroughVi = Table.AddColumn(FilteredRows, "borough_vi", each if [Borough] = "Unknown" then "Chưa rõ vùng" else if [Borough] = "N/A" then "Ngoài NYC (N/A)" else if [Borough] = "EWR" then "Sân bay Newark" else [Borough], type text)
 				in
 				    AddedBoroughVi
+

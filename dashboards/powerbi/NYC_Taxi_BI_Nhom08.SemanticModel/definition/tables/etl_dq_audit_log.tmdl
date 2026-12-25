@@ -52,7 +52,7 @@ table etl_dq_audit_log
 		summarizeBy: none
 		sourceColumn: rule_name
 
-	column 'Nhóm'
+	column Nhóm
 		dataType: string
 		lineageTag: ccbe626a-be30-5e6b-aaa0-e66aa1f6087f
 		summarizeBy: none
@@ -104,6 +104,15 @@ table etl_dq_audit_log
 		summarizeBy: average
 		sourceColumn: affected_pct
 
+	column logged_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d9050008-a339-405c-8603-268cd62fc09a
+		summarizeBy: none
+		sourceColumn: logged_at
+
+		annotation SummarizationSetBy = Automatic
+
 	partition etl_dq_audit_log = m
 		mode: import
 		source =
@@ -113,3 +122,4 @@ table etl_dq_audit_log
 				    AddedSevLbl = Table.AddColumn(AddedFileYM, "sev_label", each "Mức " & Text.From([severity_level]) & " (" & [action] & ")", type text)
 				in
 				    AddedSevLbl
+

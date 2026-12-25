@@ -23,3 +23,4 @@ table dim_role
 				    Source = #table(type table [role_order = Int64.Type, role_vi = text], {{1, "Đón khách"}, {2, "Trả khách"}})
 				in
 				    Source
+

@@ -15,7 +15,7 @@ table dim_location
 		summarizeBy: none
 		sourceColumn: LocationID
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		lineageTag: f8ba285d-af03-5b00-b105-0c9dd7194835
 		summarizeBy: none
@@ -53,6 +53,14 @@ table dim_location
 		summarizeBy: average
 		sourceColumn: centroid_lon
 
+	column Borough
+		dataType: string
+		lineageTag: 7901e74b-0166-4c5b-88cc-37f9bd6dbea2
+		summarizeBy: none
+		sourceColumn: Borough
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_location = m
 		mode: import
 		source =
@@ -61,3 +69,4 @@ table dim_location
 				    AddedBoroughVi = Table.AddColumn(Source, "borough_vi", each if [Borough] = "Unknown" then "Chưa rõ vùng" else if [Borough] = "N/A" then "Ngoài NYC (N/A)" else if [Borough] = "EWR" then "Sân bay Newark" else [Borough], type text)
 				in
 				    AddedBoroughVi
+

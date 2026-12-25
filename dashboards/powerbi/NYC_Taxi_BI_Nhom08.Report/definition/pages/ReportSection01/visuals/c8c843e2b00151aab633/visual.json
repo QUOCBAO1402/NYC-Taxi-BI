@@ -3,7 +3,7 @@
   "name": "c8c843e2b00151aab633",
   "position": {
     "x": 14,
-    "y": 6,
+    "y": 8,
     "z": 0,
     "height": 56,
     "width": 1252,
@@ -33,7 +33,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Trả lời BR-01, BR-02, BR-06 & BR-08 | Dữ liệu NYC TLC 01/2024 – 12/2025 (89,89 triệu chuyến hợp lệ · 4 Hãng xe · 265 Vùng)",
+                    "value": "Trả lời BR-01, BR-02, BR-06, BR-07 & BR-08 | Dữ liệu NYC TLC 01/2024 – 12/2025 (89,89 triệu chuyến hợp lệ · 4 Hãng xe · 265 Vùng)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8pt",
@@ -63,7 +63,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#12355B'"
                     }
                   }
                 }
@@ -87,7 +87,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B365D'"
+                      "Value": "'#12355B'"
                     }
                   }
                 }

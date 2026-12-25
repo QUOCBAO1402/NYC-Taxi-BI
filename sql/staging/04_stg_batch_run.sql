@@ -33,13 +33,15 @@ CREATE TABLE IF NOT EXISTS etl.batch_run (
     total_amount_sum                    DOUBLE          NULL,
     started_at                          TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at                        TIMESTAMP       NULL,
-    error_message                       VARCHAR         NULL
+    error_message                       VARCHAR         NULL,
+    load_config                         VARCHAR         NULL
 );
 
 -- Nâng cấp tương thích ngược nếu tệp warehouse.duckdb đã tồn tại từ phiên bản trước
 ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS stage_name VARCHAR DEFAULT 'stage_load';
 ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS lset TIMESTAMP;
 ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS cet TIMESTAMP;
+ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS load_config VARCHAR;
 
 -- Bảng quy tắc chất lượng dữ liệu động (Bonus Tuần 9: nhóm R/A/F, Severity 1-5)
 CREATE TABLE IF NOT EXISTS etl.dq_rules (

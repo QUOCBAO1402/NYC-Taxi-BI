@@ -15,21 +15,21 @@ table cube_pickup_dropoff_time
 		summarizeBy: none
 		sourceColumn: date_level
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: a4e3ca3e-7609-5793-9647-307a1bb5d567
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Quý'
+	column Quý
 		dataType: int64
 		isHidden
 		lineageTag: 2e70d0e1-f337-5dc2-9dc2-8a938d769a04
 		summarizeBy: none
 		sourceColumn: quarter
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 8ec21c5b-1d55-5a38-a2aa-6b07e4b3dacc
@@ -146,3 +146,4 @@ table cube_pickup_dropoff_time
 				    AddedTodOrd = Table.AddColumn(AddedTodVi, "tod_order", each if [time_of_day] = "Early Morning (00:00-05:59)" then 1 else if [time_of_day] = "Morning Rush (06:00-09:59)" then 2 else if [time_of_day] = "Midday (10:00-15:59)" then 3 else if [time_of_day] = "Evening Rush (16:00-19:59)" then 4 else if [time_of_day] = "Night (20:00-23:59)" then 5 else 0, Int64.Type)
 				in
 				    AddedTodOrd
+

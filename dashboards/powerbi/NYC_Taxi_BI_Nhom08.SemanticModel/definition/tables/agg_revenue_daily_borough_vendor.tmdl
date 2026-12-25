@@ -1,21 +1,21 @@
 table agg_revenue_daily_borough_vendor
 	lineageTag: 8ab491c9-f6cb-5489-878d-cc221fa39d6a
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: ff36f9a5-db05-5423-a473-6e458bfe1a83
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 8382b73a-8146-5081-a413-db382f2cb920
 		summarizeBy: none
 		sourceColumn: month
 
-	column 'Ngày'
+	column Ngày
 		dataType: dateTime
 		isHidden
 		formatString: yyyy-MM-dd
@@ -25,7 +25,7 @@ table agg_revenue_daily_borough_vendor
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		isHidden
 		lineageTag: a876228f-5de2-51a2-ae5c-f2b6a94eccef
@@ -45,27 +45,6 @@ table agg_revenue_daily_borough_vendor
 		lineageTag: 018de410-2a22-5823-9f91-8174c9be26b0
 		summarizeBy: sum
 		sourceColumn: trip_count
-
-	column passenger_valid_trips
-		dataType: int64
-		isHidden
-		lineageTag: 60587f5b-453b-57bf-b20b-0afb534261ce
-		summarizeBy: sum
-		sourceColumn: passenger_valid_trips
-
-	column recorded_passengers
-		dataType: double
-		isHidden
-		lineageTag: 98cd016e-668c-5602-85f3-d7b5ab96f4a1
-		summarizeBy: sum
-		sourceColumn: recorded_passengers
-
-	column missing_passenger_trips
-		dataType: int64
-		isHidden
-		lineageTag: e50ce7fe-ef48-5ec2-a0ef-14d3c42338eb
-		summarizeBy: sum
-		sourceColumn: missing_passenger_trips
 
 	column total_amount_nonnull_trips
 		dataType: int64
@@ -95,6 +74,35 @@ table agg_revenue_daily_borough_vendor
 		summarizeBy: sum
 		sourceColumn: fare_amount_sum
 
+	column passenger_valid_trips
+		dataType: int64
+		isHidden
+		lineageTag: 60587f5b-453b-57bf-b20b-0afb534261ce
+		summarizeBy: sum
+		sourceColumn: passenger_valid_trips
+
+	column recorded_passengers
+		dataType: double
+		isHidden
+		lineageTag: 98cd016e-668c-5602-85f3-d7b5ab96f4a1
+		summarizeBy: sum
+		sourceColumn: recorded_passengers
+
+	column missing_passenger_trips
+		dataType: int64
+		isHidden
+		lineageTag: e50ce7fe-ef48-5ec2-a0ef-14d3c42338eb
+		summarizeBy: sum
+		sourceColumn: missing_passenger_trips
+
+	column pickup_borough
+		dataType: string
+		lineageTag: d0913085-84e5-419b-90f6-5d6d4b940ae5
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
 	partition agg_revenue_daily_borough_vendor = m
 		mode: import
 		source =
@@ -103,3 +111,4 @@ table agg_revenue_daily_borough_vendor
 				    AddedBoroughVi = Table.AddColumn(Source, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text)
 				in
 				    AddedBoroughVi
+

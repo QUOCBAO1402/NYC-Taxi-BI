@@ -22,3 +22,4 @@ table _PhanRa_T5_T6
 				    Source = #table(type table [STT = Int64.Type, #"Thành phần phân rã" = text], {{1, "Doanh thu T5"}, {2, "Lượng chuyến"}, {3, "Giá bình quân"}, {4, "Tương tác"}})
 				in
 				    Source
+

@@ -35,3 +35,4 @@ table dim_vendor
 				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\dim_vendor.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
 				in
 				    Source
+

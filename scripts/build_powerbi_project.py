@@ -1286,6 +1286,89 @@ RETURN IF(NOT ISBLANK(_ai), "[Gemini AI (" & COALESCE(_mdl, "gemini-3.5-flash-li
             "06. Phân tích AI & Dự báo",
             "Số chuyến thực tế từng ngày dùng trong bảng Ngày bất thường Trang 7",
         ),
+        meas_spec(
+            "Tóm tắt Trang 2 (GIS & Thời gian)",
+            '''VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
+VAR _vol = [Lượt khu vực (Đón/Trả)]
+VAR _out = [Ngoài bản đồ (Đón/Trả)]
+VAR _rev = [Doanh thu quận (USD)]
+RETURN
+    "Tóm tắt Trang 2 [" & _yr & " · " & _boro & " · " & _role & "]: Bản đồ GIS 263 khu vực ghi nhận "
+    & FORMAT(_vol / 1000000, "#,0.00") & " triệu lượt, doanh thu khu vực đạt " & FORMAT(_rev / 1000000, "$#,0.00")
+    & "M và có " & FORMAT(_out, "#,0") & " lượt thuộc 2 mã vùng ngoài bản đồ (264 & 265) được tách riêng để đối soát 100%. "
+    & "Nhịp độ toàn NYC tập trung cao nhất khung 10h–20h (cao điểm chiều 18h), ngày thường vượt trội so với cuối tuần."''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Khung tóm tắt nội dung động ở đáy Trang 2 (GIS & Thời gian)",
+        ),
+        meas_spec(
+            "Tóm tắt Trang 3 (Thanh toán & Dịch vụ)",
+            '''VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+VAR _trp = [Sản lượng chuyến]
+VAR _tip = [Tip TB (Thẻ)]
+VAR _spd = [Tốc độ TB (mph)]
+VAR _dst = [Cự ly TB sạch (dặm)]
+RETURN
+    "Tóm tắt Trang 3 [" & _yr & " · " & _boro & "]: Phân tích " & FORMAT(_trp / 1000000, "#,0.00")
+    & " triệu chuyến cho thấy Cước linh hoạt (Flex Fare) tăng mạnh trong năm 2025 trong khi nhóm đi lẻ (1 khách) và chặng ngắn 1–3 dặm chiếm ưu thế. "
+    & "Chỉ số gia quyền AR-01 đạt Tip thẻ " & FORMAT(_tip, "0.00%") & ", tốc độ sạch " & FORMAT(_spd, "0.00")
+    & " mph và cự ly sạch " & FORMAT(_dst, "0.00") & " dặm (biểu đồ ẩn mẫu n=7 Đi ghép nhóm để giữ tỷ lệ trục, bảng bên hiển thị đủ 8 biểu giá)."''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Khung tóm tắt nội dung động ở đáy Trang 3 (Thanh toán & Dịch vụ)",
+        ),
+        meas_spec(
+            "Tóm tắt Trang 5 (Doanh thu Ngày & Giờ)",
+            '''VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+VAR _vn = IF(ISFILTERED(dim_vendor[Nhà cung cấp]), CONCATENATEX(VALUES(dim_vendor[Nhà cung cấp]), dim_vendor[Nhà cung cấp], ", "), "4 nhà cung cấp")
+VAR _trp = [Số chuyến theo giờ]
+VAR _rev = [Doanh thu theo giờ]
+VAR _rpt = [DT bình quân theo giờ]
+RETURN
+    "Tóm tắt Trang 5 [" & _yr & " · " & _boro & " · " & _vn & "]: Tổng sản lượng theo lát cắt đạt "
+    & FORMAT(_trp / 1000000, "#,0.00") & " triệu chuyến với doanh thu " & FORMAT(_rev / 1000000, "$#,0.00")
+    & "M (bình quân " & FORMAT(_rpt, "$#,0.00") & "/chuyến). Doanh thu theo giờ tăng mạnh từ 07h và đạt đỉnh khung 15h–19h (dẫn đầu bởi VTS/Curb và cụm sân bay JFK); "
+    & "biểu đồ ngày dùng dim_date hỗ trợ Drill-up Ngày → Tháng → Quý → Năm kèm Tooltip YTD/SPLY."''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Khung tóm tắt nội dung động ở đáy Trang 5 (Doanh thu Ngày & Giờ)",
+        ),
+        meas_spec(
+            "Tóm tắt Trang 6 (Audit DQ)",
+            '''VAR _b = [Tổng mẻ nạp thành công]
+VAR _raw = [Tổng dòng đọc thô (ETL)]
+VAR _cln = [Tỷ lệ dữ liệu sạch (%)]
+VAR _rej = [Dòng cách ly (Reject Sev 4–5)]
+VAR _sus = [Lượt nghi ngờ (Suspect Sev 1–3)]
+RETURN
+    "Tóm tắt Trang 6 [Giám sát ETL & Kiểm toán DQ]: Hệ thống đang vận hành " & FORMAT(_b, "#,0")
+    & " tệp hiện hành với " & FORMAT(_raw, "#,0") & " dòng đọc thô, tỷ lệ sạch vào DDS đạt " & FORMAT(_cln, "0.0000%")
+    & ". Nhánh cách ly cứng (Severity 4–5) giữ lại " & FORMAT(_rej, "#,0") & " dòng lỗi vật lý, còn nhánh gắn cờ nghi ngờ (Severity 1–3) ghi nhận "
+    & FORMAT(_sus / 1000000, "#,0.00") & " triệu lượt cảnh báo (chủ yếu F03_MISSING_PASSENGER từ Flex Fare) được bảo toàn để đối soát doanh thu."''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Khung tóm tắt nội dung động ở đáy Trang 6 (Giám sát ETL & Audit DQ)",
+        ),
+        meas_spec(
+            "Tóm tắt Trang 7 (Dự báo AI)",
+            '''VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+VAR _rev = [Dự báo DT 30 ngày 01/2026]
+VAR _trp = [Dự báo Chuyến 30 ngày 01/2026]
+VAR _wmape = [Sai số Backtest Q4 (wMAPE %)]
+VAR _anm = [Số ngày bất thường (AI)]
+RETURN
+    "Tóm tắt Trang 7 [" & _geo & "]: Mô hình hồi quy Ridge mùa vụ + độ trễ AR dự báo 30 ngày đầu tháng 01/2026 đạt "
+    & FORMAT(_rev / 1000000, "$#,0.00") & "M doanh thu và " & FORMAT(_trp, "#,0") & " chuyến (sai số kiểm định Q4/2025 wMAPE 1-step = "
+    & FORMAT(_wmape, "0.00%") & "). Thuật toán IsolationForest + Z-score phát hiện " & FORMAT(_anm, "#,0")
+    & " ngày biến động bất thường gắn với các dịp lễ lớn và thời tiết cực đoan; bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."''',
+            "@",
+            "06. Phân tích AI & Dự báo",
+            "Khung tóm tắt nội dung động ở đáy Trang 7 (Dự báo AI & Bất thường)",
+        ),
     ]
 
     t_measures = {
@@ -1532,7 +1615,7 @@ def pbir_visual(
                     "properties": {
                         "show": _lit_bool(bool(title)),
                         "text": _lit_text(title),
-                        "fontColor": {"solid": {"color": _lit_text("#1B365D")}},
+                        "fontColor": {"solid": {"color": _lit_text("#12355B")}},
                         "fontSize": _lit_num(title_size),
                         "fontFamily": _lit_text("Segoe UI Semibold"),
                     }
@@ -1542,8 +1625,21 @@ def pbir_visual(
                 {
                     "properties": {
                         "show": _lit_bool(True),
-                        "color": {"solid": {"color": _lit_text("#DCE3EE")}},
+                        "color": {"solid": {"color": _lit_text("#DCE4EE")}},
                         "radius": _lit_num(6),
+                    }
+                }
+            ],
+            "dropShadow": [
+                {
+                    "properties": {
+                        "show": _lit_bool(True),
+                        "color": {"solid": {"color": _lit_text("#12355B")}},
+                        "transparency": _lit_num(95),
+                        "shadowBlur": _lit_num(4),
+                        "shadowSpread": _lit_num(0),
+                        "shadowDistance": _lit_num(1),
+                        "angle": _lit_num(90),
                     }
                 }
             ],
@@ -1571,7 +1667,7 @@ def pbir_textbox(
     w: int,
     h: int,
     text: str,
-    bg: str = "#1B365D",
+    bg: str = "#12355B",
     fg: str = "#FFFFFF",
     size: str = "11.5pt",
     subtitle: str | None = None,
@@ -1642,8 +1738,8 @@ def pbir_action_button(
     url: str,
     tooltip: str,
     bg: str = "#DFEEFF",
-    border_color: str = "#3B6FD4",
-    text_color: str = "#1B365D",
+    border_color: str = "#4A7BD0",
+    text_color: str = "#12355B",
 ) -> dict[str, Any]:
     vid = stable_vid(key)
     return {
@@ -1688,7 +1784,7 @@ def pbir_action_button(
                         "properties": {
                             "lineColor": {"solid": {"color": _lit_text(border_color)}},
                             "weight": _lit_num(1),
-                            "roundEdge": _lit_num(4),
+                            "roundEdge": _lit_num(6),
                         },
                         "selector": {"id": "default"},
                     },
@@ -1748,14 +1844,14 @@ def pbir_card(
     measure_name: str,
     title: str,
     font_size: float = 20.0,
-    value_color: str = "#1B365D",
+    value_color: str = "#12355B",
 ) -> dict[str, Any]:
-    return pbir_visual(
+    doc = pbir_visual(
         key,
         x, y, w, h,
         vtype="card",
         title=title,
-        title_size=9.0,
+        title_size=8.5,
         query_state={"Values": {"projections": [_proj_meas(measure_name)]}},
         extra_objects={
             "categoryLabels": [{"properties": {"show": _lit_bool(False)}}],
@@ -1770,6 +1866,11 @@ def pbir_card(
             ],
         },
     )
+    doc["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontColor"] = {
+        "solid": {"color": _lit_text("#475569")}
+    }
+    doc["visual"]["visualContainerObjects"]["title"][0]["properties"]["alignment"] = _lit_text("center")
+    return doc
 
 
 def pbir_narrative_card(
@@ -1780,7 +1881,7 @@ def pbir_narrative_card(
     h: int,
     measure_name: str,
     title: str,
-    font_size: float = 9.5,
+    font_size: float = 9.0,
     bg_color: str = "#EDF5FF",
     border_color: str = "#4A7BD0",
 ) -> dict[str, Any]:
@@ -1831,47 +1932,35 @@ def pbir_narrative_card(
     )
     vco = doc["visual"]["visualContainerObjects"]
     vco["background"] = [{"properties": {"show": _lit_bool(True), "color": {"solid": {"color": _lit_text(bg_color)}}}}]
-    vco["border"] = [{"properties": {"show": _lit_bool(True), "color": {"solid": {"color": _lit_text(border_color)}}, "radius": _lit_num(6)}}]
+    vco["border"] = [{"properties": {"show": _lit_bool(True), "color": {"solid": {"color": _lit_text(border_color)}}, "radius": _lit_num(8)}}]
     return doc
 
 
 def build_6_pages_pbir() -> list[dict[str, Any]]:
-    # --- PAGE 1: 1. Tổng quan vận hành (Executive Reference Layout — 0 clipping, 0 scrollbars, 0 micro-findings!) ---
+    # Unified 1280x820 Executive Canvas: Full-width Header -> Slicers (56px) -> KPI/Charts -> 108px Bottom Summary Strip (0 clipping, 0 scrollbar!)
+    # --- PAGE 1: 1. Tổng quan vận hành ---
     p1_visuals = [
         pbir_textbox(
-            "p1_hdr", 14, 6, 1252, 56,
+            "p1_hdr", 14, 8, 1252, 56,
             "PHÂN TÍCH VẬN HÀNH & DOANH THU TAXI NYC (2024–2025) — TỔNG QUAN ĐIỀU HÀNH",
             size="11.5pt",
-            subtitle="Trả lời BR-01, BR-02, BR-06 & BR-08 | Dữ liệu NYC TLC 01/2024 – 12/2025 (89,89 triệu chuyến hợp lệ · 4 Hãng xe · 265 Vùng)",
+            subtitle="Trả lời BR-01, BR-02, BR-06, BR-07 & BR-08 | Dữ liệu NYC TLC 01/2024 – 12/2025 (89,89 triệu chuyến hợp lệ · 4 Hãng xe · 265 Vùng)",
         ),
-        # Row 2: 5 Full-Width Conformed Slicers (52px tall -> dropdown 'All v' renders with ZERO clipping!)
-        pbir_slicer("p1_s_yr", 14, 66, 244, 52, "dim_year_month", "Năm", "Năm"),
-        pbir_slicer("p1_s_mo", 266, 66, 244, 52, "dim_year_month", "Tên tháng", "Tháng"),
-        pbir_slicer("p1_s_bo", 518, 66, 244, 52, "dim_borough", "Quận", "Quận đón"),
-        pbir_slicer("p1_s_vn", 770, 66, 244, 52, "dim_vendor", "Nhà cung cấp", "Nhà cung cấp"),
-        pbir_slicer("p1_s_py", 1022, 66, 244, 52, "cube_trip_revenue", "Hình thức thanh toán", "Hình thức thanh toán"),
+        # Row 2: 5 Full-Width Conformed Slicers (56px -> crisp breathing room under 'All v')
+        pbir_slicer("p1_s_yr", 14, 70, 244, 56, "dim_year_month", "Năm", "Năm"),
+        pbir_slicer("p1_s_mo", 266, 70, 244, 56, "dim_year_month", "Tên tháng", "Tháng"),
+        pbir_slicer("p1_s_bo", 518, 70, 244, 56, "dim_borough", "Quận", "Quận đón"),
+        pbir_slicer("p1_s_vn", 770, 70, 244, 56, "dim_vendor", "Nhà cung cấp", "Nhà cung cấp"),
+        pbir_slicer("p1_s_py", 1022, 70, 244, 56, "cube_trip_revenue", "Hình thức thanh toán", "Hình thức thanh toán"),
         # Row 3: 5 Color-Coded Executive KPI Cards
-        pbir_card("p1_k_trips", 14, 122, 244, 56, "Số chuyến", "Tổng số chuyến", 18, "#1B365D"),
-        pbir_card("p1_k_rev", 266, 122, 244, 56, "Doanh thu thực (USD)", "Tổng doanh thu thực", 18, "#0F766E"),
-        pbir_card("p1_k_pax", 518, 122, 244, 56, "Lượt hành khách", "Hành khách ghi nhận", 18, "#1D4ED8"),
-        pbir_card("p1_k_rpt", 770, 122, 244, 56, "Doanh thu BQ/chuyến", "Bình quân mỗi chuyến", 18, "#D97706"),
-        pbir_card("p1_k_miss", 1022, 122, 244, 56, "Tỷ lệ khuyết hành khách", "Tỷ lệ khuyết hành khách", 18, "#BE123C"),
-        # Row 4: Ice-Blue Executive AI Summary Card (90px tall, 8.5pt -> full 2-3 lines with ZERO scrollbar!) + Action Button
-        pbir_narrative_card(
-            "p1_narr", 14, 182, 1252, 90,
-            "Tóm tắt điều hành AI (Gemini)",
-            "Tóm tắt Điều hành AI (Gemini 3.5 Flash-Lite · Tự động fallback DAX khi lọc đa chiều)",
-            font_size=8.5,
-        ),
-        pbir_action_button(
-            "p1_ai_btn", 1066, 186, 192, 24,
-            "Hỏi đáp sâu với Gemini AI ↗",
-            "http://localhost:8501",
-            "Mở ứng dụng web Hỏi–Đáp Gemini AI Copilot (Streamlit: http://localhost:8501)",
-        ),
-        # Row 5: Combo Chart (Drill-down Năm -> Quý -> Tháng with crisp Q1..Q4 level!) + Donut 4 Hãng xe
+        pbir_card("p1_k_trips", 14, 132, 244, 58, "Số chuyến", "Tổng số chuyến", 18, "#1B4F72"),
+        pbir_card("p1_k_rev", 266, 132, 244, 58, "Doanh thu thực (USD)", "Tổng doanh thu thực", 18, "#0D9488"),
+        pbir_card("p1_k_pax", 518, 132, 244, 58, "Lượt hành khách", "Hành khách ghi nhận", 18, "#2563EB"),
+        pbir_card("p1_k_rpt", 770, 132, 244, 58, "Doanh thu BQ/chuyến", "Bình quân mỗi chuyến", 18, "#D97706"),
+        pbir_card("p1_k_miss", 1022, 132, 244, 58, "Tỷ lệ khuyết hành khách", "Tỷ lệ khuyết hành khách", 18, "#E11D48"),
+        # Row 4: Combo Chart + Donut 4 Hãng xe
         pbir_visual(
-            "p1_combo", 14, 276, 758, 216,
+            "p1_combo", 14, 196, 758, 246,
             vtype="lineClusteredColumnComboChart",
             title="Xu hướng số chuyến và doanh thu thực qua 24 tháng (Drill-down: Năm → Quý → Tháng)",
             query_state={
@@ -1883,7 +1972,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                     ]
                 },
                 "Y": {"projections": [_proj_meas("Số chuyến")]},
-                "Y2": {"projections": [_proj_meas("Doanh thu thực (USD)")]},
+                "Y2": {"projections": [_proj_meas("Doanh thu thực (USD)", display_name="DT (USD)")]},
             },
             extra_objects={
                 "legend": [{"properties": {"show": _lit_bool(True), "position": _lit_text("Top"), "showTitle": _lit_bool(False)}}],
@@ -1893,7 +1982,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             },
         ),
         pbir_visual(
-            "p1_donut", 782, 276, 484, 216,
+            "p1_donut", 782, 196, 484, 246,
             vtype="donutChart",
             title="Cơ cấu doanh thu theo 4 nhà cung cấp (chuột phải Drill-through Trang 5)",
             query_state={
@@ -1905,9 +1994,9 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "labels": [{"properties": {"show": _lit_bool(True), "labelStyle": _lit_text("Data value, percent of total")}}],
             },
         ),
-        # Row 6: Dynamic Top 15 Popular Routes (concise column aliases -> ZERO horizontal scroll!) + Revenue by Borough
+        # Row 5: Dynamic Top 15 Popular Routes + Revenue by Borough
         pbir_visual(
-            "p1_routes", 14, 496, 758, 218,
+            "p1_routes", 14, 448, 758, 248,
             vtype="tableEx",
             title="Top 15 tuyến · Không lọc theo nhà cung cấp hoặc thanh toán",
             query_state={
@@ -1924,7 +2013,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             sort_by=("meas", "_Measures", "Lượt di chuyển (Top 15)", "Descending"),
         ),
         pbir_visual(
-            "p1_boro", 782, 496, 484, 218,
+            "p1_boro", 782, 448, 484, 248,
             vtype="clusteredBarChart",
             title="Tổng doanh thu thực theo quận đón (chuột phải Drill-through Trang 4/5)",
             query_state={
@@ -1938,19 +2027,31 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Doanh thu (USD)")}}],
             },
         ),
+        # Bottom Summary Strip (108px -> ZERO clipping, ZERO scrollbar) + Soft Ice-Blue AI Button nestled inside top-right (exact reference UI!)
+        pbir_narrative_card(
+            "p1_narr", 14, 704, 1252, 108,
+            "Tóm tắt điều hành AI (Gemini)",
+            "Tóm tắt Điều hành AI — Tổng quan Điều hành (Gemini 3.5 Flash-Lite · Tự động fallback DAX)",
+            font_size=8.5,
+        ),
+        pbir_action_button(
+            "p1_ai_btn", 1054, 710, 204, 24,
+            "Hỏi đáp sâu với Gemini AI ↗",
+            "http://localhost:8501",
+            "Mở ứng dụng web Hỏi–Đáp Gemini AI Copilot (Streamlit: http://localhost:8501)",
+        ),
     ]
 
-    # --- PAGE 2: 2. Bản đồ GIS & Thời gian (Dynamic Pickup/Dropoff Map + Conformed Slicers) ---
+    # --- PAGE 2: 2. Bản đồ GIS & Thời gian ---
     p2_visuals = [
-        pbir_textbox("p2_hdr", 16, 10, 464, 58, "PHÂN BỐ KHÔNG GIAN GIS & NHỊP ĐỘ VẬN HÀNH", size="11.5pt"),
-        pbir_slicer("p2_s_yr", 488, 10, 96, 58, "dim_year_month", "Năm", "Năm"),
-        pbir_slicer("p2_s_mo", 592, 10, 102, 58, "dim_year_month", "Tên tháng", "Tháng"),
-        pbir_slicer("p2_s_bo", 702, 10, 120, 58, "dim_borough", "Quận", "Quận"),
-        pbir_slicer("p2_s_rl", 830, 10, 134, 58, "dim_role", "Vai trò", "Đón / Trả khách"),
-        pbir_card("p2_k_out", 972, 10, 292, 58, "Ngoài bản đồ (Đón/Trả)", "Vùng ngoài bản đồ (Mã 264 & 265)", font_size=16),
-        # Spatial Map (Dynamic Pickup/Dropoff size + Shapely exact centroids + Conformed dim_borough)
+        pbir_textbox("p2_hdr", 16, 8, 464, 56, "PHÂN BỐ KHÔNG GIAN GIS & NHỊP ĐỘ VẬN HÀNH", size="11.5pt"),
+        pbir_slicer("p2_s_yr", 488, 8, 96, 56, "dim_year_month", "Năm", "Năm"),
+        pbir_slicer("p2_s_mo", 592, 8, 102, 56, "dim_year_month", "Tên tháng", "Tháng"),
+        pbir_slicer("p2_s_bo", 702, 8, 120, 56, "dim_borough", "Quận", "Quận"),
+        pbir_slicer("p2_s_rl", 830, 8, 134, 56, "dim_role", "Vai trò", "Đón / Trả khách"),
+        pbir_card("p2_k_out", 972, 8, 292, 56, "Ngoài bản đồ (Đón/Trả)", "Vùng ngoài bản đồ (Mã 264 & 265)", font_size=16),
         pbir_visual(
-            "p2_map", 16, 78, 548, 312,
+            "p2_map", 16, 72, 548, 308,
             vtype="map",
             title="Bản đồ mật độ Đón / Trả tại 263 khu vực NYC (tâm hình học Shapely WGS84)",
             query_state={
@@ -1971,9 +2072,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "legend": [{"properties": {"show": _lit_bool(True), "position": _lit_text("Top"), "showTitle": _lit_bool(False)}}],
             },
         ),
-        # Matrix: Revenue Borough x 12 Months
         pbir_visual(
-            "p2_mtx_rev", 576, 78, 688, 312,
+            "p2_mtx_rev", 576, 72, 688, 308,
             vtype="pivotTable",
             title="Ma trận doanh thu thực theo quận qua 12 tháng (USD)",
             query_state={
@@ -1982,9 +2082,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "Values": {"projections": [_proj_meas("Doanh thu quận (USD)")]},
             },
         ),
-        # Line Chart: 24-Hour Trend (Weekday vs Weekend)
         pbir_visual(
-            "p2_24h", 16, 400, 584, 306,
+            "p2_24h", 16, 388, 584, 306,
             vtype="lineChart",
             title="Đón/trả 24 giờ · Toàn NYC, không lọc quận",
             query_state={
@@ -1999,9 +2098,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Số lượt")}}],
             },
         ),
-        # Matrix: DayOfWeek x TimeOfDay
         pbir_visual(
-            "p2_heat", 612, 400, 652, 306,
+            "p2_heat", 612, 388, 652, 306,
             vtype="pivotTable",
             title="Đón/trả theo thứ và khung giờ · Không lọc quận",
             query_state={
@@ -2014,18 +2112,23 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 _not_in_filter("p2_heat_tod", "cube_pickup_dropoff_time", "Khung giờ", ["ALL"]),
             ],
         ),
+        pbir_narrative_card(
+            "p2_narr", 16, 704, 1248, 108,
+            "Tóm tắt Trang 2 (GIS & Thời gian)",
+            "Tóm tắt Trang 2 — Phân bố Không gian GIS & Nhịp độ Vận hành (Tự động theo bộ lọc)",
+            font_size=8.5,
+        ),
     ]
 
-    # --- PAGE 3: 3. Thanh toán & Dịch vụ (Conformed dim_borough filters ALL 4 visuals + Weighted AR-01!) ---
+    # --- PAGE 3: 3. Thanh toán & Dịch vụ ---
     p3_visuals = [
-        pbir_textbox("p3_hdr", 16, 10, 684, 54, "HÀNH VI THANH TOÁN, PHÂN KHÚC HÀNH KHÁCH & CHẤT LƯỢNG DỊCH VỤ", size="11.5pt"),
-        pbir_slicer("p3_s_yr", 708, 10, 96, 54, "dim_year_month", "Năm", "Năm"),
-        pbir_slicer("p3_s_mo", 812, 10, 112, 54, "dim_year_month", "Tên tháng", "Tháng"),
-        pbir_slicer("p3_s_bo", 932, 10, 134, 54, "dim_borough", "Quận", "Quận đón"),
-        pbir_slicer("p3_s_rt", 1074, 10, 190, 54, "cube_passenger_rate", "Biểu giá cước", "Biểu giá cước"),
-        # 100% Stacked Column: Payment Mix over 24 Months
+        pbir_textbox("p3_hdr", 16, 8, 684, 56, "HÀNH VI THANH TOÁN, PHÂN KHÚC HÀNH KHÁCH & CHẤT LƯỢNG DỊCH VỤ", size="11.5pt"),
+        pbir_slicer("p3_s_yr", 708, 8, 96, 56, "dim_year_month", "Năm", "Năm"),
+        pbir_slicer("p3_s_mo", 812, 8, 112, 56, "dim_year_month", "Tên tháng", "Tháng"),
+        pbir_slicer("p3_s_bo", 932, 8, 134, 56, "dim_borough", "Quận", "Quận đón"),
+        pbir_slicer("p3_s_rt", 1074, 8, 190, 56, "cube_passenger_rate", "Biểu giá cước", "Biểu giá cước"),
         pbir_visual(
-            "p3_pay", 16, 74, 576, 300,
+            "p3_pay", 16, 72, 576, 302,
             vtype="hundredPercentStackedColumnChart",
             title="Tỷ trọng thanh toán · Không lọc biểu giá",
             query_state={
@@ -2039,9 +2142,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Tỷ trọng (%)")}}],
             },
         ),
-        # Matrix: Passenger Group x Distance Bucket
         pbir_visual(
-            "p3_pax", 604, 74, 660, 300,
+            "p3_pax", 604, 72, 660, 302,
             vtype="pivotTable",
             title="Phân bố số chuyến theo nhóm hành khách và cự ly (lọc đồng bộ theo Quận đón)",
             query_state={
@@ -2050,17 +2152,16 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "Values": {"projections": [_proj_meas("Sản lượng chuyến")]},
             },
         ),
-        # Combo Chart: TRUE Weighted Tip % (Card) & Weighted Speed across ALL valid Rate Codes (NO hiding Negotiated/Group!)
         pbir_visual(
-            "p3_ar01_chart", 16, 384, 576, 322,
+            "p3_ar01_chart", 16, 382, 576, 312,
             vtype="lineClusteredColumnComboChart",
-            title="Tỷ lệ tip gia quyền (thẻ) & tốc độ gia quyền theo biểu giá cước (AR-01)",
+            title="Tỷ lệ tip gia quyền (thẻ) & tốc độ theo biểu giá (AR-01 · ẩn mẫu n=7)",
             query_state={
                 "Category": {"projections": [_proj_col("cube_passenger_rate", "Biểu giá cước", True)]},
                 "Y": {"projections": [_proj_meas("Tip TB (Thẻ)")]},
                 "Y2": {"projections": [_proj_meas("Tốc độ TB (mph)")]},
             },
-            filters=[_not_in_filter("p3_ar01_missing", "cube_passenger_rate", "Biểu giá cước", ["Khuyết mã biểu giá"])],
+            filters=[_not_in_filter("p3_ar01_missing", "cube_passenger_rate", "Biểu giá cước", ["Khuyết mã biểu giá", "Đi ghép nhóm"])],
             extra_objects={
                 "legend": [{"properties": {"show": _lit_bool(True), "position": _lit_text("Top"), "showTitle": _lit_bool(False)}}],
                 "labels": [{"properties": {"show": _lit_bool(True)}}],
@@ -2069,9 +2170,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "y2Axis": [{"properties": {"show": _lit_bool(True), "showAxisTitle": _lit_bool(True), "titleText": _lit_text("Tốc độ gia quyền (mph)")}}],
             },
         ),
-        # Full Transparency Table (ALL 8 rate classes + Weighted Tip % + Weighted Speed + Clean Distance — compact headers!)
         pbir_visual(
-            "p3_ar01_tbl", 604, 384, 660, 322,
+            "p3_ar01_tbl", 604, 382, 660, 312,
             vtype="tableEx",
             title="Chi tiết quy mô mẫu, Tip gia quyền, Tốc độ gia quyền & Cự ly sạch trên 8 biểu giá",
             query_state={
@@ -2088,16 +2188,21 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             },
             sort_by=("meas", "_Measures", "Chuyến tính Tip", "Descending"),
         ),
+        pbir_narrative_card(
+            "p3_narr", 16, 704, 1248, 108,
+            "Tóm tắt Trang 3 (Thanh toán & Dịch vụ)",
+            "Tóm tắt Trang 3 — Hành vi Thanh toán, Phân khúc Hành khách & Chỉ số AR-01 (Tự động theo bộ lọc)",
+            font_size=8.5,
+        ),
     ]
 
-    # --- PAGE 4: 4. Phân tích chuyên sâu (DRILL-THROUGH Target on Quận & Tháng-Năm + Dynamic DAX Narrative!) ---
+    # --- PAGE 4: 4. Phân tích chuyên sâu ---
     p4_visuals = [
-        pbir_textbox("p4_hdr", 16, 10, 888, 54, "PHÂN TÍCH CHUYÊN SÂU: T5→T6, ĐỘNG LỰC RPT & TĂNG TRƯỞNG MoM/YoY (DRILL-THROUGH)", size="11pt"),
-        pbir_slicer("p4_s_yr", 916, 10, 168, 54, "dim_year_month", "Năm hiển thị", "Chọn năm (2024/2025)"),
-        pbir_slicer("p4_s_bo", 1096, 10, 168, 54, "dim_borough", "Quận", "Quận đón"),
-        # Waterfall AR-02 (defaults safely to latest year in context instead of blending 2024+2025!)
+        pbir_textbox("p4_hdr", 16, 8, 888, 56, "PHÂN TÍCH CHUYÊN SÂU: T5→T6, ĐỘNG LỰC RPT & TĂNG TRƯỞNG MoM/YoY (DRILL-THROUGH)", size="11pt"),
+        pbir_slicer("p4_s_yr", 916, 8, 168, 56, "dim_year_month", "Năm hiển thị", "Chọn năm (2024/2025)"),
+        pbir_slicer("p4_s_bo", 1096, 8, 168, 56, "dim_borough", "Quận", "Quận đón"),
         pbir_visual(
-            "p4_wf", 16, 74, 618, 300,
+            "p4_wf", 16, 72, 618, 304,
             vtype="waterfallChart",
             title="Phân rã biến động doanh thu Tháng 5 → Tháng 6 (Cột Tổng = Tháng 6)",
             query_state={
@@ -2112,17 +2217,16 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "sentimentColors": [
                     {
                         "properties": {
-                            "increaseFill": {"solid": {"color": _lit_text("#2E8B57")}},
-                            "decreaseFill": {"solid": {"color": _lit_text("#D55E00")}},
-                            "totalFill": {"solid": {"color": _lit_text("#1B365D")}},
+                            "increaseFill": {"solid": {"color": _lit_text("#0D9488")}},
+                            "decreaseFill": {"solid": {"color": _lit_text("#E11D48")}},
+                            "totalFill": {"solid": {"color": _lit_text("#1B4F72")}},
                         }
                     }
                 ],
             },
         ),
-        # Stacked Components / Trip AR-03
         pbir_visual(
-            "p4_rpt", 646, 74, 618, 300,
+            "p4_rpt", 646, 72, 618, 304,
             vtype="columnChart",
             title="Cấu phần doanh thu bình quân mỗi chuyến: 2024 vs 2025 (Phí CBD mới)",
             query_state={
@@ -2142,14 +2246,14 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "legend": [{"properties": {"show": _lit_bool(True), "position": _lit_text("RightCenter"), "showTitle": _lit_bool(False)}}],
                 "categoryAxis": [{"properties": {"axisType": _lit_text("Categorical"), "innerPadding": _lit_num(48), "showAxisTitle": _lit_bool(False)}}],
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("USD / chuyến")}}],
-                "totalLabels": [{"properties": {"show": _lit_bool(True), "fontSize": _lit_num(10), "color": {"solid": {"color": _lit_text("#1B365D")}}}}],
+                "totalLabels": [{"properties": {"show": _lit_bool(True), "fontSize": _lit_num(10), "color": {"solid": {"color": _lit_text("#0F2942")}}}}],
             },
         ),
-        # 7-Column MoM & YoY Table AR-04
+        # Full-width 7-Column MoM & YoY Table AR-04
         pbir_visual(
-            "p4_momyoy", 16, 384, 834, 322,
+            "p4_momyoy", 16, 384, 1248, 310,
             vtype="tableEx",
-            title="Bảng đối chiếu tăng trưởng MoM và YoY: Số chuyến và Doanh thu",
+            title="Bảng đối chiếu tăng trưởng MoM và YoY: Số chuyến và Doanh thu (24 tháng)",
             query_state={
                 "Values": {
                     "projections": [
@@ -2164,21 +2268,25 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 }
             },
         ),
-        # Dynamic DAX Narrative Card (replaces static hardcoded textbox!)
-        pbir_narrative_card("p4_narr", 862, 384, 402, 322, "Diễn giải động (T5→T6 & CBD)", "DIỄN GIẢI ĐỊNH LƯỢNG ĐỘNG (THEO BỘ LỌC / DRILL-THROUGH)", font_size=10.0),
+        # Bottom Summary Strip: Dynamic DAX Narrative (108px full-width!)
+        pbir_narrative_card(
+            "p4_narr", 16, 704, 1248, 108,
+            "Diễn giải động (T5→T6 & CBD)",
+            "Tóm tắt Trang 4 — Diễn giải Định lượng Động T5→T6 & Phí CBD (Theo bộ lọc / Drill-through)",
+            font_size=8.5,
+        ),
     ]
 
-    # --- PAGE 5: 5. Doanh thu Ngày & Giờ (DRILL-THROUGH + BR-01 Daily Passengers via dim_date!) ---
+    # --- PAGE 5: 5. Doanh thu Ngày & Giờ ---
     p5_visuals = [
-        pbir_textbox("p5_hdr", 16, 10, 612, 54, "DOANH THU & HÀNH KHÁCH THEO NGÀY (DIM_DATE), 24 GIỜ & NHÀ CUNG CẤP", size="11pt"),
-        pbir_slicer("p5_s_yr", 636, 10, 92, 54, "dim_year_month", "Năm", "Năm"),
-        pbir_slicer("p5_s_mo", 736, 10, 108, 54, "dim_year_month", "Tên tháng", "Tháng"),
-        pbir_slicer("p5_s_bo", 852, 10, 128, 54, "dim_borough", "Quận", "Quận đón"),
-        pbir_slicer("p5_s_vn", 988, 10, 134, 54, "dim_vendor", "Nhà cung cấp", "Nhà cung cấp"),
-        pbir_slicer("p5_s_hr", 1130, 10, 134, 54, "agg_revenue_location_vendor_hourly", "Giờ trong ngày", "Giờ (0–23h)"),
-        # Daily Combo Chart: BR-01 Daily Trips & Passengers + BR-02 Daily Revenue via official Mark-as-Date-Table dim_date!
+        pbir_textbox("p5_hdr", 16, 8, 612, 56, "DOANH THU & HÀNH KHÁCH THEO NGÀY (DIM_DATE), 24 GIỜ & NHÀ CUNG CẤP", size="11pt"),
+        pbir_slicer("p5_s_yr", 636, 8, 92, 56, "dim_year_month", "Năm", "Năm"),
+        pbir_slicer("p5_s_mo", 736, 8, 108, 56, "dim_year_month", "Tên tháng", "Tháng"),
+        pbir_slicer("p5_s_bo", 852, 8, 128, 56, "dim_borough", "Quận", "Quận đón"),
+        pbir_slicer("p5_s_vn", 988, 8, 134, 56, "dim_vendor", "Nhà cung cấp", "Nhà cung cấp"),
+        pbir_slicer("p5_s_hr", 1130, 8, 134, 56, "agg_revenue_location_vendor_hourly", "Giờ trong ngày", "Giờ (0–23h)"),
         pbir_visual(
-            "p5_daily", 16, 74, 618, 294,
+            "p5_daily", 16, 72, 618, 300,
             vtype="lineClusteredColumnComboChart",
             title="Chuyến, khách và doanh thu theo ngày · Không lọc theo giờ",
             query_state={
@@ -2207,9 +2315,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "y2Axis": [{"properties": {"show": _lit_bool(True), "showAxisTitle": _lit_bool(True), "titleText": _lit_text("Doanh thu (USD)")}}],
             },
         ),
-        # Hourly Revenue by Vendor (Conformed dim_vendor!)
         pbir_visual(
-            "p5_hourly", 646, 74, 618, 294,
+            "p5_hourly", 646, 72, 618, 300,
             vtype="columnChart",
             title="Doanh thu theo 24 giờ trong ngày phân tách theo nhà cung cấp",
             query_state={
@@ -2223,9 +2330,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Doanh thu (USD)")}}],
             },
         ),
-        # Detailed Lookup Table: Borough x Zone x Vendor x Hour
         pbir_visual(
-            "p5_tbl", 16, 378, 1248, 328,
+            "p5_tbl", 16, 380, 1248, 314,
             vtype="tableEx",
             title="Bảng tra cứu chi tiết doanh thu theo quận, khu vực đón, nhà cung cấp và giờ cụ thể",
             query_state={
@@ -2243,9 +2349,15 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             },
             sort_by=("meas", "_Measures", "Doanh thu theo giờ", "Descending"),
         ),
+        pbir_narrative_card(
+            "p5_narr", 16, 704, 1248, 108,
+            "Tóm tắt Trang 5 (Doanh thu Ngày & Giờ)",
+            "Tóm tắt Trang 5 — Diễn biến Doanh thu theo Ngày, 24 Giờ & Nhà cung cấp (Tự động theo bộ lọc)",
+            font_size=8.5,
+        ),
     ]
 
-    # --- PAGE 6: 6. Giám sát ETL & Audit DQ (BONUS 04/12 — Isolated Operational Monitoring!) ---
+    # --- PAGE 6: 6. Giám sát ETL & Audit DQ ---
     p6_trips_only_filter = {
         "name": stable_vid("flt:p6_yr_trips_only"),
         "field": _col_field("etl_batch_run", "Bước nạp"),
@@ -2267,19 +2379,17 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         "howCreated": "User",
     }
     p6_visuals = [
-        pbir_textbox("p6_hdr", 16, 10, 740, 54, "GIÁM SÁT VẬN HÀNH ETL & KIỂM TOÁN CHẤT LƯỢNG DỮ LIỆU (SEVERITY 1–5)", size="11pt"),
-        pbir_slicer("p6_s_yr", 764, 10, 120, 54, "etl_batch_run", "Năm nguồn", "Năm nguồn", filters=[p6_trips_only_filter]),
-        pbir_slicer("p6_s_act", 892, 10, 166, 54, "etl_dq_audit_log", "Hành động", "Nhánh (Reject/Suspect)"),
-        pbir_slicer("p6_s_grp", 1066, 10, 198, 54, "etl_dq_rules", "Nhóm quy tắc", "Nhóm quy tắc (R/A/F)"),
-        # 5 Operational KPI Cards
-        pbir_card("p6_k_batches", 16, 74, 240, 76, "Tổng mẻ nạp thành công", "Tệp hiện hành", 20),
-        pbir_card("p6_k_raw", 268, 74, 244, 76, "Tổng dòng đọc thô (ETL)", "Tổng dòng đọc thô", 20),
-        pbir_card("p6_k_clean", 524, 74, 240, 76, "Tỷ lệ dữ liệu sạch (%)", "Tỷ lệ sạch vào DDS", 20),
-        pbir_card("p6_k_rej", 776, 74, 240, 76, "Dòng cách ly (Reject Sev 4–5)", "Cách ly cứng (Reject 4–5)", 20),
-        pbir_card("p6_k_sus", 1028, 74, 236, 76, "Lượt nghi ngờ (Suspect Sev 1–3)", "Gắn cờ nghi ngờ (Suspect 1–3)", 20),
-        # Bar Chart: Violations by Rule & Severity
+        pbir_textbox("p6_hdr", 16, 8, 740, 56, "GIÁM SÁT VẬN HÀNH ETL & KIỂM TOÁN CHẤT LƯỢNG DỮ LIỆU (SEVERITY 1–5)", size="11pt"),
+        pbir_slicer("p6_s_yr", 764, 8, 120, 56, "etl_batch_run", "Năm nguồn", "Năm nguồn", filters=[p6_trips_only_filter]),
+        pbir_slicer("p6_s_act", 892, 8, 166, 56, "etl_dq_audit_log", "Hành động", "Nhánh (Reject/Suspect)"),
+        pbir_slicer("p6_s_grp", 1066, 8, 198, 56, "etl_dq_rules", "Nhóm quy tắc", "Nhóm quy tắc (R/A/F)"),
+        pbir_card("p6_k_batches", 16, 72, 240, 68, "Tổng mẻ nạp thành công", "Tệp hiện hành", 19, "#1B4F72"),
+        pbir_card("p6_k_raw", 268, 72, 244, 68, "Tổng dòng đọc thô (ETL)", "Tổng dòng đọc thô", 19, "#2563EB"),
+        pbir_card("p6_k_clean", 524, 72, 240, 68, "Tỷ lệ dữ liệu sạch (%)", "Tỷ lệ sạch vào DDS", 19, "#0D9488"),
+        pbir_card("p6_k_rej", 776, 72, 240, 68, "Dòng cách ly (Reject Sev 4–5)", "Cách ly cứng (Reject 4–5)", 19, "#E11D48"),
+        pbir_card("p6_k_sus", 1028, 72, 236, 68, "Lượt nghi ngờ (Suspect Sev 1–3)", "Gắn cờ nghi ngờ (Suspect 1–3)", 19, "#D97706"),
         pbir_visual(
-            "p6_bar_rule", 16, 160, 618, 260,
+            "p6_bar_rule", 16, 148, 618, 266,
             vtype="clusteredBarChart",
             title="Phân bố lượt phát hiện theo quy tắc DQ & mức độ nghiêm trọng (Severity 1–5)",
             query_state={
@@ -2295,9 +2405,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Số dòng bị ảnh hưởng")}}],
             },
         ),
-        # Column Chart: Audit Violations Trend Across Monthly Batches
         pbir_visual(
-            "p6_col_ym", 646, 160, 618, 260,
+            "p6_col_ym", 646, 148, 618, 266,
             vtype="columnChart",
             title="Xu hướng cảnh báo DQ theo từng tệp tháng (Reject vs Suspect)",
             query_state={
@@ -2311,9 +2420,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Số dòng ghi nhận")}}],
             },
         ),
-        # Table 1: Dynamic DQ Rules Catalog (etl.dq_rules)
         pbir_visual(
-            "p6_tbl_rules", 16, 430, 618, 276,
+            "p6_tbl_rules", 16, 422, 618, 272,
             vtype="tableEx",
             title="Danh mục quy tắc chất lượng dữ liệu động (etl.dq_rules · Nhóm R/A/F · Severity 1–5)",
             query_state={
@@ -2330,9 +2438,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             },
             sort_by=("col", "etl_dq_rules", "Mức độ (1–5)", "Descending"),
         ),
-        # Table 2: Batch Run Log (etl.batch_run — compact column headers -> ZERO horizontal scroll!)
         pbir_visual(
-            "p6_tbl_batch", 646, 430, 618, 276,
+            "p6_tbl_batch", 646, 422, 618, 272,
             vtype="tableEx",
             title="Lịch sử nạp theo tệp · Gồm cả các lần nạp lại",
             query_state={
@@ -2348,11 +2455,18 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                     ]
                 }
             },
+            extra_objects={"total": [{"properties": {"totals": _lit_bool(False)}}]},
             sort_by=("col", "etl_batch_run", "Kỳ tệp", "Descending"),
+        ),
+        pbir_narrative_card(
+            "p6_narr", 16, 704, 1248, 108,
+            "Tóm tắt Trang 6 (Audit DQ)",
+            "Tóm tắt Trang 6 — Giám sát Vận hành ETL & Kiểm toán Chất lượng Dữ liệu (Severity 1–5)",
+            font_size=8.5,
         ),
     ]
 
-    # Drill-through configs for Page 4 and Page 5 (Week 10 Trap #2 FIXED!)
+    # Drill-through configs for Page 4 and Page 5
     p4_dt_filters = [
         {"name": "dt_p4_borough", "field": _col_field("dim_borough", "Quận"), "type": "Categorical", "howCreated": "Drillthrough"},
         {"name": "dt_p4_ym", "field": _col_field("dim_year_month", "Tháng–Năm"), "type": "Categorical", "howCreated": "Drillthrough"},
@@ -2381,7 +2495,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         ],
     }
 
-    # --- PAGE 7: 7. Dự báo AI & Bất thường (Predictive ML + Grounded Gemini Summaries — Isolated) ---
+    # --- PAGE 7: 7. Dự báo AI & Bất thường ---
     p7_anom_filter = {
         "name": stable_vid("flt:p7_only_anom"),
         "field": _col_field("ai_daily_forecast_anomaly", "Ngày bất thường"),
@@ -2404,27 +2518,19 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
     }
     p7_visuals = [
         pbir_textbox(
-            "p7_hdr", 16, 10, 560, 58,
+            "p7_hdr", 16, 8, 748, 56,
             "DỰ BÁO AI 30 NGÀY ĐẦU 2026 (ML) & PHÁT HIỆN BẤT THƯỜNG",
             size="10.5pt",
             subtitle="Ridge mùa vụ + AR Lags · IsolationForest + Z-score · 18 Tóm tắt Gemini 3.5 Flash-Lite",
         ),
-        pbir_action_button(
-            "p7_ai_btn", 584, 18, 180, 42,
-            "Mở Gemini Copilot ↗",
-            "http://localhost:8501",
-            "Mở ứng dụng Hỏi–Đáp Gemini AI Copilot (Streamlit: http://localhost:8501)",
-        ),
-        pbir_slicer("p7_s_geo", 772, 10, 236, 58, "ai_daily_forecast_anomaly", "Quận dự báo", "Phạm vi địa lý"),
-        pbir_slicer("p7_s_typ", 1016, 10, 248, 58, "ai_daily_forecast_anomaly", "Loại bản ghi", "Giai đoạn dữ liệu"),
-        # 4 Color-Coded Predictive ML KPI Cards
-        pbir_card("p7_k_rev", 16, 76, 304, 74, "Dự báo DT 30 ngày 01/2026", "Dự báo Doanh thu 30 ngày 01/2026", 20, "#0F766E"),
-        pbir_card("p7_k_trp", 332, 76, 304, 74, "Dự báo Chuyến 30 ngày 01/2026", "Dự báo Số chuyến 30 ngày 01/2026", 20, "#1B365D"),
-        pbir_card("p7_k_map", 648, 76, 304, 74, "Sai số Backtest Q4 (wMAPE %)", "Sai số Backtest Q4 (wMAPE · 1-step)", 20, "#D97706"),
-        pbir_card("p7_k_anm", 964, 76, 300, 74, "Số ngày bất thường (AI)", "Ngày biến động bất thường (2024–2025)", 20, "#BE123C"),
-        # Line Chart: Actual vs ML Forecast (2024-2025 + 30-Day Jan 2026 Forecast)
+        pbir_slicer("p7_s_geo", 772, 8, 236, 56, "ai_daily_forecast_anomaly", "Quận dự báo", "Phạm vi địa lý"),
+        pbir_slicer("p7_s_typ", 1016, 8, 248, 56, "ai_daily_forecast_anomaly", "Loại bản ghi", "Giai đoạn dữ liệu"),
+        pbir_card("p7_k_rev", 16, 72, 304, 68, "Dự báo DT 30 ngày 01/2026", "Dự báo Doanh thu 30 ngày 01/2026", 19, "#0D9488"),
+        pbir_card("p7_k_trp", 332, 72, 304, 68, "Dự báo Chuyến 30 ngày 01/2026", "Dự báo Số chuyến 30 ngày 01/2026", 19, "#1B4F72"),
+        pbir_card("p7_k_map", 648, 72, 304, 68, "Sai số Backtest Q4 (wMAPE %)", "Sai số Backtest Q4 (wMAPE · 1-step)", 19, "#D97706"),
+        pbir_card("p7_k_anm", 964, 72, 300, 68, "Số ngày bất thường (AI)", "Ngày biến động bất thường (2024–2025)", 19, "#E11D48"),
         pbir_visual(
-            "p7_line", 16, 160, 1248, 254,
+            "p7_line", 16, 148, 1248, 256,
             vtype="lineChart",
             title="So sánh Doanh thu Thực tế (2024–2025) & Đường Dự báo ML (30 ngày đầu 2026 · Dải tin cậy 90% trong Tooltip)",
             query_state={
@@ -2448,9 +2554,8 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                 "valueAxis": [{"properties": {"showAxisTitle": _lit_bool(True), "titleText": _lit_text("Doanh thu ngày (USD)")}}],
             },
         ),
-        # Table 1: Detected Daily Anomalies (compact headers -> clean horizontal fit!)
         pbir_visual(
-            "p7_tbl_anom", 16, 424, 670, 282,
+            "p7_tbl_anom", 16, 412, 670, 282,
             vtype="tableEx",
             title="Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Lễ lớn / Bão tuyết)",
             query_state={
@@ -2469,11 +2574,10 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
             filters=[p7_anom_filter],
             sort_by=("col", "ai_daily_forecast_anomaly", "Ngày", "Descending"),
         ),
-        # Table 2: Grounded Gemini / AI Executive Summaries Catalog (18 Slices)
         pbir_visual(
-            "p7_tbl_ai", 698, 424, 566, 282,
+            "p7_tbl_ai", 698, 412, 566, 282,
             vtype="tableEx",
-            title="Kho Tóm tắt Điều hành AI theo 18 Lát cắt Năm × Quận (ai_executive_summary)",
+            title="Kho Tóm tắt Điều hành AI (18 lát cắt Toàn NYC & 5 Quận · Không lọc theo slicer)",
             query_state={
                 "Values": {
                     "projections": [
@@ -2484,6 +2588,18 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
                     ]
                 }
             },
+        ),
+        pbir_narrative_card(
+            "p7_narr", 16, 704, 1248, 108,
+            "Tóm tắt Trang 7 (Dự báo AI)",
+            "Tóm tắt Trang 7 — Dự báo Doanh thu 30 Ngày Đầu 2026 & Phát hiện Bất thường (Tự động theo địa bàn)",
+            font_size=8.5,
+        ),
+        pbir_action_button(
+            "p7_ai_btn", 1054, 710, 202, 24,
+            "Hỏi đáp sâu với Gemini AI ↗",
+            "http://localhost:8501",
+            "Mở ứng dụng web Hỏi–Đáp Gemini AI Copilot (Streamlit: http://localhost:8501)",
         ),
     ]
 
@@ -2545,7 +2661,7 @@ def write_pbir_report(pages: list[dict[str, Any]]) -> int:
             "name": p["name"],
             "displayName": p["displayName"],
             "displayOption": "FitToPage",
-            "height": 720,
+            "height": 820,
             "width": 1280,
         }
         if p.get("filterConfig"):

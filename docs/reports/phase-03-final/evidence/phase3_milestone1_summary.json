@@ -6,7 +6,7 @@
   },
   "steps": {
     "1_init_duckdb": {
-      "elapsed_seconds": 0.07,
+      "elapsed_seconds": 0.12,
       "result": {
         "status": "OK",
         "duckdb_version": "2.0.1",
@@ -21,28 +21,28 @@
       }
     },
     "2_get_lset_cet": {
-      "elapsed_seconds": 1.25,
+      "elapsed_seconds": 1.67,
       "result": {
         "watermarks": [
           {
             "source_name": "taxi_zone_boundary",
-            "lset": "1900-01-01 00:00:00",
-            "cet": "2026-12-09 21:34:15.40438"
+            "lset": "2026-12-09 21:34:15.40438",
+            "cet": "2026-12-25 10:29:26.863768"
           },
           {
             "source_name": "taxi_zone_lookup",
-            "lset": "1900-01-01 00:00:00",
-            "cet": "2026-12-09 21:34:15.40438"
+            "lset": "2026-12-09 21:34:15.40438",
+            "cet": "2026-12-25 10:29:26.863768"
           },
           {
             "source_name": "yellow_tripdata_2024",
-            "lset": "1900-01-01 00:00:00",
-            "cet": "2026-12-09 21:34:10.858242"
+            "lset": "2026-12-25 10:28:18.377241",
+            "cet": "2026-12-25 10:28:22.11802"
           },
           {
             "source_name": "yellow_tripdata_2025",
-            "lset": "1900-01-01 00:00:00",
-            "cet": "2026-12-09 21:34:10.861916"
+            "lset": "2026-12-25 10:29:14.061463",
+            "cet": "2026-12-25 10:29:19.228935"
           }
         ],
         "file_count": 24,
@@ -292,7 +292,7 @@
       }
     },
     "3a_load_stage_trips": {
-      "elapsed_seconds": 0.05,
+      "elapsed_seconds": 0.07,
       "result": {
         "files_processed": 0,
         "files_skipped_incremental": 24,
@@ -309,15 +309,42 @@
       }
     },
     "3b_load_stage_zones_and_boundary": {
-      "elapsed_seconds": 0.04,
+      "elapsed_seconds": 0.07,
       "result": {
         "taxi_zone_lookup_rows": 265,
         "taxi_zone_boundary_rows": 263,
         "skipped_incremental": true
       }
     },
+    "4_run_dbt_dds_dims": {
+      "elapsed_seconds": 19.06,
+      "result": {
+        "status": "OK",
+        "dimension_counts": {
+          "Dim_Date": 763,
+          "Dim_Time": 1441,
+          "Dim_Location": 266,
+          "Dim_Vendor": 5,
+          "Dim_PaymentType": 8,
+          "Dim_RateCode": 8,
+          "Dim_PassengerGroup": 7
+        },
+        "scd2_snapshot_rows": 265,
+        "dbt_log_tail": "... [RUN]\n\u001b[0m03:34:04  5 of 7 OK created sql table model dds.Dim_RateCode ............................. [\u001b[32mOK\u001b[0m in 0.04s]\n\u001b[0m03:34:04  6 of 7 START sql table model dds.Dim_Time ...................................... [RUN]\n\u001b[0m03:34:04  6 of 7 OK created sql table model dds.Dim_Time ................................. [\u001b[32mOK\u001b[0m in 0.05s]\n\u001b[0m03:34:04  7 of 7 START sql table model dds.Dim_Vendor .................................... [RUN]\n\u001b[0m03:34:04  7 of 7 OK created sql table model dds.Dim_Vendor ............................... [\u001b[32mOK\u001b[0m in 0.04s]\n\u001b[0m03:34:04  \n\u001b[0m03:34:04  Finished running 7 table models in 0 hours 0 minutes and 4.72 seconds (4.72s).\n\u001b[0m03:34:04  \n\u001b[0m03:34:04  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:34:04  \n\u001b[0m03:34:04  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 TOTAL=7\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n",
+        "dbt_snapshot_tail": "location .................................... [RUN]\n\u001b[0m03:34:10  1 of 1 OK snapshotted dds.snap_dim_location .................................... [\u001b[32mOK\u001b[0m in 0.19s]\n\u001b[0m03:34:10  \n\u001b[0m03:34:10  Finished running 1 snapshot in 0 hours 0 minutes and 0.37 seconds (0.37s).\n\u001b[0m03:34:10  \n\u001b[0m03:34:10  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:34:10  \n\u001b[0m03:34:10  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+      }
+    },
+    "5_run_dbt_dds_fact": {
+      "elapsed_seconds": 43.55,
+      "result": {
+        "status": "OK",
+        "fact_rows": 89888448,
+        "stage_valid_rows": 89888448,
+        "dbt_log_tail": "\u001b[0m03:34:15  Running with dbt=1.9.11\n\u001b[0m03:34:15  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions\n\u001b[0m03:34:15  Registered adapter: duckdb=1.9.6\n\u001b[0m03:34:16  Found 15 models, 1 snapshot, 98 data tests, 4 sources, 476 macros\n\u001b[0m03:34:16  \n\u001b[0m03:34:16  Concurrency: 1 threads (target='dev')\n\u001b[0m03:34:16  \n\u001b[0m03:34:16  1 of 1 START sql table model dds.Fact_Taxi_Trip ................................ [RUN]\n\u001b[0m03:34:52  1 of 1 OK created sql table model dds.Fact_Taxi_Trip ........................... [\u001b[32mOK\u001b[0m in 36.42s]\n\u001b[0m03:34:52  \n\u001b[0m03:34:52  Finished running 1 table model in 0 hours 0 minutes and 36.59 seconds (36.59s).\n\u001b[0m03:34:52  \n\u001b[0m03:34:52  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:34:52  \n\u001b[0m03:34:52  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+      }
+    },
     "6_run_quality_reconcile_gate": {
-      "elapsed_seconds": 63.77,
+      "elapsed_seconds": 98.94,
       "result": {
         "status": "PASS",
         "integrity_checks_passed": 16,
@@ -419,11 +446,11 @@
             "status": "PASS"
           }
         ],
-        "dbt_test_tail": "m_rate_code_RateCodeKey ........................... [RUN]\n\u001b[0m14:36:57  59 of 63 PASS unique_dim_rate_code_RateCodeKey ................................. [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m14:36:57  60 of 63 START test unique_dim_time_TimeKey .................................... [RUN]\n\u001b[0m14:36:57  60 of 63 PASS unique_dim_time_TimeKey .......................................... [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m14:36:57  61 of 63 START test unique_dim_vendor_VendorID ................................. [RUN]\n\u001b[0m14:36:57  61 of 63 PASS unique_dim_vendor_VendorID ....................................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m14:36:57  62 of 63 START test unique_dim_vendor_VendorKey ................................ [RUN]\n\u001b[0m14:36:57  62 of 63 PASS unique_dim_vendor_VendorKey ...................................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m14:36:57  63 of 63 START test unique_fact_taxi_trip_TripKey .............................. [RUN]\n\u001b[0m14:37:14  63 of 63 PASS unique_fact_taxi_trip_TripKey .................................... [\u001b[32mPASS\u001b[0m in 16.97s]\n\u001b[0m14:37:14  \n\u001b[0m14:37:14  Finished running 63 data tests in 0 hours 0 minutes and 21.29 seconds (21.29s).\n\u001b[0m14:37:14  \n\u001b[0m14:37:14  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m14:37:14  \n\u001b[0m14:37:14  Done. PASS=63 WARN=0 ERROR=0 SKIP=0 TOTAL=63\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+        "dbt_test_tail": "m_rate_code_RateCodeKey ........................... [RUN]\n\u001b[0m03:35:03  59 of 63 PASS unique_dim_rate_code_RateCodeKey ................................. [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m03:35:03  60 of 63 START test unique_dim_time_TimeKey .................................... [RUN]\n\u001b[0m03:35:03  60 of 63 PASS unique_dim_time_TimeKey .......................................... [\u001b[32mPASS\u001b[0m in 0.02s]\n\u001b[0m03:35:03  61 of 63 START test unique_dim_vendor_VendorID ................................. [RUN]\n\u001b[0m03:35:03  61 of 63 PASS unique_dim_vendor_VendorID ....................................... [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m03:35:03  62 of 63 START test unique_dim_vendor_VendorKey ................................ [RUN]\n\u001b[0m03:35:03  62 of 63 PASS unique_dim_vendor_VendorKey ...................................... [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m03:35:03  63 of 63 START test unique_fact_taxi_trip_TripKey .............................. [RUN]\n\u001b[0m03:35:31  63 of 63 PASS unique_fact_taxi_trip_TripKey .................................... [\u001b[32mPASS\u001b[0m in 27.69s]\n\u001b[0m03:35:31  \n\u001b[0m03:35:31  Finished running 63 data tests in 0 hours 0 minutes and 31.83 seconds (31.83s).\n\u001b[0m03:35:31  \n\u001b[0m03:35:31  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:35:31  \n\u001b[0m03:35:31  Done. PASS=63 WARN=0 ERROR=0 SKIP=0 TOTAL=63\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
       }
     },
     "7_run_dbt_olap_cubes": {
-      "elapsed_seconds": 68.79,
+      "elapsed_seconds": 165.6,
       "result": {
         "status": "PASS",
         "olap_counts": {
@@ -435,7 +462,7 @@
           "agg_routes_monthly": 834365,
           "agg_zone_spatial": 6428
         },
-        "reconcile_checks_passed": 14,
+        "reconcile_checks_passed": 16,
         "reconcile_results": [
           {
             "check_id": "R01",
@@ -451,7 +478,7 @@
             "metric": "Total Amount USD (Stage vs DDS Fact)",
             "left_value": 2456825580.1,
             "right_value": 2456825580.0974,
-            "abs_delta": 0.002594,
+            "abs_delta": 0.002615,
             "tolerance": 0.01,
             "status": "PASS"
           },
@@ -459,8 +486,8 @@
             "check_id": "R03",
             "metric": "Fare Amount USD (Stage vs DDS Fact)",
             "left_value": 1690650545.4695,
-            "right_value": 1690650545.4692,
-            "abs_delta": 0.000209,
+            "right_value": 1690650545.4693,
+            "abs_delta": 0.000175,
             "tolerance": 0.01,
             "status": "PASS"
           },
@@ -469,7 +496,7 @@
             "metric": "Tip Amount USD (Stage vs DDS Fact)",
             "left_value": 274659455.8398,
             "right_value": 274659455.8399,
-            "abs_delta": 0.000157,
+            "abs_delta": 0.000156,
             "tolerance": 0.01,
             "status": "PASS"
           },
@@ -505,7 +532,7 @@
             "metric": "Total Amount USD (DDS Fact vs cube_trip_revenue Grand Total)",
             "left_value": 2456825580.0974,
             "right_value": 2456825580.1,
-            "abs_delta": 0.002635,
+            "abs_delta": 0.002626,
             "tolerance": 0.01,
             "status": "PASS"
           },
@@ -523,7 +550,7 @@
             "metric": "Total Amount USD (DDS Fact vs agg_revenue_daily_borough_vendor)",
             "left_value": 2456825580.0974,
             "right_value": 2456825580.1,
-            "abs_delta": 0.002637,
+            "abs_delta": 0.002629,
             "tolerance": 0.01,
             "status": "PASS"
           },
@@ -562,17 +589,38 @@
             "abs_delta": 0.0,
             "tolerance": 0.0,
             "status": "PASS"
+          },
+          {
+            "check_id": "R15",
+            "metric": "DDS Fact vs Pickup",
+            "left_value": 89888448.0,
+            "right_value": 89888448.0,
+            "abs_delta": 0.0,
+            "tolerance": 0.0,
+            "status": "PASS"
+          },
+          {
+            "check_id": "R16",
+            "metric": "DDS Fact vs Dropoff",
+            "left_value": 89888448.0,
+            "right_value": 89888448.0,
+            "abs_delta": 0.0,
+            "tolerance": 0.0,
+            "status": "PASS"
           }
         ],
-        "dbt_run_tail": " [RUN]\n\u001b[0m14:38:04  5 of 7 OK created sql table model olap.cube_passenger_rate ..................... [\u001b[32mOK\u001b[0m in 1.95s]\n\u001b[0m14:38:04  6 of 7 START sql table model olap.cube_pickup_dropoff_time ..................... [RUN]\n\u001b[0m14:38:40  6 of 7 OK created sql table model olap.cube_pickup_dropoff_time ................ [\u001b[32mOK\u001b[0m in 36.01s]\n\u001b[0m14:38:40  7 of 7 START sql table model olap.cube_trip_revenue ............................ [RUN]\n\u001b[0m14:38:45  7 of 7 OK created sql table model olap.cube_trip_revenue ....................... [\u001b[32mOK\u001b[0m in 4.74s]\n\u001b[0m14:38:45  \n\u001b[0m14:38:45  Finished running 7 table models in 0 hours 0 minutes and 47.39 seconds (47.39s).\n\u001b[0m14:38:45  \n\u001b[0m14:38:45  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m14:38:45  \n\u001b[0m14:38:45  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 TOTAL=7\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n",
-        "dbt_test_tail": "N]\n\u001b[0m14:38:59  33 of 35 PASS not_null_cube_trip_revenue_date_level ............................ [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m14:38:59  34 of 35 START test not_null_cube_trip_revenue_location_level .................. [RUN]\n\u001b[0m14:38:59  34 of 35 PASS not_null_cube_trip_revenue_location_level ........................ [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m14:38:59  35 of 35 START test not_null_cube_trip_revenue_trip_count ...................... [RUN]\n\u001b[0m14:38:59  35 of 35 PASS not_null_cube_trip_revenue_trip_count ............................ [\u001b[32mPASS\u001b[0m in 0.01s]\n\u001b[0m14:38:59  \n\u001b[0m14:38:59  Finished running 35 data tests in 0 hours 0 minutes and 1.84 seconds (1.84s).\n\u001b[0m14:38:59  \n\u001b[0m14:38:59  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m14:38:59  \n\u001b[0m14:38:59  Done. PASS=35 WARN=0 ERROR=0 SKIP=0 TOTAL=35\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
+        "dbt_run_tail": "UN]\n\u001b[0m03:37:05  5 of 7 OK created sql table model olap.cube_passenger_rate ..................... [\u001b[32mOK\u001b[0m in 5.60s]\n\u001b[0m03:37:05  6 of 7 START sql table model olap.cube_pickup_dropoff_time ..................... [RUN]\n\u001b[0m03:38:46  6 of 7 OK created sql table model olap.cube_pickup_dropoff_time ................ [\u001b[32mOK\u001b[0m in 100.60s]\n\u001b[0m03:38:46  7 of 7 START sql table model olap.cube_trip_revenue ............................ [RUN]\n\u001b[0m03:38:57  7 of 7 OK created sql table model olap.cube_trip_revenue ....................... [\u001b[32mOK\u001b[0m in 11.29s]\n\u001b[0m03:38:57  \n\u001b[0m03:38:57  Finished running 7 table models in 0 hours 2 minutes and 11.71 seconds (131.71s).\n\u001b[0m03:38:57  \n\u001b[0m03:38:57  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:38:57  \n\u001b[0m03:38:57  Done. PASS=7 WARN=0 ERROR=0 SKIP=0 TOTAL=7\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n",
+        "dbt_test_tail": "N]\n\u001b[0m03:39:16  33 of 35 PASS not_null_cube_trip_revenue_date_level ............................ [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m03:39:16  34 of 35 START test not_null_cube_trip_revenue_location_level .................. [RUN]\n\u001b[0m03:39:16  34 of 35 PASS not_null_cube_trip_revenue_location_level ........................ [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m03:39:16  35 of 35 START test not_null_cube_trip_revenue_trip_count ...................... [RUN]\n\u001b[0m03:39:16  35 of 35 PASS not_null_cube_trip_revenue_trip_count ............................ [\u001b[32mPASS\u001b[0m in 0.03s]\n\u001b[0m03:39:16  \n\u001b[0m03:39:16  Finished running 35 data tests in 0 hours 0 minutes and 4.00 seconds (4.00s).\n\u001b[0m03:39:16  \n\u001b[0m03:39:16  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m03:39:16  \n\u001b[0m03:39:16  Done. PASS=35 WARN=0 ERROR=0 SKIP=0 TOTAL=35\n\n<frozen runpy>:128: RuntimeWarning: 'dbt.cli.main' found in sys.modules after import of package 'dbt.cli', but prior to execution of 'dbt.cli.main'; this may result in unpredictable behaviour\n"
       }
     },
     "8_export_parquet_for_powerbi": {
-      "elapsed_seconds": 6.79,
+      "elapsed_seconds": 24.14,
       "result": {
         "status": "OK",
-        "export_dir": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/exports/parquet",
+        "ai_status": "FRESH",
+        "summary_modes": {
+          "gemini_api": 18
+        },
         "exported_files": [
           {
             "table": "dds.Dim_Date",
@@ -617,47 +665,47 @@
           {
             "table": "olap.cube_trip_revenue",
             "file": "cube_trip_revenue.parquet",
-            "size_bytes": 13075339
+            "size_bytes": 13060410
           },
           {
             "table": "olap.cube_pickup_dropoff_time",
             "file": "cube_pickup_dropoff_time.parquet",
-            "size_bytes": 1954624
+            "size_bytes": 1952300
           },
           {
             "table": "olap.cube_passenger_rate",
             "file": "cube_passenger_rate.parquet",
-            "size_bytes": 2358783
+            "size_bytes": 2357765
           },
           {
             "table": "olap.agg_revenue_location_vendor_hourly",
             "file": "agg_revenue_location_vendor_hourly.parquet",
-            "size_bytes": 5398981
+            "size_bytes": 5398614
           },
           {
             "table": "olap.agg_revenue_daily_borough_vendor",
             "file": "agg_revenue_daily_borough_vendor.parquet",
-            "size_bytes": 379232
+            "size_bytes": 379174
           },
           {
             "table": "olap.agg_routes_monthly",
             "file": "agg_routes_monthly.parquet",
-            "size_bytes": 9215083
+            "size_bytes": 9200129
           },
           {
             "table": "olap.agg_zone_spatial",
             "file": "agg_zone_spatial.parquet",
-            "size_bytes": 111600
+            "size_bytes": 111861
           },
           {
             "table": "etl.batch_run",
             "file": "etl_batch_run.parquet",
-            "size_bytes": 6149
+            "size_bytes": 7010
           },
           {
             "table": "etl.dq_audit_log",
             "file": "etl_dq_audit_log.parquet",
-            "size_bytes": 7583
+            "size_bytes": 7593
           },
           {
             "table": "etl.dq_rules",
@@ -679,16 +727,17 @@
           {
             "table": "ai.executive_summary",
             "file": "ai_executive_summary.parquet",
-            "size_bytes": 12756
+            "size_bytes": 13626
           },
           {
             "table": "ai.daily_forecast_anomaly",
             "file": "ai_daily_forecast_anomaly.parquet",
             "size_bytes": 122326
           }
-        ]
+        ],
+        "export_dir": "C:/Users/ADMIN/Desktop/NYC-Taxi-BI/data/exports/parquet"
       }
     }
   },
-  "total_elapsed_seconds": 140.81
+  "total_elapsed_seconds": 353.79
 }

@@ -2,7 +2,7 @@
 table ai_daily_forecast_anomaly
 	lineageTag: 6f28e36b-2318-5813-9b23-f88536e75bfa
 
-	column 'Ngày'
+	column Ngày
 		dataType: dateTime
 		formatString: yyyy-MM-dd
 		lineageTag: 7e590435-6eb3-5e46-887d-202cbbcafc98
@@ -52,11 +52,13 @@ table ai_daily_forecast_anomaly
 		sourceColumn: forecast_rev_upper_usd
 
 	column actual_trips
-		dataType: int64
+		dataType: double
 		isHidden
 		lineageTag: 952ab1dc-64e0-592c-881f-6578b2deb736
 		summarizeBy: sum
 		sourceColumn: actual_trips
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column forecast_trips
 		dataType: int64
@@ -112,3 +114,4 @@ table ai_daily_forecast_anomaly
 				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\ai_daily_forecast_anomaly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
 				in
 				    Source
+

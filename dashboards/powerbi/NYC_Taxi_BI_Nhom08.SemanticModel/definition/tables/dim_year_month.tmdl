@@ -9,7 +9,7 @@ table dim_year_month
 		summarizeBy: none
 		sourceColumn: year_month_key
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		lineageTag: b22a5e09-df39-58a6-9072-8d027f507893
 		summarizeBy: none
@@ -20,15 +20,15 @@ table dim_year_month
 		lineageTag: 453966f0-e859-5dd9-9745-3a2302dc7b8b
 		summarizeBy: none
 		sourceColumn: year_label_vi
-		sortByColumn: 'Năm'
+		sortByColumn: Năm
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		lineageTag: bae32124-7f43-5945-ac18-26d9c3fe5866
 		summarizeBy: none
 		sourceColumn: month
 
-	column 'Tháng–Năm'
+	column Tháng–Năm
 		dataType: string
 		lineageTag: 670f815f-b97e-5100-a046-76e5259973c8
 		summarizeBy: none
@@ -40,16 +40,16 @@ table dim_year_month
 		lineageTag: e723d273-3db9-50ba-868c-23c101b44370
 		summarizeBy: none
 		sourceColumn: month_name_vi
-		sortByColumn: 'Tháng'
+		sortByColumn: Tháng
 
 	column 'Tháng ngắn'
 		dataType: string
 		lineageTag: 3c41f446-eefd-513d-a925-f1080c569d8d
 		summarizeBy: none
 		sourceColumn: month_short_vi
-		sortByColumn: 'Tháng'
+		sortByColumn: Tháng
 
-	column 'Quý'
+	column Quý
 		dataType: string
 		lineageTag: cc0eea9c-e0d4-5a83-bfd7-396d6bb7ec59
 		summarizeBy: none
@@ -62,7 +62,7 @@ table dim_year_month
 		summarizeBy: none
 		sourceColumn: yq_order
 
-	column 'Quý–Năm'
+	column Quý–Năm
 		dataType: string
 		lineageTag: cd367be6-3b96-5b13-ad8f-87361614a34e
 		summarizeBy: none
@@ -76,6 +76,14 @@ table dim_year_month
 		summarizeBy: none
 		sourceColumn: quarter
 
+	column month_name
+		dataType: string
+		lineageTag: 35fa99a3-33bb-4e0d-9f6a-931b690a5a37
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_year_month = m
 		mode: import
 		source =
@@ -88,3 +96,4 @@ table dim_year_month
 				    AddedYQVi = Table.AddColumn(AddedYQOrd, "year_quarter_vi", each Text.From([year]) & "-" & Text.From([quarter_name]), type text)
 				in
 				    AddedYQVi
+

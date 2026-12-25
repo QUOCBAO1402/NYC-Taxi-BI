@@ -8,21 +8,21 @@ table cube_trip_revenue
 		summarizeBy: none
 		sourceColumn: date_level
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: 6c49fdec-5863-5b6d-bb20-0f6d01fed3bf
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Quý'
+	column Quý
 		dataType: int64
 		isHidden
 		lineageTag: 535973b2-f673-59e5-8218-8d98885f2d08
 		summarizeBy: none
 		sourceColumn: quarter
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: 077dfd53-f7c1-547f-96a6-ec4993f1c307
@@ -43,7 +43,7 @@ table cube_trip_revenue
 		summarizeBy: none
 		sourceColumn: location_level
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		isHidden
 		lineageTag: 78485f20-fb16-5869-922f-e06fd378cff1
@@ -166,13 +166,6 @@ table cube_trip_revenue
 		summarizeBy: sum
 		sourceColumn: duration_valid_trips
 
-	column clean_distance_trips
-		dataType: int64
-		isHidden
-		lineageTag: 3bb54d1c-8b2a-5db0-99bb-461bf9a7553d
-		summarizeBy: sum
-		sourceColumn: clean_distance_trips
-
 	column total_amount_sum
 		dataType: double
 		isHidden
@@ -264,6 +257,13 @@ table cube_trip_revenue
 		summarizeBy: sum
 		sourceColumn: duration_minutes_sum
 
+	column clean_distance_trips
+		dataType: int64
+		isHidden
+		lineageTag: 3bb54d1c-8b2a-5db0-99bb-461bf9a7553d
+		summarizeBy: sum
+		sourceColumn: clean_distance_trips
+
 	column clean_distance_sum
 		dataType: double
 		isHidden
@@ -278,6 +278,22 @@ table cube_trip_revenue
 		summarizeBy: sum
 		sourceColumn: clean_duration_minutes_sum
 
+	column pickup_borough
+		dataType: string
+		lineageTag: 5d677e1d-bff6-437b-b9b3-a68ede911dcb
+		summarizeBy: none
+		sourceColumn: pickup_borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type_name
+		dataType: string
+		lineageTag: ab5fdad2-0fd5-4674-afbd-e1f3f2a9f360
+		summarizeBy: none
+		sourceColumn: payment_type_name
+
+		annotation SummarizationSetBy = Automatic
+
 	partition cube_trip_revenue = m
 		mode: import
 		source =
@@ -289,3 +305,4 @@ table cube_trip_revenue
 				    AddedBoroughVi = Table.AddColumn(AddedPayVi, "borough_vi", each if [pickup_borough] = "Unknown" then "Chưa rõ vùng" else if [pickup_borough] = "N/A" then "Ngoài NYC (N/A)" else if [pickup_borough] = "EWR" then "Sân bay Newark" else [pickup_borough], type text)
 				in
 				    AddedBoroughVi
+

@@ -101,3 +101,4 @@ table ai_executive_summary
 				    Source = Parquet.Document(File.Contents(ExportFolderPath & "\ai_executive_summary.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
 				in
 				    Source
+

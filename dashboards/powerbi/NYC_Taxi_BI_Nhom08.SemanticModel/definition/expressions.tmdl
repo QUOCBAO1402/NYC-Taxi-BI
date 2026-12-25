@@ -1,4 +1,5 @@
-expression ExportFolderPath = "C:\NYC-Taxi-BI\data\exports\parquet" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression ExportFolderPath = "C:\Users\ADMIN\Desktop\NYC-Taxi-BI\data\exports\parquet" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 50005578-2b63-5149-9a69-2f6d244ede49
 
 	annotation PBI_ResultType = Text
+

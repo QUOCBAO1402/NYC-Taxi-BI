@@ -55,24 +55,6 @@ table _Measures
 		displayFolder: 01. Chỉ tiêu chính
 		lineageTag: 13b8eea9-d593-54c6-b848-4d37622119e6
 
-	/// Nhận định điều hành động tự cập nhật theo Slicer trên Trang 1 (Bonus Tuần 10)
-	measure 'Tóm tắt vận hành động' =
-			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), dim_year_month[Năm], ", "), "2024–2025")
-			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
-			VAR _trips = [Số chuyến]
-			VAR _rev = [Doanh thu thực (USD)]
-			VAR _rpt = [Doanh thu BQ/chuyến]
-			VAR _miss = [Tỷ lệ khuyết hành khách]
-			RETURN
-			    "Phạm vi [" & _yr & " · " & _boro & "]: "
-			    & FORMAT(_trips / 1000000, "#,0.00") & " triệu chuyến · Doanh thu thực $"
-			    & FORMAT(_rev / 1000000, "#,0.0") & "M · RPT $"
-			    & FORMAT(_rpt, "0.00") & "/chuyến · Khuyết số khách "
-			    & FORMAT(_miss, "0.00%") & " (chuột phải vào Quận hoặc Tháng để Drill-through phân tích sâu)."
-		formatString: @
-		displayFolder: 01. Chỉ tiêu chính
-		lineageTag: 5109f3d2-ff39-571f-b72b-79dc77907efe
-
 	measure 'Lượt theo giờ' =
 			VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
 			RETURN CALCULATE(
@@ -104,36 +86,10 @@ table _Measures
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: d191e24f-500a-5a40-9dfd-355aa1ebff53
 
-	/// Doanh thu lũy kế từ đầu năm đến ngày đang xét (Time Intelligence chuẩn trên bảng dim_date Mark as Date Table)
-	measure 'Doanh thu YTD (Ngày)' = TOTALYTD([Doanh thu theo ngày], dim_date[Ngày])
-		formatString: $#,0.00
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: 27a9306e-4166-567b-9746-54e583cd1b37
-
-	/// Doanh thu cùng kỳ năm trước theo ngày (Time Intelligence SAMEPERIODLASTYEAR trên dim_date[Ngày])
-	measure 'Doanh thu SPLY (Ngày)' = CALCULATE([Doanh thu theo ngày], SAMEPERIODLASTYEAR(dim_date[Ngày]))
-		formatString: $#,0.00
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: 948cdc60-9807-5ced-af74-0cc7d994b913
-
-	/// Tỷ lệ tăng trưởng doanh thu ngày so với cùng kỳ năm trước dùng SAMEPERIODLASTYEAR(dim_date[Ngày])
-	measure 'Tăng trưởng YoY theo ngày (%)' =
-			VAR _sply = [Doanh thu SPLY (Ngày)]
-			RETURN IF(ISBLANK(_sply), BLANK(), DIVIDE([Doanh thu theo ngày] - _sply, _sply))
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: 09006028-978e-529e-ba73-938f07d1e0f8
-
 	measure 'Số chuyến theo ngày' = SUM(agg_revenue_daily_borough_vendor[trip_count])
 		formatString: #,0
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: f742052e-004d-58bd-a1a7-f357d1c5be09
-
-	/// Tổng hành khách ghi nhận theo từng Ngày (BR-01 Ngày -> Tháng -> Năm)
-	measure 'Hành khách theo ngày' = SUM(agg_revenue_daily_borough_vendor[recorded_passengers])
-		formatString: #,0
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: 7591ed5d-4e63-53ed-865e-cea8b7925622
 
 	measure 'Doanh thu theo giờ' = SUM(agg_revenue_location_vendor_hourly[total_amount_sum])
 		formatString: $#,0.00
@@ -160,12 +116,6 @@ table _Measures
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: a37642df-ef84-5d2e-9adb-3e3cce20d538
 
-	/// Tự động chuyển đổi Lượt đón / Lượt trả trên Bản đồ GIS theo Slicer Vai trò
-	measure 'Lượt khu vực (Đón/Trả)' = IF(SELECTEDVALUE(dim_role[Vai trò], "Đón khách") = "Trả khách", [Lượt trả khu vực], [Lượt đón khu vực])
-		formatString: #,0
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: cf6ba431-f298-5f32-b26c-f10fc90bd2b8
-
 	measure 'Doanh thu khu vực' = SUM(agg_zone_spatial[pickup_revenue])
 		formatString: $#,0.00
 		displayFolder: 02. Không gian & Thời gian
@@ -175,12 +125,6 @@ table _Measures
 		formatString: #,0
 		displayFolder: 02. Không gian & Thời gian
 		lineageTag: e551feb0-1ed6-510d-be4b-191b243c1d89
-
-	/// Lượt đón hoặc trả thuộc mã 264/265 không có hình học đa giác (tự đổi theo Slicer Vai trò)
-	measure 'Ngoài bản đồ (Đón/Trả)' = CALCULATE([Lượt khu vực (Đón/Trả)], agg_zone_spatial[Có đa giác bản đồ] = FALSE())
-		formatString: #,0
-		displayFolder: 02. Không gian & Thời gian
-		lineageTag: 841bf1d5-97ff-5f3d-83cf-d1d3117380b9
 
 	measure 'Lượt di chuyển' = SUM(agg_routes_monthly[route_trip_count])
 		formatString: #,0
@@ -196,65 +140,6 @@ table _Measures
 		formatString: $#,0.00
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: 1112a73f-0bab-5398-8093-e6aa197e0238
-
-	/// Xếp hạng DENSE_RANK động theo ngữ cảnh Slicer (BR-06 / Basic 7)
-	measure 'Hạng tuyến (DENSE)' =
-			VAR _cur = [Lượt di chuyển]
-			RETURN IF(
-			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]) && NOT ISBLANK(_cur),
-			    RANKX(
-			        ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
-			        [Lượt di chuyển],
-			        _cur,
-			        DESC,
-			        DENSE
-			    )
-			)
-		formatString: #,0
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: b0c7856f-4de0-5b62-a830-0c78960ad07a
-
-	/// Chỉ hiển thị hạng 1..15 (ẩn các tuyến > 15 trên bảng Top 15 động)
-	measure 'Hạng (Top 15)' =
-			VAR _r = [Hạng tuyến (DENSE)]
-			RETURN IF(NOT ISBLANK(_r) && _r <= 15, _r, BLANK())
-		formatString: #,0
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: 5596f2fb-7642-5d0d-a36e-30b0c0ef24e0
-
-	/// Số chuyến trên Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
-	measure 'Lượt di chuyển (Top 15)' =
-			IF(
-			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
-			    IF([Hạng tuyến (DENSE)] <= 15, [Lượt di chuyển], BLANK()),
-			    SUMX(
-			        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
-			        [Lượt di chuyển]
-			    )
-			)
-		formatString: #,0
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: 6b288b41-77e3-53ac-a5fd-d881d9b5e4d0
-
-	/// Doanh thu của Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
-	measure 'Doanh thu tuyến (Top 15)' =
-			IF(
-			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
-			    IF([Hạng tuyến (DENSE)] <= 15, [Doanh thu tuyến], BLANK()),
-			    SUMX(
-			        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
-			        [Doanh thu tuyến]
-			    )
-			)
-		formatString: $#,0.00
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: 0da1e05a-b55c-5540-939f-18a8bee65725
-
-	/// Doanh thu bình quân mỗi chuyến trên Top 15 tuyến phổ biến nhất
-	measure 'Bình quân/chuyến (Top 15)' = IF(ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]), IF([Hạng tuyến (DENSE)] <= 15, [Bình quân/chuyến], BLANK()), DIVIDE([Doanh thu tuyến (Top 15)], [Lượt di chuyển (Top 15)], BLANK()))
-		formatString: $#,0.00
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: 09f66ce6-6107-5d73-88d2-c59c835024ee
 
 	measure 'Sản lượng chuyến' = SUM(cube_passenger_rate[trip_count])
 		formatString: #,0
@@ -282,12 +167,6 @@ table _Measures
 		formatString: 0.00
 		displayFolder: 03. Tuyến & Dịch vụ
 		lineageTag: 77d3eaf1-0d32-5e97-ac0e-6c39512b3c18
-
-	/// Quãng đường bình quân sạch (lọc bỏ ngoại lệ GPS >80 mph / <=0)
-	measure 'Cự ly TB sạch (dặm)' = DIVIDE(SUM(cube_passenger_rate[clean_distance_sum]), SUM(cube_passenger_rate[clean_distance_trips]), BLANK())
-		formatString: 0.00
-		displayFolder: 03. Tuyến & Dịch vụ
-		lineageTag: 8fa739c1-077a-5538-a50e-de76035a2586
 
 	/// Doanh thu Tháng 5 của năm đang chọn (mặc định năm gần nhất 2025 để không cộng gộp 2 năm)
 	measure 'Doanh thu Tháng 5' =
@@ -402,13 +281,6 @@ table _Measures
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: e9d57a03-92ec-5419-90d9-922bf52865a4
 
-	measure 'Chuyến MoM (%)' =
-			VAR _prev = [Chuyến tháng trước]
-			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: 04. Phân tích chuyên sâu
-		lineageTag: abd7c06e-06bc-5761-b167-28478cabbd72
-
 	measure 'Chuyến MoM' =
 			VAR _val = [Chuyến MoM (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
@@ -424,13 +296,6 @@ table _Measures
 		formatString: #,0
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 27ec44b7-c79b-56db-a9ac-ce1e61441468
-
-	measure 'Chuyến YoY (%)' =
-			VAR _prev = [Chuyến cùng kỳ năm trước]
-			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: 04. Phân tích chuyên sâu
-		lineageTag: 66ae2eef-dfd9-563d-a612-c6b27607bc9a
 
 	measure 'Chuyến YoY' =
 			VAR _val = [Chuyến YoY (%)]
@@ -448,13 +313,6 @@ table _Measures
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: deb3a8e3-24a7-5f14-b71d-01485e3a1581
 
-	measure 'Doanh thu MoM (%)' =
-			VAR _prev = [Doanh thu tháng trước]
-			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: 04. Phân tích chuyên sâu
-		lineageTag: a96f470c-7cd5-5c18-8f1a-989cf821afd1
-
 	measure 'Doanh thu MoM' =
 			VAR _val = [Doanh thu MoM (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
@@ -471,19 +329,161 @@ table _Measures
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: 01915271-ac83-59ac-bda8-a95b3164a673
 
-	measure 'Doanh thu YoY (%)' =
-			VAR _prev = [Doanh thu cùng kỳ năm trước]
-			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
-		formatString: +0.00%;-0.00%;0.00%
-		displayFolder: 04. Phân tích chuyên sâu
-		lineageTag: f8388175-e0d6-5354-bb00-262d11af65cf
-
 	measure 'Doanh thu YoY' =
 			VAR _val = [Doanh thu YoY (%)]
 			RETURN IF(ISBLANK(_val), "Chưa có dữ liệu", FORMAT(_val, "+0.00%;-0.00%;0.00%"))
 		formatString: @
 		displayFolder: 04. Phân tích chuyên sâu
 		lineageTag: bb1ea234-d403-5e6c-b7f4-c1008860d279
+
+	/// Nhận định điều hành động tự cập nhật theo Slicer trên Trang 1 (Bonus Tuần 10)
+	measure 'Tóm tắt vận hành động' =
+			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), dim_year_month[Năm], ", "), "2024–2025")
+			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+			VAR _trips = [Số chuyến]
+			VAR _rev = [Doanh thu thực (USD)]
+			VAR _rpt = [Doanh thu BQ/chuyến]
+			VAR _miss = [Tỷ lệ khuyết hành khách]
+			RETURN
+			    "Phạm vi [" & _yr & " · " & _boro & "]: "
+			    & FORMAT(_trips / 1000000, "#,0.00") & " triệu chuyến · Doanh thu thực $"
+			    & FORMAT(_rev / 1000000, "#,0.0") & "M · RPT $"
+			    & FORMAT(_rpt, "0.00") & "/chuyến · Khuyết số khách "
+			    & FORMAT(_miss, "0.00%") & " (chuột phải vào Quận hoặc Tháng để Drill-through phân tích sâu)."
+		formatString: @
+		displayFolder: 01. Chỉ tiêu chính
+		lineageTag: 5109f3d2-ff39-571f-b72b-79dc77907efe
+
+	/// Doanh thu lũy kế từ đầu năm đến ngày đang xét (Time Intelligence chuẩn trên bảng dim_date Mark as Date Table)
+	measure 'Doanh thu YTD (Ngày)' = TOTALYTD([Doanh thu theo ngày], dim_date[Ngày])
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 27a9306e-4166-567b-9746-54e583cd1b37
+
+	/// Doanh thu cùng kỳ năm trước theo ngày (Time Intelligence SAMEPERIODLASTYEAR trên dim_date[Ngày])
+	measure 'Doanh thu SPLY (Ngày)' = CALCULATE([Doanh thu theo ngày], SAMEPERIODLASTYEAR(dim_date[Ngày]))
+		formatString: $#,0.00
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 948cdc60-9807-5ced-af74-0cc7d994b913
+
+	/// Tỷ lệ tăng trưởng doanh thu ngày so với cùng kỳ năm trước dùng SAMEPERIODLASTYEAR(dim_date[Ngày])
+	measure 'Tăng trưởng YoY theo ngày (%)' =
+			VAR _sply = [Doanh thu SPLY (Ngày)]
+			RETURN IF(ISBLANK(_sply), BLANK(), DIVIDE([Doanh thu theo ngày] - _sply, _sply))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 09006028-978e-529e-ba73-938f07d1e0f8
+
+	/// Tổng hành khách ghi nhận theo từng Ngày (BR-01 Ngày -> Tháng -> Năm)
+	measure 'Hành khách theo ngày' = SUM(agg_revenue_daily_borough_vendor[recorded_passengers])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 7591ed5d-4e63-53ed-865e-cea8b7925622
+
+	/// Tự động chuyển đổi Lượt đón / Lượt trả trên Bản đồ GIS theo Slicer Vai trò
+	measure 'Lượt khu vực (Đón/Trả)' = IF(SELECTEDVALUE(dim_role[Vai trò], "Đón khách") = "Trả khách", [Lượt trả khu vực], [Lượt đón khu vực])
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: cf6ba431-f298-5f32-b26c-f10fc90bd2b8
+
+	/// Lượt đón hoặc trả thuộc mã 264/265 không có hình học đa giác (tự đổi theo Slicer Vai trò)
+	measure 'Ngoài bản đồ (Đón/Trả)' = CALCULATE([Lượt khu vực (Đón/Trả)], agg_zone_spatial[Có đa giác bản đồ] = FALSE())
+		formatString: #,0
+		displayFolder: 02. Không gian & Thời gian
+		lineageTag: 841bf1d5-97ff-5f3d-83cf-d1d3117380b9
+
+	/// Xếp hạng DENSE_RANK động theo ngữ cảnh Slicer (BR-06 / Basic 7)
+	measure 'Hạng tuyến (DENSE)' =
+			VAR _cur = [Lượt di chuyển]
+			RETURN IF(
+			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]) && NOT ISBLANK(_cur),
+			    RANKX(
+			        ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+			        [Lượt di chuyển],
+			        _cur,
+			        DESC,
+			        DENSE
+			    )
+			)
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: b0c7856f-4de0-5b62-a830-0c78960ad07a
+
+	/// Chỉ hiển thị hạng 1..15 (ẩn các tuyến > 15 trên bảng Top 15 động)
+	measure 'Hạng (Top 15)' =
+			VAR _r = [Hạng tuyến (DENSE)]
+			RETURN IF(NOT ISBLANK(_r) && _r <= 15, _r, BLANK())
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 5596f2fb-7642-5d0d-a36e-30b0c0ef24e0
+
+	/// Số chuyến trên Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
+	measure 'Lượt di chuyển (Top 15)' =
+			IF(
+			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+			    IF([Hạng tuyến (DENSE)] <= 15, [Lượt di chuyển], BLANK()),
+			    SUMX(
+			        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
+			        [Lượt di chuyển]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 6b288b41-77e3-53ac-a5fd-d881d9b5e4d0
+
+	/// Doanh thu của Top 15 tuyến phổ biến nhất theo ngữ cảnh bộ lọc (BR-06)
+	measure 'Doanh thu tuyến (Top 15)' =
+			IF(
+			    ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]),
+			    IF([Hạng tuyến (DENSE)] <= 15, [Doanh thu tuyến], BLANK()),
+			    SUMX(
+			        TOPN(15, ALLSELECTED(agg_routes_monthly[Tuyến đường (Đón → Trả)]), [Lượt di chuyển], DESC),
+			        [Doanh thu tuyến]
+			    )
+			)
+		formatString: $#,0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 0da1e05a-b55c-5540-939f-18a8bee65725
+
+	/// Doanh thu bình quân mỗi chuyến trên Top 15 tuyến phổ biến nhất
+	measure 'Bình quân/chuyến (Top 15)' = IF(ISINSCOPE(agg_routes_monthly[Tuyến đường (Đón → Trả)]), IF([Hạng tuyến (DENSE)] <= 15, [Bình quân/chuyến], BLANK()), DIVIDE([Doanh thu tuyến (Top 15)], [Lượt di chuyển (Top 15)], BLANK()))
+		formatString: $#,0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 09f66ce6-6107-5d73-88d2-c59c835024ee
+
+	/// Quãng đường bình quân sạch (lọc bỏ ngoại lệ GPS >80 mph / <=0)
+	measure 'Cự ly TB sạch (dặm)' = DIVIDE(SUM(cube_passenger_rate[clean_distance_sum]), SUM(cube_passenger_rate[clean_distance_trips]), BLANK())
+		formatString: 0.00
+		displayFolder: 03. Tuyến & Dịch vụ
+		lineageTag: 8fa739c1-077a-5538-a50e-de76035a2586
+
+	measure 'Chuyến MoM (%)' =
+			VAR _prev = [Chuyến tháng trước]
+			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: abd7c06e-06bc-5761-b167-28478cabbd72
+
+	measure 'Chuyến YoY (%)' =
+			VAR _prev = [Chuyến cùng kỳ năm trước]
+			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Số chuyến] - _prev, _prev))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: 66ae2eef-dfd9-563d-a612-c6b27607bc9a
+
+	measure 'Doanh thu MoM (%)' =
+			VAR _prev = [Doanh thu tháng trước]
+			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: a96f470c-7cd5-5c18-8f1a-989cf821afd1
+
+	measure 'Doanh thu YoY (%)' =
+			VAR _prev = [Doanh thu cùng kỳ năm trước]
+			RETURN IF(ISBLANK(_prev), BLANK(), DIVIDE([Doanh thu thực (USD)] - _prev, _prev))
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 04. Phân tích chuyên sâu
+		lineageTag: f8388175-e0d6-5354-bb00-262d11af65cf
 
 	/// Khung diễn giải tự động theo ngữ cảnh Slicer / Drill-through trên Trang 4
 	measure 'Diễn giải động (T5→T6 & CBD)' =
@@ -655,6 +655,89 @@ table _Measures
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: 5eea51c5-4cb2-5ed0-bd3d-c55c3f488687
 
+	/// Khung tóm tắt nội dung động ở đáy Trang 2 (GIS & Thời gian)
+	measure 'Tóm tắt Trang 2 (GIS & Thời gian)' =
+			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+			VAR _role = SELECTEDVALUE(dim_role[Vai trò], "Đón khách")
+			VAR _vol = [Lượt khu vực (Đón/Trả)]
+			VAR _out = [Ngoài bản đồ (Đón/Trả)]
+			VAR _rev = [Doanh thu quận (USD)]
+			RETURN
+			    "Tóm tắt Trang 2 [" & _yr & " · " & _boro & " · " & _role & "]: Bản đồ GIS 263 khu vực ghi nhận "
+			    & FORMAT(_vol / 1000000, "#,0.00") & " triệu lượt, doanh thu khu vực đạt " & FORMAT(_rev / 1000000, "$#,0.00")
+			    & "M và có " & FORMAT(_out, "#,0") & " lượt thuộc 2 mã vùng ngoài bản đồ (264 & 265) được tách riêng để đối soát 100%. "
+			    & "Nhịp độ toàn NYC tập trung cao nhất khung 10h–20h (cao điểm chiều 18h), ngày thường vượt trội so với cuối tuần."
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: b91ab3b7-9214-5d9c-9f26-ae3ab17d816c
+
+	/// Khung tóm tắt nội dung động ở đáy Trang 3 (Thanh toán & Dịch vụ)
+	measure 'Tóm tắt Trang 3 (Thanh toán & Dịch vụ)' =
+			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+			VAR _trp = [Sản lượng chuyến]
+			VAR _tip = [Tip TB (Thẻ)]
+			VAR _spd = [Tốc độ TB (mph)]
+			VAR _dst = [Cự ly TB sạch (dặm)]
+			RETURN
+			    "Tóm tắt Trang 3 [" & _yr & " · " & _boro & "]: Phân tích " & FORMAT(_trp / 1000000, "#,0.00")
+			    & " triệu chuyến cho thấy Cước linh hoạt (Flex Fare) tăng mạnh trong năm 2025 trong khi nhóm đi lẻ (1 khách) và chặng ngắn 1–3 dặm chiếm ưu thế. "
+			    & "Chỉ số gia quyền AR-01 đạt Tip thẻ " & FORMAT(_tip, "0.00%") & ", tốc độ sạch " & FORMAT(_spd, "0.00")
+			    & " mph và cự ly sạch " & FORMAT(_dst, "0.00") & " dặm (biểu đồ ẩn mẫu n=7 Đi ghép nhóm để giữ tỷ lệ trục, bảng bên hiển thị đủ 8 biểu giá)."
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 13048aae-5275-5800-9cc9-33ee609088dc
+
+	/// Khung tóm tắt nội dung động ở đáy Trang 5 (Doanh thu Ngày & Giờ)
+	measure 'Tóm tắt Trang 5 (Doanh thu Ngày & Giờ)' =
+			VAR _yr = IF(ISFILTERED(dim_year_month[Năm]), CONCATENATEX(VALUES(dim_year_month[Năm]), FORMAT(dim_year_month[Năm], "0"), ", "), "2024–2025")
+			VAR _boro = IF(ISFILTERED(dim_borough[Quận]), CONCATENATEX(VALUES(dim_borough[Quận]), dim_borough[Quận], ", "), "Toàn NYC")
+			VAR _vn = IF(ISFILTERED(dim_vendor[Nhà cung cấp]), CONCATENATEX(VALUES(dim_vendor[Nhà cung cấp]), dim_vendor[Nhà cung cấp], ", "), "4 nhà cung cấp")
+			VAR _trp = [Số chuyến theo giờ]
+			VAR _rev = [Doanh thu theo giờ]
+			VAR _rpt = [DT bình quân theo giờ]
+			RETURN
+			    "Tóm tắt Trang 5 [" & _yr & " · " & _boro & " · " & _vn & "]: Tổng sản lượng theo lát cắt đạt "
+			    & FORMAT(_trp / 1000000, "#,0.00") & " triệu chuyến với doanh thu " & FORMAT(_rev / 1000000, "$#,0.00")
+			    & "M (bình quân " & FORMAT(_rpt, "$#,0.00") & "/chuyến). Doanh thu theo giờ tăng mạnh từ 07h và đạt đỉnh khung 15h–19h (dẫn đầu bởi VTS/Curb và cụm sân bay JFK); "
+			    & "biểu đồ ngày dùng dim_date hỗ trợ Drill-up Ngày → Tháng → Quý → Năm kèm Tooltip YTD/SPLY."
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: efa1cacc-8632-5cfb-8551-897b2c8012a8
+
+	/// Khung tóm tắt nội dung động ở đáy Trang 6 (Giám sát ETL & Audit DQ)
+	measure 'Tóm tắt Trang 6 (Audit DQ)' =
+			VAR _b = [Tổng mẻ nạp thành công]
+			VAR _raw = [Tổng dòng đọc thô (ETL)]
+			VAR _cln = [Tỷ lệ dữ liệu sạch (%)]
+			VAR _rej = [Dòng cách ly (Reject Sev 4–5)]
+			VAR _sus = [Lượt nghi ngờ (Suspect Sev 1–3)]
+			RETURN
+			    "Tóm tắt Trang 6 [Giám sát ETL & Kiểm toán DQ]: Hệ thống đang vận hành " & FORMAT(_b, "#,0")
+			    & " tệp hiện hành với " & FORMAT(_raw, "#,0") & " dòng đọc thô, tỷ lệ sạch vào DDS đạt " & FORMAT(_cln, "0.0000%")
+			    & ". Nhánh cách ly cứng (Severity 4–5) giữ lại " & FORMAT(_rej, "#,0") & " dòng lỗi vật lý, còn nhánh gắn cờ nghi ngờ (Severity 1–3) ghi nhận "
+			    & FORMAT(_sus / 1000000, "#,0.00") & " triệu lượt cảnh báo (chủ yếu F03_MISSING_PASSENGER từ Flex Fare) được bảo toàn để đối soát doanh thu."
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: 8e3f1eef-84cf-51f9-9614-e5334e8f8c21
+
+	/// Khung tóm tắt nội dung động ở đáy Trang 7 (Dự báo AI & Bất thường)
+	measure 'Tóm tắt Trang 7 (Dự báo AI)' =
+			VAR _geo = SELECTEDVALUE(ai_daily_forecast_anomaly[Quận dự báo], "Toàn NYC")
+			VAR _rev = [Dự báo DT 30 ngày 01/2026]
+			VAR _trp = [Dự báo Chuyến 30 ngày 01/2026]
+			VAR _wmape = [Sai số Backtest Q4 (wMAPE %)]
+			VAR _anm = [Số ngày bất thường (AI)]
+			RETURN
+			    "Tóm tắt Trang 7 [" & _geo & "]: Mô hình hồi quy Ridge mùa vụ + độ trễ AR dự báo 30 ngày đầu tháng 01/2026 đạt "
+			    & FORMAT(_rev / 1000000, "$#,0.00") & "M doanh thu và " & FORMAT(_trp, "#,0") & " chuyến (sai số kiểm định Q4/2025 wMAPE 1-step = "
+			    & FORMAT(_wmape, "0.00%") & "). Thuật toán IsolationForest + Z-score phát hiện " & FORMAT(_anm, "#,0")
+			    & " ngày biến động bất thường gắn với các dịp lễ lớn và thời tiết cực đoan; bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."
+		formatString: @
+		displayFolder: 06. Phân tích AI & Dự báo
+		lineageTag: ce2b354c-2e67-557d-a5aa-a4640c2c6bf3
+
 	column Dummy
 		dataType: string
 		isHidden
@@ -669,3 +752,4 @@ table _Measures
 				    Source = #table({"Dummy"}, {{"1"}})
 				in
 				    Source
+

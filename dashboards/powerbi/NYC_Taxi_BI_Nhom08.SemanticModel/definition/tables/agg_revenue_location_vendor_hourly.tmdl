@@ -1,14 +1,14 @@
 table agg_revenue_location_vendor_hourly
 	lineageTag: 7107514e-dea8-50e0-b859-27f07ebcebf9
 
-	column 'Năm'
+	column Năm
 		dataType: int64
 		isHidden
 		lineageTag: 34fd8fff-01da-52da-a9ff-9ee3f21b9b5e
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'Tháng'
+	column Tháng
 		dataType: int64
 		isHidden
 		lineageTag: d3f7930e-2d7f-59cb-8671-eb356e1265d6
@@ -22,7 +22,7 @@ table agg_revenue_location_vendor_hourly
 		summarizeBy: none
 		sourceColumn: year_month_key
 
-	column 'Quận'
+	column Quận
 		dataType: string
 		isHidden
 		lineageTag: f578656f-5022-5294-8f08-7c9ccf1b3f26
@@ -105,3 +105,4 @@ table agg_revenue_location_vendor_hourly
 				    AddedTodVi = Table.AddColumn(AddedBoroughVi, "tod_vi", each if [time_of_day] = "Early Morning (00:00-05:59)" then "0h–6h (Sớm)" else if [time_of_day] = "Morning Rush (06:00-09:59)" then "6h–10h (Sáng)" else if [time_of_day] = "Midday (10:00-15:59)" then "10h–16h (Trưa)" else if [time_of_day] = "Evening Rush (16:00-19:59)" then "16h–20h (Chiều)" else if [time_of_day] = "Night (20:00-23:59)" then "20h–24h (Tối)" else "ALL", type text)
 				in
 				    AddedTodVi
+
