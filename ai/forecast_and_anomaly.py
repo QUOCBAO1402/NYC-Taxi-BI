@@ -6,11 +6,13 @@ time series (2024-01-01 -> 2025-12-31) for Citywide (ALL) and the 5 NYC Boroughs
      Ridge regression over calendar seasonality (day-of-week, month harmonics, weekend, US holiday,
      linear trend) + autoregressive lags (lag 1, 7, 14, 28, rolling 7-day & 28-day mean).
      Reports exact holdout MAPE (%), RMSE, and MAE for both Net Revenue and Trip Count.
-  2. 30-Day Recursive Forecast (2026-01-01 -> 2026-01-30) with empirical 90% prediction bands
-     derived from holdout residuals (+/- 1.645 * residual_std).
+  2. 30-Day Recursive Forecast (2026-01-01 -> 2026-01-30) with an approximate 90% band of
+     +/- 1.645 * RMSE of the 30-day recursive holdout (2025-12-02 -> 2025-12-31).
   3. Daily Anomaly Detection (2024-01-01 -> 2025-12-31):
-     Combines IsolationForest + seasonal residual Z-score (|z| >= 2.5) to flag extreme demand shocks
-     (major snowstorms, Thanksgiving, Christmas, New Year's Eve, UNGA peaks) with Vietnamese labels.
+     Combines IsolationForest + seasonal residual Z-score (|z| >= 2.2). Labels state only what the data
+     supports (US holiday / year-end); other days are marked as having no identified cause.
+  Revenue flagged by DQ rule F04_EXTREME_TOTAL is removed before training and detection; the exported
+  actual_revenue_usd column stays Net revenue so it still reconciles with the warehouse.
 
 Outputs:
   - ai/artifacts/ai_daily_forecast_anomaly.parquet (also copied to data/exports/parquet/ if present)
@@ -109,7 +111,6 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
     wmape = float(np.sum(np.abs(y_test - bt_pred)) / np.sum(y_test) * 100.0) if float(np.sum(y_test)) > 0 else 0.0
     rmse = float(root_mean_squared_error(y_test, bt_pred))
     mae = float(mean_absolute_error(y_test, bt_pred))
-    resid_std = float(np.std(y_test - bt_pred, ddof=1)) if len(y_test) > 1 else rmse
 
     # 1b. True 30-day recursive holdout check on the final 30 days of 2025 (2025-12-02 -> 2025-12-31)
     rec_split = pd.Timestamp("2025-12-02")
@@ -132,6 +133,7 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
         rec_hist.append(ryhat)
     rec_actual = y[rec_start_idx:]
     rec_preds_arr = np.array(rec_preds, dtype=float)
+    rec_rmse = float(root_mean_squared_error(rec_actual, rec_preds_arr))
     rec_wmape = (
         float(np.sum(np.abs(rec_actual - rec_preds_arr)) / np.sum(rec_actual) * 100.0)
         if float(np.sum(rec_actual)) > 0
@@ -169,7 +171,7 @@ def _fit_and_forecast_target(dates: pd.DatetimeIndex, y: np.ndarray) -> dict[str
         "dec_30d_recursive_wmape_pct": round(rec_wmape, 2),
         "rmse": round(rmse, 2),
         "mae": round(mae, 2),
-        "resid_std": resid_std,
+        "recursive_rmse": rec_rmse,
         "in_sample_pred": pred_full,
         "future_dates": future_dates,
         "future_preds": np.array(future_preds, dtype=float),
@@ -188,7 +190,7 @@ def _detect_daily_anomalies(
     rev_z = (rev_resid - np.mean(rev_resid)) / (np.std(rev_resid) + 1e-9)
     trip_z = (trip_resid - np.mean(trip_resid)) / (np.std(trip_resid) + 1e-9)
 
-    # Combine IsolationForest on standardized residuals with |Z| >= 2.4 guard
+    # Combine IsolationForest on standardized residuals with |Z| >= 2.2 guard
     feat_mat = np.column_stack([rev_z, trip_z, np.abs(rev_z)])
     iso = IsolationForest(n_estimators=200, contamination=0.03, random_state=42)
     iso_pred = iso.fit_predict(feat_mat)
@@ -207,7 +209,7 @@ def _detect_daily_anomalies(
         elif dt.month == 12 and dt.day >= 24:
             reasons.append(f"{direction} (Mùa lễ Giáng sinh/Cuối năm · Z={rev_z[idx]:+.2f})")
         else:
-            reasons.append(f"{direction} (Thời tiết/Sự kiện đô thị · Z={rev_z[idx]:+.2f})")
+            reasons.append(f"{direction} (Chưa xác định nguyên nhân từ dữ liệu · Z={rev_z[idx]:+.2f})")
     return is_anom, np.round(rev_z, 2), reasons
 
 
@@ -231,13 +233,19 @@ def run_forecast_and_anomaly(export_dir: Path | None = None, *, artifact_dir: Pa
         sub["net_revenue_usd"] = sub["net_revenue_usd"].fillna(0.0).astype(float)
 
         rev_y = sub["net_revenue_usd"].to_numpy()
+        extreme_y = sub["extreme_total_usd"].fillna(0.0).to_numpy(dtype=float)
+        rev_clean = rev_y - extreme_y
         trip_y = sub["trip_count"].to_numpy()
 
-        rev_res = _fit_and_forecast_target(full_calendar, rev_y)
+        rev_res = _fit_and_forecast_target(full_calendar, rev_clean)
         trip_res = _fit_and_forecast_target(full_calendar, trip_y)
         is_anom, rev_z, reasons = _detect_daily_anomalies(
-            full_calendar, rev_y, rev_res["in_sample_pred"], trip_y, trip_res["in_sample_pred"]
+            full_calendar, rev_clean, rev_res["in_sample_pred"], trip_y, trip_res["in_sample_pred"]
         )
+
+        reasons = [
+            f"{r} · đã loại {x:,.0f} USD lỗi ghi nhận (F04)" if x > 0 else r for r, x in zip(reasons, extreme_y)
+        ]
 
         boro_vi = "Toàn NYC" if boro_en == "ALL" else BOROUGH_EN_TO_VI.get(boro_en, boro_en)
         metrics_summary["borough_metrics"][boro_vi] = {
@@ -277,7 +285,8 @@ def run_forecast_and_anomaly(export_dir: Path | None = None, *, artifact_dir: Pa
             )
 
         # Future 30-day forecast (2026-01-01..2026-01-30)
-        band = 1.645 * rev_res["resid_std"]
+        # Horizon-matched error: the 1-step residual would understate a 30-day recursive forecast.
+        band = 1.645 * rev_res["recursive_rmse"]
         for idx, fdt in enumerate(rev_res["future_dates"]):
             yhat_r = float(rev_res["future_preds"][idx])
             yhat_t = float(trip_res["future_preds"][idx])

@@ -6,10 +6,10 @@ Tài liệu này đáp ứng yêu cầu *"Design dashboard user interfaces"* (tr
 
 ## 1. Kiến trúc Kết nối & Mô hình Ngữ nghĩa (Power BI Semantic Model)
 
-- **Nguồn dữ liệu:** Kết nối trực tiếp vào thư mục `data/exports/parquet/` (tham số `ExportFolderPath`) gồm **20 tệp xuất** (18 Parquet ZSTD + `taxi_zones_wgs84.geojson` + `taxi_zones_wgs84.topojson`):
+- **Nguồn dữ liệu:** Kết nối trực tiếp vào thư mục `data/exports/parquet/` (tham số `ExportFolderPath`) gồm **22 tệp xuất** (20 Parquet ZSTD + `taxi_zones_wgs84.geojson` + `taxi_zones_wgs84.topojson`):
   - **Conformed Dimensions (6 bảng trong Semantic Model):** `dim_year_month` (24 tháng 2024–2025), `dim_date` (lọc `DateKey 20240101..20251231`, loại sentinel `1900-01-01`, bật **Mark as Date Table**, tắt Auto Date/Time → `0` bảng `LocalDateTable_*`), `dim_borough`, `dim_vendor`, `dim_location` (tâm hình học Shapely WGS84), `dim_role` (`Đón khách / Trả khách`).
   - **Các bảng tổng hợp & OLAP Cube (7 bảng):** `cube_trip_revenue`, `cube_pickup_dropoff_time`, `cube_passenger_rate`, `agg_revenue_location_vendor_hourly`, `agg_revenue_daily_borough_vendor`, `agg_routes_monthly` (phân biệt `#LocationID`), `agg_zone_spatial`.
-  - **Nhánh Kiểm toán ETL cô lập (3 bảng cho Trang 6, `0` quan hệ sang Star Schema nghiệp vụ):** `etl_batch_run`, `etl_dq_rules` (9 quy tắc động nhóm R/A/F), `etl_dq_audit_log` (Reject Sev 4–5 & Suspect Sev 1–3).
+  - **Nhánh Kiểm toán ETL cô lập (3 bảng cho Trang 6, `0` quan hệ sang Star Schema nghiệp vụ):** `etl_batch_run`, `etl_dq_rules` (10 quy tắc động nhóm R/A/F), `etl_dq_audit_log` (Reject Sev 4–5 & Suspect Sev 1–3).
   - **Tệp bản đồ hình học:** `taxi_zones_wgs84.geojson` và `taxi_zones_wgs84.topojson` (263 đa giác chuẩn `EPSG:4326`) sẵn sàng cho Bubble Map tâm Shapely hoặc Shape Map Choropleth.
 - **Bộ lọc đồng bộ & Drill-through:** Toàn bộ Slicer dùng Conformed Dimensions (`dim_year_month`, `dim_borough`, `dim_vendor`, `dim_role`) nên lọc chéo 100% biểu đồ trên trang; hỗ trợ **Drill-through** trực tiếp từ Trang 1 sang **Trang 4** (`Quận`, `Tháng–Năm`) và **Trang 5** (`Quận`, `Nhà cung cấp`, `Tháng–Năm`).
 

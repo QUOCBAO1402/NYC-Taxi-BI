@@ -733,7 +733,7 @@ table _Measures
 			    "Tóm tắt Trang 7 [" & _geo & "]: Mô hình hồi quy Ridge mùa vụ + độ trễ AR dự báo 30 ngày đầu tháng 01/2026 đạt "
 			    & FORMAT(_rev / 1000000, "$#,0.00") & "M doanh thu và " & FORMAT(_trp, "#,0") & " chuyến (sai số kiểm định Q4/2025 wMAPE 1-step = "
 			    & FORMAT(_wmape, "0.00%") & "). Thuật toán IsolationForest + Z-score phát hiện " & FORMAT(_anm, "#,0")
-			    & " ngày biến động bất thường gắn với các dịp lễ lớn và thời tiết cực đoan; bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."
+			    & " ngày biến động bất thường (chỉ gắn nhãn khi trùng ngày lễ hoặc cuối năm); bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."
 		formatString: @
 		displayFolder: 06. Phân tích AI & Dự báo
 		lineageTag: ce2b354c-2e67-557d-a5aa-a4640c2c6bf3

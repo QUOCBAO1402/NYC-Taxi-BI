@@ -788,7 +788,7 @@ def build_semantic_model_spec() -> tuple[list[dict[str, Any]], list[dict[str, st
 
     t_etl_dq_rules = {
         "name": "etl_dq_rules",
-        "doc": "Danh mục 9 quy tắc chất lượng dữ liệu động (nhóm R/A/F, Severity 1-5) phục vụ Trang 6.",
+        "doc": "Danh mục 10 quy tắc chất lượng dữ liệu động (nhóm R/A/F, Severity 1-5) phục vụ Trang 6.",
         "columns": [
             col_spec("Mã quy tắc", "string", source_col="rule_code"),
             col_spec("Tên kỹ thuật", "string", source_col="rule_name"),
@@ -1364,7 +1364,7 @@ RETURN
     "Tóm tắt Trang 7 [" & _geo & "]: Mô hình hồi quy Ridge mùa vụ + độ trễ AR dự báo 30 ngày đầu tháng 01/2026 đạt "
     & FORMAT(_rev / 1000000, "$#,0.00") & "M doanh thu và " & FORMAT(_trp, "#,0") & " chuyến (sai số kiểm định Q4/2025 wMAPE 1-step = "
     & FORMAT(_wmape, "0.00%") & "). Thuật toán IsolationForest + Z-score phát hiện " & FORMAT(_anm, "#,0")
-    & " ngày biến động bất thường gắn với các dịp lễ lớn và thời tiết cực đoan; bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."''',
+    & " ngày biến động bất thường (chỉ gắn nhãn khi trùng ngày lễ hoặc cuối năm); bảng bên phải lưu trọn 18 tóm tắt Gemini 3.5 Flash-Lite đã đối soát."''',
             "@",
             "06. Phân tích AI & Dự báo",
             "Khung tóm tắt nội dung động ở đáy Trang 7 (Dự báo AI & Bất thường)",
@@ -2532,7 +2532,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p7_line", 16, 148, 1248, 256,
             vtype="lineChart",
-            title="So sánh Doanh thu Thực tế (2024–2025) & Đường Dự báo ML (30 ngày đầu 2026 · Dải tin cậy 90% trong Tooltip)",
+            title="So sánh Doanh thu Thực tế (2024–2025) & Đường Dự báo ML (30 ngày đầu 2026 · Dải sai số ~90% trong Tooltip)",
             query_state={
                 "Category": {"projections": [_proj_col("ai_daily_forecast_anomaly", "Ngày", True)]},
                 "Y": {
@@ -2557,7 +2557,7 @@ def build_6_pages_pbir() -> list[dict[str, Any]]:
         pbir_visual(
             "p7_tbl_anom", 16, 412, 670, 282,
             vtype="tableEx",
-            title="Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Lễ lớn / Bão tuyết)",
+            title="Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Đã loại giao dịch lỗi F04)",
             query_state={
                 "Values": {
                     "projections": [

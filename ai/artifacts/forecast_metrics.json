@@ -4,42 +4,42 @@
   "forecast_window": "2026-01-01 -> 2026-01-30 (30 days recursive)",
   "borough_metrics": {
     "Toàn NYC": {
-      "revenue_q4_wmape_pct": 6.73,
-      "revenue_q4_mape_pct": 7.37,
-      "revenue_dec_30d_recursive_wmape_pct": 20.83,
-      "revenue_q4_rmse_usd": 358389.73,
-      "revenue_q4_mae_usd": 263106.15,
+      "revenue_q4_wmape_pct": 6.68,
+      "revenue_q4_mape_pct": 7.28,
+      "revenue_dec_30d_recursive_wmape_pct": 20.79,
+      "revenue_q4_rmse_usd": 355082.99,
+      "revenue_q4_mae_usd": 260979.77,
       "trips_q4_wmape_pct": 5.09,
       "trips_q4_mape_pct": 5.72,
       "trips_q4_rmse": 9849.43,
       "anomaly_days_detected": 22,
-      "forecast_30d_revenue_usd": 98004366.09,
+      "forecast_30d_revenue_usd": 96999351.77,
       "forecast_30d_trips": 3966225
     },
     "Manhattan": {
-      "revenue_q4_wmape_pct": 7.25,
-      "revenue_q4_mape_pct": 7.95,
-      "revenue_dec_30d_recursive_wmape_pct": 23.76,
-      "revenue_q4_rmse_usd": 286022.44,
-      "revenue_q4_mae_usd": 211194.99,
+      "revenue_q4_wmape_pct": 7.22,
+      "revenue_q4_mape_pct": 7.93,
+      "revenue_dec_30d_recursive_wmape_pct": 23.67,
+      "revenue_q4_rmse_usd": 284641.1,
+      "revenue_q4_mae_usd": 210554.98,
       "trips_q4_wmape_pct": 5.32,
       "trips_q4_mape_pct": 6.12,
       "trips_q4_rmse": 9052.01,
       "anomaly_days_detected": 22,
-      "forecast_30d_revenue_usd": 72435562.74,
+      "forecast_30d_revenue_usd": 72461629.55,
       "forecast_30d_trips": 3414169
     },
     "Queens": {
-      "revenue_q4_wmape_pct": 10.03,
-      "revenue_q4_mape_pct": 11.48,
-      "revenue_dec_30d_recursive_wmape_pct": 14.11,
-      "revenue_q4_rmse_usd": 107916.31,
-      "revenue_q4_mae_usd": 79953.7,
+      "revenue_q4_wmape_pct": 9.58,
+      "revenue_q4_mape_pct": 10.86,
+      "revenue_dec_30d_recursive_wmape_pct": 13.91,
+      "revenue_q4_rmse_usd": 102578.64,
+      "revenue_q4_mae_usd": 76376.86,
       "trips_q4_wmape_pct": 7.19,
       "trips_q4_mape_pct": 7.53,
       "trips_q4_rmse": 1246.37,
-      "anomaly_days_detected": 20,
-      "forecast_30d_revenue_usd": 19717929.87,
+      "anomaly_days_detected": 22,
+      "forecast_30d_revenue_usd": 19057760.92,
       "forecast_30d_trips": 351913
     },
     "Brooklyn": {
@@ -86,82 +86,82 @@
     {
       "date": "2024-12-24",
       "actual_revenue_usd": 1986895.99,
-      "expected_revenue_usd": 3065319.63,
+      "expected_revenue_usd": 3068009.35,
       "actual_trips": 80799,
-      "z_score": -4.43,
-      "reason": "Giảm đột biến (Mùa lễ Giáng sinh/Cuối năm · Z=-4.43)"
-    },
-    {
-      "date": "2025-11-27",
-      "actual_revenue_usd": 1935424.92,
-      "expected_revenue_usd": 3008838.02,
-      "actual_trips": 96815,
-      "z_score": -4.41,
-      "reason": "Giảm đột biến (Ngày lễ Mỹ · Z=-4.41)"
+      "z_score": -4.57,
+      "reason": "Giảm đột biến (Mùa lễ Giáng sinh/Cuối năm · Z=-4.57)"
     },
     {
       "date": "2024-02-13",
       "actual_revenue_usd": 1709898.5,
-      "expected_revenue_usd": 2765971.06,
+      "expected_revenue_usd": 2769247.7,
       "actual_trips": 69067,
-      "z_score": -4.34,
-      "reason": "Giảm đột biến (Thời tiết/Sự kiện đô thị · Z=-4.34)"
+      "z_score": -4.48,
+      "reason": "Giảm đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=-4.48)"
     },
     {
-      "date": "2025-01-20",
-      "actual_revenue_usd": 3286658.29,
-      "expected_revenue_usd": 2238624.27,
-      "actual_trips": 90094,
-      "z_score": 4.31,
-      "reason": "Tăng đột biến (Ngày lễ Mỹ · Z=+4.31)"
+      "date": "2025-11-27",
+      "actual_revenue_usd": 1935424.92,
+      "expected_revenue_usd": 2970055.85,
+      "actual_trips": 96815,
+      "z_score": -4.37,
+      "reason": "Giảm đột biến (Ngày lễ Mỹ · Z=-4.37)"
     },
     {
       "date": "2024-02-14",
       "actual_revenue_usd": 3181610.32,
-      "expected_revenue_usd": 2163730.12,
+      "expected_revenue_usd": 2155032.58,
       "actual_trips": 121769,
-      "z_score": 4.18,
-      "reason": "Tăng đột biến (Thời tiết/Sự kiện đô thị · Z=+4.18)"
+      "z_score": 4.34,
+      "reason": "Tăng đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=+4.34)"
     },
     {
       "date": "2024-11-28",
       "actual_revenue_usd": 1955963.98,
-      "expected_revenue_usd": 2862317.88,
+      "expected_revenue_usd": 2830230.53,
       "actual_trips": 77243,
-      "z_score": -3.73,
-      "reason": "Giảm đột biến (Ngày lễ Mỹ · Z=-3.73)"
+      "z_score": -3.7,
+      "reason": "Giảm đột biến (Ngày lễ Mỹ · Z=-3.70)"
     },
     {
       "date": "2025-11-26",
       "actual_revenue_usd": 3002204.15,
-      "expected_revenue_usd": 3870600.85,
+      "expected_revenue_usd": 3872129.45,
       "actual_trips": 122438,
-      "z_score": -3.57,
-      "reason": "Giảm đột biến (Thời tiết/Sự kiện đô thị · Z=-3.57)"
+      "z_score": -3.68,
+      "reason": "Giảm đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=-3.68)"
     },
     {
       "date": "2025-12-24",
       "actual_revenue_usd": 2701094.17,
-      "expected_revenue_usd": 3561703.48,
+      "expected_revenue_usd": 3567337.28,
       "actual_trips": 100600,
-      "z_score": -3.54,
-      "reason": "Giảm đột biến (Mùa lễ Giáng sinh/Cuối năm · Z=-3.54)"
+      "z_score": -3.66,
+      "reason": "Giảm đột biến (Mùa lễ Giáng sinh/Cuối năm · Z=-3.66)"
     },
     {
       "date": "2025-05-24",
       "actual_revenue_usd": 2541275.22,
-      "expected_revenue_usd": 3338784.3,
+      "expected_revenue_usd": 3338294.79,
       "actual_trips": 120501,
-      "z_score": -3.28,
-      "reason": "Giảm đột biến (Thời tiết/Sự kiện đô thị · Z=-3.28)"
+      "z_score": -3.37,
+      "reason": "Giảm đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=-3.37)"
     },
     {
       "date": "2024-11-05",
       "actual_revenue_usd": 2527788.77,
-      "expected_revenue_usd": 3284300.36,
+      "expected_revenue_usd": 3288435.54,
       "actual_trips": 97520,
-      "z_score": -3.11,
-      "reason": "Giảm đột biến (Thời tiết/Sự kiện đô thị · Z=-3.11)"
+      "z_score": -3.22,
+      "reason": "Giảm đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=-3.22)"
+    },
+    {
+      "date": "2024-05-25",
+      "actual_revenue_usd": 2359094.26,
+      "expected_revenue_usd": 3076119.55,
+      "actual_trips": 90098,
+      "z_score": -3.03,
+      "reason": "Giảm đột biến (Chưa xác định nguyên nhân từ dữ liệu · Z=-3.03)"
     }
   ]
 }

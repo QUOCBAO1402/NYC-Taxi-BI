@@ -4,7 +4,7 @@ Queries 18 fixed (Year x Borough) slices in a SINGLE DuckDB pass:
   Year    in {ALL, 2024, 2025}
   Borough in {ALL, Manhattan, Queens, Brooklyn, Bronx, Staten Island}
 
-Calls Google Gemini (`gemini-2.5-flash`) strictly grounded in the computed KPI JSON
+Calls Google Gemini (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`) strictly grounded in the computed KPI JSON
 (or deterministic offline template when `--offline` or `GEMINI_API_KEY` is unset),
 and writes ZSTD Parquet to BOTH:
   - ai/artifacts/ai_executive_summary.parquet (lightweight committed fallback)

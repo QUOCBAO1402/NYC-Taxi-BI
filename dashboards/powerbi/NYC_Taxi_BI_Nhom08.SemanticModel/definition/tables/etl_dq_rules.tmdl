@@ -1,4 +1,4 @@
-/// Danh mục 9 quy tắc chất lượng dữ liệu động (nhóm R/A/F, Severity 1-5) phục vụ Trang 6.
+/// Danh mục 10 quy tắc chất lượng dữ liệu động (nhóm R/A/F, Severity 1-5) phục vụ Trang 6.
 table etl_dq_rules
 	lineageTag: 0f09c764-56c2-51fb-98ff-aecb4f563c60
 

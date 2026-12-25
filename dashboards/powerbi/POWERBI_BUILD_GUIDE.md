@@ -23,8 +23,8 @@ Tài liệu này hướng dẫn sử dụng, làm mới dữ liệu và vận h�
 | **Trang 3** | `3. Thanh toán & Dịch vụ` | 4 Slicer (Năm, Tháng, Quận đón, Biểu giá cước — đồng bộ cả 4 biểu đồ); Cột chồng 100% cơ cấu thanh toán 24 tháng; Ma trận `Nhóm hành khách × 6 mức cự ly`; Combo **Tip gia quyền (Thẻ) & Tốc độ gia quyền (mph)** trên đầy đủ biểu giá; Bảng minh bạch quy mô mẫu + **Cự ly TB sạch (dặm)** | `BR-03`, `BR-05`, `BR-08`, `AR-01` |
 | **Trang 4** | `4. Phân tích chuyên sâu` | **Đích Drill-through (`Quận`, `Tháng–Năm`)**; Slicer Năm (`2024/2025`) & Quận đón; Waterfall phân rã `T5 → T6` (mặc định năm đang chọn/mới nhất, không cộng gộp 2 năm); Cột chồng cấu phần USD/chuyến `2024 vs 2025` (`Phí CBD mới`); Bảng 7 cột `MoM & YoY`; **Thẻ Diễn giải định lượng DAX động** | `AR-02`, `AR-03`, `AR-04`, Drill-through |
 | **Trang 5** | `5. Doanh thu Ngày & Giờ` | **Đích Drill-through (`Quận`, `Nhà cung cấp`, `Tháng–Năm`)**; 5 Slicer; Combo `dim_date` hiển thị **Số chuyến, Hành khách & Doanh thu theo từng Ngày** (Drill-up `Ngày → Tháng → Quý → Năm`, Tooltip tích hợp Time Intelligence `TOTALYTD`, `SAMEPERIODLASTYEAR` & `YoY % theo ngày`); Cột chồng 24 giờ theo 4 hãng; Bảng tra cứu chi tiết `Quận × Khu vực × Hãng × Giờ` | `BR-01`, `BR-02`, `BR-07`, Drill-through |
-| **Trang 6** | `6. Giám sát ETL & Audit DQ` | 3 Slicer (`Năm nguồn`, `Nhánh Reject/Suspect`, `Nhóm R/A/F`); 5 KPI mẻ nạp, tổng dòng đọc thô, tỷ lệ sạch vào DDS, Reject Sev 4–5, Suspect Sev 1–3; Biểu đồ cột ngang theo `Mã quy tắc × Severity 1–5`; Xu hướng cảnh báo theo 24 tệp tháng; Danh mục 9 quy tắc `etl.dq_rules` & Nhật ký `etl.batch_run` | Bonus Audit DQ (Tuần 9–10) |
-| **Trang 7** | `7. Dự báo AI & Bất thường` | 2 Slicer (`Phạm vi địa lý` mặc định Toàn NYC, `Giai đoạn Thực tế / Dự báo 2026`); 4 KPI Dự báo Doanh thu & Chuyến 30 ngày 01/2026, Holdout Q4 wMAPE (`6,73%`), Số ngày bất thường (`22`); Đường so sánh Thực tế vs Dự báo ML kèm dải tin cậy 90% trong Tooltip; Bảng Ngày bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini | Predictive & GenAI BI |
+| **Trang 6** | `6. Giám sát ETL & Audit DQ` | 3 Slicer (`Năm nguồn`, `Nhánh Reject/Suspect`, `Nhóm R/A/F`); 5 KPI mẻ nạp, tổng dòng đọc thô, tỷ lệ sạch vào DDS, Reject Sev 4–5, Suspect Sev 1–3; Biểu đồ cột ngang theo `Mã quy tắc × Severity 1–5`; Xu hướng cảnh báo theo 24 tệp tháng; Danh mục 10 quy tắc `etl.dq_rules` & Nhật ký `etl.batch_run` | Bonus Audit DQ (Tuần 9–10) |
+| **Trang 7** | `7. Dự báo AI & Bất thường` | 2 Slicer (`Phạm vi địa lý` mặc định Toàn NYC, `Giai đoạn Thực tế / Dự báo 2026`); 4 KPI Dự báo Doanh thu & Chuyến 30 ngày 01/2026, Holdout Q4 wMAPE (`6,68%`), Số ngày bất thường (`22`); Đường so sánh Thực tế vs Dự báo ML kèm dải sai số xấp xỉ 90% trong Tooltip; Bảng Ngày bất thường (`IsolationForest` + Z-score) & Kho 18 Tóm tắt AI Gemini | Predictive & GenAI BI |
 
 ### Cách trình diễn Drill-through khi bảo vệ
 1. Từ **Trang 1** (biểu đồ cột ngang `Doanh thu theo quận`, Donut `Nhà cung cấp`, hoặc biểu đồ `Tháng–Năm`), **nhấn chuột phải** vào một Quận (ví dụ `Manhattan` hoặc `Queens`) hoặc một Nhà cung cấp (`VTS / Curb`) → chọn **Drill through** → **4. Phân tích chuyên sâu** hoặc **5. Doanh thu Ngày & Giờ**.
@@ -61,7 +61,7 @@ Remove-Item -ErrorAction SilentlyContinue data\duckdb\warehouse.duckdb, data\duc
 ```
 1. Mở trình duyệt tới `http://localhost:6789` → **Pipelines** → **`nyc_taxi_dw_pipeline`**.
 2. Kiểm tra sơ đồ **Tree / DAG 9 bước tuần tự** (`init_duckdb → get_lset_cet → load_stage_trips → load_stage_zones_and_boundary → run_dbt_dds_dims → run_dbt_dds_fact → run_quality_reconcile_gate → run_dbt_olap_cubes → export_parquet_for_powerbi`) → **chụp ảnh #1 (DAG)**.
-3. Vào tab **Triggers → + New trigger → Once (`Run@once`)** → bấm **Run@once** lần 1 (nạp toàn bộ 89,89 triệu dòng, tạo 98 `dbt test`, 14 luật đối soát, `snap_dim_location`, `etl.dq_audit_log`, xuất 20 tệp vào `data/exports/parquet/`) → chờ 9/9 block xanh → **chụp ảnh #2 (Run 1 xanh + thời gian chạy)**.
+3. Vào tab **Triggers → + New trigger → Once (`Run@once`)** → bấm **Run@once** lần 1 (nạp toàn bộ 89,89 triệu dòng, tạo 98 `dbt test`, 16 luật đối soát, `snap_dim_location`, `etl.dq_audit_log`, xuất 22 tệp vào `data/exports/parquet/`) → chờ 9/9 block xanh → **chụp ảnh #2 (Run 1 xanh + thời gian chạy)**.
 4. Bấm **Run@once** lần 2 ngay sau đó → xác nhận `load_stage_trips` bỏ qua `24/24` tệp nhờ SHA-256 (`files_processed = 0`, `files_skipped_incremental = 24`) → **chụp ảnh #3 (Run 2 Idempotency)**.
 5. Tạo thêm 1 Trigger dạng **Schedule** với biểu thức CRON `0 2 5 * *` (02:00 sáng ngày mùng 5 hàng tháng), đặt trạng thái **Active** → **chụp ảnh #4 (Schedule Trigger CRON)**.
 
@@ -109,7 +109,7 @@ git push origin main
 | Tổng dòng đọc thô (`24` tệp Parquet) | `89,892,322` |
 | Dòng cách ly cứng (`Reject Sev 4–5` → `stage.quarantine_tripdata`) | `3,874` (`0.0043%`) |
 | Tổng số chuyến hợp lệ (`dds.Fact_Taxi_Trip`) | `89,888,448` (`89.89M`) |
-| Tổng doanh thu thực (Net `total_amount_usd`) | `$2,456,825,580.10` (`$2.46bn`, sai số đối soát `<= $0.01`, thực đo `$0.0026`) |
+| Tổng doanh thu thực (Net `total_amount_usd`) | `$2,456,825,580.10` (`$2.46bn`, sai số đối soát `<= $0.01`, thực đo `$0.0040`) |
 | Tổng phí vùng CBD 2025 (`cbd_congestion_fee_usd`) | `$25,795,767.25` |
 | Tổng hành khách ghi nhận | `97,533,859` (`97.53M`) |
 | Doanh thu bình quân mỗi chuyến (RPT) | `$27.33` |

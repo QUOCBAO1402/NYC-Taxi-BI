@@ -231,7 +231,7 @@ with tab2:
 # TAB 3: Audit DQ Investigator (Severity 1-5 Reject vs Suspect)
 # ------------------------------------------------------------------------------
 with tab3:
-    st.subheader("Giám sát Chất lượng Dữ liệu 9 Quy tắc Động (`etl.dq_rules` · Severity 1–5)")
+    st.subheader("Giám sát Chất lượng Dữ liệu 10 Quy tắc Động (`etl.dq_rules` · Severity 1–5)")
     dq_df, dq_monthly = cached_dq_audit()
     rej_total = int(dq_df[dq_df["action"] == "REJECT"]["affected_rows"].sum())
     sus_total = int(dq_df[dq_df["action"] == "SUSPECT"]["affected_rows"].sum())

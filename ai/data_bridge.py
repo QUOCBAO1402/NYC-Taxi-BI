@@ -530,6 +530,7 @@ def get_daily_series_for_ml(export_dir: Path | None = None) -> pd.DataFrame:
                         pickup_borough AS borough,
                         SUM(trip_count) AS trip_count,
                         SUM(total_amount_sum) AS net_revenue_usd,
+                        SUM(extreme_total_amount_sum) AS extreme_total_usd,
                         SUM(recorded_passengers) AS recorded_passengers
                     FROM read_parquet('{daily_pq}')
                     WHERE CAST(full_date AS DATE) BETWEEN DATE '2024-01-01' AND DATE '2025-12-31'
@@ -538,10 +539,11 @@ def get_daily_series_for_ml(export_dir: Path | None = None) -> pd.DataFrame:
                 SELECT full_date, 'ALL' AS borough,
                        SUM(trip_count) AS trip_count,
                        ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd,
+                       SUM(extreme_total_usd) AS extreme_total_usd,
                        SUM(recorded_passengers) AS recorded_passengers
                 FROM base GROUP BY 1
                 UNION ALL
-                SELECT full_date, borough, trip_count, ROUND(net_revenue_usd, 2), recorded_passengers
+                SELECT full_date, borough, trip_count, ROUND(net_revenue_usd, 2), extreme_total_usd, recorded_passengers
                 FROM base
                 WHERE borough IN ('Manhattan', 'Queens', 'Brooklyn', 'Bronx', 'Staten Island')
                 ORDER BY borough, full_date
@@ -558,6 +560,7 @@ def get_daily_series_for_ml(export_dir: Path | None = None) -> pd.DataFrame:
                         pickup_borough AS borough,
                         COUNT(*) AS trip_count,
                         SUM(total_amt) AS net_revenue_usd,
+                        COALESCE(SUM(total_amt) FILTER (WHERE total_amt > 10000), 0) AS extreme_total_usd,
                         COALESCE(SUM(passenger_count) FILTER (WHERE passenger_count >= 0), 0) AS recorded_passengers
                     FROM _trips
                     GROUP BY 1, 2
@@ -565,10 +568,11 @@ def get_daily_series_for_ml(export_dir: Path | None = None) -> pd.DataFrame:
                 SELECT full_date, 'ALL' AS borough,
                        SUM(trip_count) AS trip_count,
                        ROUND(SUM(net_revenue_usd), 2) AS net_revenue_usd,
+                       SUM(extreme_total_usd) AS extreme_total_usd,
                        SUM(recorded_passengers) AS recorded_passengers
                 FROM base GROUP BY 1
                 UNION ALL
-                SELECT full_date, borough, trip_count, ROUND(net_revenue_usd, 2), recorded_passengers
+                SELECT full_date, borough, trip_count, ROUND(net_revenue_usd, 2), extreme_total_usd, recorded_passengers
                 FROM base
                 WHERE borough IN ('Manhattan', 'Queens', 'Brooklyn', 'Bronx', 'Staten Island')
                 ORDER BY borough, full_date
@@ -707,7 +711,7 @@ def get_ar02_ar03_diagnostics(borough: str | None = None, export_dir: Path | Non
 
 
 def get_dq_audit_summary(export_dir: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return (rule_summary_df, monthly_trend_df) for the 9 dynamic DQ rules (Severity 1-5)."""
+    """Return (rule_summary_df, monthly_trend_df) for the 10 dynamic DQ rules (Severity 1-5)."""
     mode = detect_data_mode(export_dir)
     edir = export_dir or get_export_dir()
     con = _open_mem_duckdb()
@@ -768,7 +772,8 @@ def get_dq_audit_summary(export_dir: Path | None = None) -> tuple[pd.DataFrame, 
                 COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND dist <= 0.0) AS a03,
                 COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND total_amt <= 0.0) AS f01,
                 COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND pax = 0) AS f02,
-                COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND pax IS NULL) AS f03
+                COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND pax IS NULL) AS f03,
+                COUNT(*) FILTER (WHERE pu >= TIMESTAMP '2024-01-01 00:00:00' AND pu < TIMESTAMP '2026-01-01 00:00:00' AND do_ts >= pu AND total_amt > 10000) AS f04
             FROM raw_t
             """
         ).fetchone()
@@ -783,6 +788,7 @@ def get_dq_audit_summary(export_dir: Path | None = None) -> tuple[pd.DataFrame, 
             ("F01_NON_POSITIVE_TOTAL", "F", 2, "SUSPECT", "Tổng tiền <= 0 USD (hoàn/hủy/tranh chấp)", int(row[6])),
             ("F02_ZERO_PASSENGER", "F", 1, "SUSPECT", "Số hành khách ghi nhận = 0", int(row[7])),
             ("F03_MISSING_PASSENGER", "F", 1, "SUSPECT", "Số hành khách NULL (đặc thù Flex Fare)", int(row[8])),
+            ("F04_EXTREME_TOTAL", "F", 3, "SUSPECT", "Tổng tiền > 10.000 USD (lỗi ghi nhận giá trị)", int(row[9])),
         ]
         summary_df = pd.DataFrame(
             [
@@ -845,7 +851,7 @@ def build_offline_summary(context: dict[str, Any]) -> str:
             else ""
         )
         return (
-            f"[Kiểm toán DQ · 9 quy tắc động R/A/F] Cách ly cứng (Reject Sev 4–5): {rej:,} dòng; "
+            f"[Kiểm toán DQ · 10 quy tắc động R/A/F] Cách ly cứng (Reject Sev 4–5): {rej:,} dòng; "
             f"tổng lượt gắn cờ nghi ngờ (Suspect Sev 1–3, giữ nguyên trong DW): {sus:,} lượt. "
             f"{top_txt}. Khuyến nghị chuẩn hóa khai báo `passenger_count` ở nhóm Flex Fare và duy trì ngưỡng `A01_SPEED_OVER_80_MPH`."
         )

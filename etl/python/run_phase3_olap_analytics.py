@@ -420,6 +420,71 @@ def run_13_requirements_analytics(con: duckdb.DuckDBPyConnection) -> dict[str, A
         """,
     )
 
+    # Root causes behind the volume and price effects: day mix, Flex Fare vs metered, extreme amounts.
+    _, out["ar02_day_mix"], _ = fetch_dicts(
+        con,
+        """
+        SELECT d.Year AS year, d.Month AS month, d.IsWeekend AS is_weekend,
+               COUNT(DISTINCT d.DateKey) AS days,
+               COUNT(*) AS trip_count,
+               ROUND(COUNT(*) * 1.0 / COUNT(DISTINCT d.DateKey), 0) AS trips_per_day
+        FROM dds.Fact_Taxi_Trip f
+        JOIN dds.Dim_Date d ON f.PickupDateKey = d.DateKey
+        WHERE d.Year IN (2024, 2025) AND d.Month IN (5, 6)
+        GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
+        """,
+    )
+    _, out["ar02_payment_segment"], _ = fetch_dicts(
+        con,
+        """
+        SELECT d.Year AS year, d.Month AS month,
+               CASE WHEN p.PaymentTypeID = 0 THEN 'Flex Fare' ELSE 'Non-Flex' END AS segment,
+               COUNT(*) AS trip_count,
+               ROUND(SUM(f.total_amount_usd), 2) AS net_revenue_usd,
+               ROUND(AVG(f.total_amount_usd), 4) AS rpt,
+               ROUND(COALESCE(SUM(f.total_amount_usd) FILTER (WHERE contains(f.quality_flags, 'extreme_total')), 0), 2) AS extreme_total_usd
+        FROM dds.Fact_Taxi_Trip f
+        JOIN dds.Dim_Date d ON f.PickupDateKey = d.DateKey
+        JOIN dds.Dim_PaymentType p ON f.PaymentTypeKey = p.PaymentTypeKey
+        WHERE d.Year IN (2024, 2025) AND d.Month IN (5, 6)
+        GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
+        """,
+    )
+    _, out["ar03_component_by_segment"], _ = fetch_dicts(
+        con,
+        """
+        SELECT d.Year AS year,
+               CASE WHEN p.PaymentTypeID = 0 THEN 'Flex Fare' ELSE 'Non-Flex' END AS segment,
+               COUNT(*) AS trip_count,
+               ROUND(AVG(f.total_amount_usd), 4) AS rpt,
+               COUNT(f.congestion_surcharge_usd) AS congestion_nonnull_trips,
+               COUNT(f.airport_fee_usd) AS airport_fee_nonnull_trips,
+               ROUND(AVG(f.congestion_surcharge_usd), 4) AS avg_congestion_when_recorded,
+               ROUND(AVG(f.total_amount_usd - (
+                   COALESCE(f.fare_amount_usd, 0) + COALESCE(f.extra_usd, 0) + COALESCE(f.mta_tax_usd, 0)
+                   + COALESCE(f.tip_amount_usd, 0) + COALESCE(f.tolls_amount_usd, 0)
+                   + COALESCE(f.improvement_surcharge_usd, 0) + COALESCE(f.congestion_surcharge_usd, 0)
+                   + COALESCE(f.airport_fee_usd, 0) + COALESCE(f.cbd_congestion_fee_usd, 0))), 4) AS avg_residual
+        FROM dds.Fact_Taxi_Trip f
+        JOIN dds.Dim_Date d ON f.PickupDateKey = d.DateKey
+        JOIN dds.Dim_PaymentType p ON f.PaymentTypeKey = p.PaymentTypeKey
+        GROUP BY 1, 2 ORDER BY 1, 2
+        """,
+    )
+    _, out["dq_extreme_total_trips"], _ = fetch_dicts(
+        con,
+        """
+        SELECT f.PickupDateKey AS pickup_date_key, l.Borough AS pickup_borough, p.PaymentTypeName AS payment_type,
+               ROUND(f.trip_distance_miles, 2) AS distance_miles, ROUND(f.duration_minutes, 1) AS duration_minutes,
+               ROUND(f.total_amount_usd, 2) AS total_amount_usd
+        FROM dds.Fact_Taxi_Trip f
+        JOIN dds.Dim_Location l ON f.PickupLocationKey = l.LocationKey
+        JOIN dds.Dim_PaymentType p ON f.PaymentTypeKey = p.PaymentTypeKey
+        WHERE contains(f.quality_flags, 'extreme_total')
+        ORDER BY f.total_amount_usd DESC
+        """,
+    )
+
     # --- AR-03: RPT Component Breakdown (with Clean Distance + Explicit Residual) ---
     _, out["ar03_rpt_components_yearly"], _ = fetch_dicts(
         con,

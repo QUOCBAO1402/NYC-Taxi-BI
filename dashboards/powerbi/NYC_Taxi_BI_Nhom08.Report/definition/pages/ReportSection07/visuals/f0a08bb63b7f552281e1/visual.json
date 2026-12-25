@@ -149,7 +149,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Lễ lớn / Bão tuyết)'"
+                  "Value": "'Danh sách Ngày Biến động Bất thường (IsolationForest + Z-score · Đã loại giao dịch lỗi F04)'"
                 }
               }
             },
