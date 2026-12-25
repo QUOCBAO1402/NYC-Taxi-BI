@@ -13,3 +13,10 @@ sources:
         description: "Danh mục 265 vùng taxi TLC từ taxi+_zone_lookup.csv."
       - name: taxi_zone_boundary
         description: "Ranh giới không gian 263 polygon chuyển sang GeoJSON EPSG:4326."
+
+  - name: etl
+    schema: etl
+    description: "Siêu dữ liệu vận hành và quy tắc chất lượng do pipeline quản lý."
+    tables:
+      - name: dq_rules
+        description: "Quy tắc DQ động: bật/tắt, ngưỡng và nhánh REJECT/SUSPECT."

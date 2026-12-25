@@ -122,6 +122,72 @@ class Regression(unittest.TestCase):
         with patch.dict(os.environ, SCOPE_END_DATE='2024-12-01'):
             self.load()
 
+    def test_mage_exec_without_file(self):
+        """Mage runs exec(content, results): no __file__ and only the block's own decorators."""
+        blocks = [p for d in ('custom', 'data_loaders', 'transformers', 'data_exporters')
+                  for p in sorted((ROOT / 'etl/mage_taxi' / d).glob('*.py')) if p.name != '__init__.py']
+        self.assertEqual(len(blocks), 9)
+        with patch.dict(os.environ, PROJECT_ROOT=str(ROOT)):
+            for path in blocks:
+                with self.subTest(path.name):
+                    names = ('custom', 'data_loader', 'transformer', 'data_exporter', 'test')
+                    scope = {name: (lambda fn: fn) for name in names}
+                    exec(path.read_text(encoding='utf8'), scope)
+                    self.assertEqual(scope['_MAGE_ROOT'], ROOT / 'etl/mage_taxi')
+
+    def test_out_of_scope_file_stops_pipeline(self):
+        shutil.copy(self.file, self.root / 'yellow_tripdata_2026-01.parquet')
+        with self.assertRaisesRegex(ValueError, 'outside scope.*2026-01'):
+            etl.get_lset_cet()
+        with patch.dict(os.environ, SCOPE_END_DATE='2026-02-01'):
+            self.assertEqual(etl.get_lset_cet()['file_count'], 2)
+
+    def test_rule_action_and_extreme_total(self):
+        with duckdb.connect() as c:
+            c.execute("""COPY (SELECT * REPLACE(CASE WHEN total_amount=10 THEN 863380 ELSE 10 END AS total_amount)
+                FROM read_parquet($1)) TO $2 (FORMAT PARQUET)""", [str(self.file), str(self.root/'x.pq')])
+        shutil.move(self.root/'x.pq', self.file)
+        self.assertEqual(self.load(), 2)
+        with open_duckdb() as c:
+            self.assertEqual(c.execute("SELECT total_amount_usd FROM stage.yellow_tripdata WHERE quality_flags='extreme_total'").fetchall(), [(863380.0,)])
+            c.execute("UPDATE etl.dq_rules SET action='REJECT', severity_level=5 WHERE rule_code='F04_EXTREME_TOTAL'")
+        self.assertEqual(self.load(), 1)
+        with open_duckdb() as c:
+            self.assertEqual(c.execute('SELECT quarantine_reason FROM stage.quarantine_tripdata').fetchall(), [('extreme_total',)])
+            self.assertEqual(c.execute("SELECT action, affected_rows FROM etl.dq_audit_log WHERE rule_code='F04_EXTREME_TOTAL'").fetchall(), [('REJECT', 1)])
+            c.execute("INSERT INTO etl.dq_rules VALUES ('X99','x','A',1,'SUSPECT',NULL,'x',TRUE,now())")
+        with self.assertRaisesRegex(ValueError, 'X99'):
+            etl.load_stage_trips(etl.get_lset_cet())
+
+    def test_dds_gate_catches_wrong_keys_and_flags(self):
+        self.load()
+        with open_duckdb() as c:
+            c.execute("INSERT INTO stage.taxi_zone_lookup(location_id,borough,zone,service_zone) SELECT i,'NYC','Z'||i,'Taxi' FROM range(1,266) t(i)")
+        gate = sql('tests/data-quality/verify_dds_integrity.sql')
+        def failed():
+            with open_duckdb() as c:
+                rows = c.execute(gate).fetchall()
+            self.assertEqual(len(rows), 26)
+            return {r[0] for r in rows if r[3] != 'PASS'}
+        with patch.dict(os.environ, DBT_PROFILES_DIR=str(ROOT / 'etl/dbt_taxi')):
+            etl.test_dims(etl.run_dbt_dds_dims())
+            etl.test_fact(etl.run_dbt_dds_fact())
+        self.assertEqual(failed(), set())
+        mutations = {
+            'is_tip_eligible=false, is_speed_eligible=false, is_valid_for_kpi=false': {'T04.1', 'T04.2', 'T04.3'},
+            'PickupDateKey=-1': {'T06.1'},
+            'DropoffLocationKey=PickupLocationKey, PickupTimeKey=0': {'T06.3', 'T06.6'},
+            'VendorKey=-1, RateCodeKey=-1, PassengerGroupKey=-1': {'T06.7', 'T06.9', 'T06.10'},
+        }
+        for change, expected in mutations.items():
+            with self.subTest(change):
+                with open_duckdb() as c:
+                    c.execute('CREATE OR REPLACE TABLE dds.backup AS SELECT * FROM dds.Fact_Taxi_Trip')
+                    c.execute(f'UPDATE dds.Fact_Taxi_Trip SET {change}')
+                self.assertEqual(failed(), expected)
+                with open_duckdb() as c:
+                    c.execute('DELETE FROM dds.Fact_Taxi_Trip; INSERT INTO dds.Fact_Taxi_Trip SELECT * FROM dds.backup')
+
     def test_ai_rejects_partial_and_stale(self):
         with duckdb.connect() as c:
             c.execute("COPY (SELECT DATE '2024-01-01' full_date) TO ? (FORMAT PARQUET)", [str(self.root/'agg_revenue_daily_borough_vendor.parquet')])

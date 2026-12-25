@@ -13,7 +13,11 @@ from tempfile import TemporaryDirectory
 import sys
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 _REPO_ROOT = _MAGE_ROOT.parents[1]
 for _p in (str(_MAGE_ROOT), str(_REPO_ROOT)):
     if _p not in sys.path:

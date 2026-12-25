@@ -14,7 +14,8 @@ SELECT
     COUNT(f.total_amount_usd)                                                 AS total_amount_nonnull_trips,
     SUM(f.total_amount_usd)                                                   AS total_amount_sum,
     COALESCE(SUM(f.total_amount_usd) FILTER (WHERE f.total_amount_usd > 0), 0) AS gross_total_amount_sum,
-    SUM(f.fare_amount_usd)                                                    AS fare_amount_sum
+    SUM(f.fare_amount_usd)                                                    AS fare_amount_sum,
+    COALESCE(SUM(f.total_amount_usd) FILTER (WHERE contains(COALESCE(f.quality_flags, ''), 'extreme_total')), 0) AS extreme_total_amount_sum
 FROM {{ ref('fact_taxi_trip') }} f
 JOIN {{ ref('dim_date') }}       d ON f.PickupDateKey     = d.DateKey
 JOIN {{ ref('dim_location') }}   l ON f.PickupLocationKey = l.LocationKey

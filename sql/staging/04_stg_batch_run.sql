@@ -43,6 +43,9 @@ ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS lset TIMESTAMP;
 ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS cet TIMESTAMP;
 ALTER TABLE etl.batch_run ADD COLUMN IF NOT EXISTS load_config VARCHAR;
 
+-- Mốc mẻ Staging mà tầng DDS hiện tại được dựng từ đó (ghi sau khi cổng DDS đạt)
+CREATE TABLE IF NOT EXISTS etl.dds_checkpoint (batch_id BIGINT);
+
 -- Bảng quy tắc chất lượng dữ liệu động (Bonus Tuần 9: nhóm R/A/F, Severity 1-5)
 CREATE TABLE IF NOT EXISTS etl.dq_rules (
     rule_code                           VARCHAR         PRIMARY KEY,
@@ -66,7 +69,8 @@ VALUES
     ('A03_NON_POSITIVE_DISTANCE', 'non_positive_distance',          'A', 2, 'SUSPECT', 0.0,   'Quãng đường <= 0 dặm (chuyến hủy/chờ tại chỗ hoặc lỗi đồng hồ)', TRUE),
     ('F01_NON_POSITIVE_TOTAL',    'non_positive_total',             'F', 2, 'SUSPECT', 0.0,   'Tổng tiền <= 0 USD (giao dịch hoàn/hủy/tranh chấp hoặc miễn phí)', TRUE),
     ('F02_ZERO_PASSENGER',        'zero_passenger',                 'F', 1, 'SUSPECT', 0.0,   'Số hành khách ghi nhận bằng 0 (không nhập khi mở đồng hồ)',       TRUE),
-    ('F03_MISSING_PASSENGER',     'missing_passenger',              'F', 1, 'SUSPECT', NULL,  'Số hành khách NULL (đặc thù nhóm thanh toán Flex Fare = 0)',      TRUE)
+    ('F03_MISSING_PASSENGER',     'missing_passenger',              'F', 1, 'SUSPECT', NULL,  'Số hành khách NULL (đặc thù nhóm thanh toán Flex Fare = 0)',      TRUE),
+    ('F04_EXTREME_TOTAL',         'extreme_total',                  'F', 3, 'SUSPECT', 10000.0, 'Tổng tiền vượt ngưỡng 10.000 USD (lỗi ghi nhận giá trị, loại khỏi KPI hợp lệ)', TRUE)
 ON CONFLICT (rule_code) DO NOTHING;
 
 -- Bảng nhật ký kiểm toán chất lượng dữ liệu tổng hợp (Reject Sev 4-5 & Suspect Sev 1-3)

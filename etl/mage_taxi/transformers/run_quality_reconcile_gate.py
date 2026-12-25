@@ -1,16 +1,21 @@
-"""Step 6 (Fail-Fast Quality Gate): Run dbt schema tests on DDS + all 16 SQL checks
+"""Step 6 (Fail-Fast Quality Gate): Run dbt schema tests on DDS + all 26 SQL checks
 in tests/data-quality/verify_dds_integrity.sql. Stops pipeline immediately on failure.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
-from utils.etl_helpers import get_project_root, open_duckdb, run_dbt_command
+from utils.etl_helpers import get_project_root, open_duckdb, record_dds_checkpoint, run_dbt_command
 
 if "transformer" not in globals():
     from mage_ai.data_preparation.decorators import transformer
@@ -27,7 +32,7 @@ def run_quality_reconcile_gate(fact_res=None, *args, **kwargs):
         ["test", "--select", "models/dds", "--exclude", "assert_staging_dds_olap_reconcile"]
     )
 
-    # 2. Run 16-check verify_dds_integrity.sql
+    # 2. Run 26-check verify_dds_integrity.sql
     con = open_duckdb(read_only=True)
     try:
         integrity_sql = (root / "tests/data-quality/verify_dds_integrity.sql").read_text(encoding="utf-8")
@@ -42,6 +47,7 @@ def run_quality_reconcile_gate(fact_res=None, *args, **kwargs):
     failed = [r for r in results if r["status"] != "PASS"]
     if failed:
         raise RuntimeError(f"DDS Integrity Gate FAILED: {failed}")
+    record_dds_checkpoint()
 
     return {
         "status": "PASS",
@@ -54,4 +60,4 @@ def run_quality_reconcile_gate(fact_res=None, *args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None and output["status"] == "PASS"
-    assert output["integrity_checks_passed"] == 16
+    assert output["integrity_checks_passed"] == 26

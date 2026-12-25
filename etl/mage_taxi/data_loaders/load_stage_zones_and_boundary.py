@@ -6,10 +6,15 @@ updating etl.batch_run (with stage_name, lset, cet) and etl.metadata.
 from __future__ import annotations
 
 import hashlib
+import os
 import sys
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 

@@ -3,14 +3,20 @@ and execute dbt snapshot (SCD Type 2 history tracking on Dim_Location: snap_dim_
 """
 from __future__ import annotations
 
+import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
-from utils.etl_helpers import open_duckdb, run_dbt_command
+from utils.etl_helpers import get_scope_bounds, open_duckdb, run_dbt_command
 
 if "transformer" not in globals():
     from mage_ai.data_preparation.decorators import transformer
@@ -63,8 +69,9 @@ def run_dbt_dds_dims(upstream_res=None, *args, **kwargs):
 
 @test
 def test_output(output, *args) -> None:
+    start, end = (datetime.fromisoformat(v) for v in get_scope_bounds())
     expected = {
-        "Dim_Date": 763,
+        "Dim_Date": (end.date() - start.date()).days + 32,  # scope + 31 dropoff days + Unknown
         "Dim_Time": 1441,
         "Dim_Location": 266,
         "Dim_Vendor": 5,

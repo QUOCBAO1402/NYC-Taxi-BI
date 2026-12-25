@@ -96,7 +96,6 @@ def main() -> int:
     # A failed previous run may already have committed Stage. A no-op this
     # time alone is not sufficient proof that the DDS is current.
     with open_duckdb() as con:
-        con.execute('CREATE TABLE IF NOT EXISTS etl.dds_checkpoint (batch_id BIGINT)')
         latest = con.execute("SELECT max(batch_id) FROM etl.batch_run WHERE status='SUCCESS'").fetchone()[0]
         built = con.execute('SELECT max(batch_id) FROM etl.dds_checkpoint').fetchone()[0]
     if args.skip_dds_build and (not built or latest != built):
@@ -108,9 +107,6 @@ def main() -> int:
         r4 = run_step("4_run_dbt_dds_dims", run_dbt_dds_dims, test_dims, r3b)
         r5 = run_step("5_run_dbt_dds_fact", run_dbt_dds_fact, test_fact, r4)
     r6 = run_step("6_run_quality_reconcile_gate", run_quality_reconcile_gate, test_gate, r5)
-    if not args.skip_dds_build:
-        with open_duckdb() as con:
-            con.execute('CREATE OR REPLACE TABLE etl.dds_checkpoint AS SELECT ?::BIGINT AS batch_id', [latest])
     r7 = run_step("7_run_dbt_olap_cubes", run_dbt_olap_cubes, test_olap, r6)
     r8 = run_step("8_export_parquet_for_powerbi", export_parquet_for_powerbi, test_export, r7)
 

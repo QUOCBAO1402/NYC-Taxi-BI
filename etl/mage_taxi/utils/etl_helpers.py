@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +59,7 @@ def sample_namespace() -> str:
 def trip_config(con) -> str:
     # Bump the version if classification semantics change without changing rules.
     rules = con.execute('SELECT rule_code, rule_group, severity_level, action, threshold_value, is_enabled FROM etl.dq_rules ORDER BY rule_code').fetchall()
-    payload = json.dumps(['trips-v2', sample_namespace(), get_scope_bounds(), rules], default=str)
+    payload = json.dumps(['trips-v3', sample_namespace(), get_scope_bounds(), rules], default=str)
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
@@ -70,6 +71,13 @@ def current_trips(con) -> dict:
             ORDER BY completed_at DESC NULLS LAST, batch_id DESC) = 1
     """).fetchall()
     return {(name, path): (sha, config) for name, path, sha, config in rows}
+
+
+def record_dds_checkpoint() -> None:
+    """Remember which Stage batch the DDS was built from (called after the DDS gate passes)."""
+    with open_duckdb() as con:
+        con.execute("""CREATE OR REPLACE TABLE etl.dds_checkpoint AS
+            SELECT max(batch_id) AS batch_id FROM etl.batch_run WHERE status = 'SUCCESS'""")
 
 
 def get_db_path() -> Path:
@@ -97,6 +105,22 @@ def get_scope_bounds() -> tuple[str, str]:
     start = os.environ.get("SCOPE_START_DATE", "2024-01-01 00:00:00").strip()
     end = os.environ.get("SCOPE_END_DATE", "2026-01-01 00:00:00").strip()
     return start, end
+
+
+def reject_out_of_scope_files(files: list[dict[str, Any]]) -> None:
+    """Fail before loading: such a file would be quarantined entirely while every gate still passes."""
+    start, end = (datetime.fromisoformat(v) for v in get_scope_bounds())
+    bad = []
+    for f in files:
+        month = datetime(f["year"], f["month"], 1)
+        next_month = datetime(f["year"] + f["month"] // 12, f["month"] % 12 + 1, 1)
+        if next_month <= start or month >= end:
+            bad.append(f["source_file"])
+    if bad:
+        raise ValueError(
+            f"Source months outside scope [{start:%Y-%m-%d}, {end:%Y-%m-%d}): {bad}. "
+            "Extend SCOPE_START_DATE/SCOPE_END_DATE or remove these files."
+        )
 
 
 def get_sample_row_limit() -> int | None:

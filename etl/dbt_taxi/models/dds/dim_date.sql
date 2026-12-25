@@ -1,6 +1,6 @@
 {{ config(materialized='table', schema='dds', alias='Dim_Date') }}
 
--- Chiều Ngày (2024-01-01 đến 2026-01-31 + Unknown -1 = 763 dòng)
+-- Chiều Ngày: [SCOPE_START_DATE, SCOPE_END_DATE + 30 ngày] + Unknown -1 (mặc định đến 2026-01-31 = 763 dòng)
 WITH unknown_row AS (
     SELECT
         CAST(-1 AS INTEGER)            AS DateKey,
@@ -33,18 +33,19 @@ calendar AS (
         EXTRACT(ISODOW FROM d) IN (6, 7)                                    AS IsWeekend,
         (
             strftime(d, '%m-%d') IN ('01-01', '06-19', '07-04', '11-11', '12-25')
-            OR CAST(d AS DATE) IN (
-                -- 2024 floating federal holidays: MLK, Presidents', Memorial, Labor, Columbus, Thanksgiving
-                DATE '2024-01-15', DATE '2024-02-19', DATE '2024-05-27',
-                DATE '2024-09-02', DATE '2024-10-14', DATE '2024-11-28',
-                -- 2025 floating federal holidays
-                DATE '2025-01-20', DATE '2025-02-17', DATE '2025-05-26',
-                DATE '2025-09-01', DATE '2025-10-13', DATE '2025-11-27',
-                -- 2026-01 floating federal holiday (MLK Day)
-                DATE '2026-01-19'
-            )
+            -- Floating US federal holidays, valid for any year
+            OR (month(d) = 1  AND isodow(d) = 1 AND day(d) BETWEEN 15 AND 21)  -- MLK: 3rd Monday
+            OR (month(d) = 2  AND isodow(d) = 1 AND day(d) BETWEEN 15 AND 21)  -- Presidents: 3rd Monday
+            OR (month(d) = 5  AND isodow(d) = 1 AND day(d) >= 25)              -- Memorial: last Monday
+            OR (month(d) = 9  AND isodow(d) = 1 AND day(d) <= 7)               -- Labor: 1st Monday
+            OR (month(d) = 10 AND isodow(d) = 1 AND day(d) BETWEEN 8 AND 14)   -- Columbus: 2nd Monday
+            OR (month(d) = 11 AND isodow(d) = 4 AND day(d) BETWEEN 22 AND 28)  -- Thanksgiving: 4th Thursday
         )                                                                   AS IsHoliday
-    FROM generate_series(DATE '2024-01-01', DATE '2026-01-31', INTERVAL 1 DAY) AS t(d)
+    FROM generate_series(
+        CAST('{{ env_var("SCOPE_START_DATE", "2024-01-01 00:00:00") }}' AS DATE),
+        CAST('{{ env_var("SCOPE_END_DATE", "2026-01-01 00:00:00") }}' AS DATE) + INTERVAL 30 DAY,
+        INTERVAL 1 DAY
+    ) AS t(d)
 )
 SELECT * FROM unknown_row
 UNION ALL

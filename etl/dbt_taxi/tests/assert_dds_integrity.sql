@@ -1,4 +1,4 @@
--- Singular dbt test: fails if ANY of the 16 DDS integrity checks report violations > 0
+-- Singular dbt test: T03-T05 of tests/data-quality/verify_dds_integrity.sql (T01-T02 live in schema.yml)
 WITH checks AS (
     SELECT 'T03' AS test_id, 'All 7 Dimensions contain Unknown (-1) sentinel' AS test_name,
         7 - (
@@ -12,32 +12,27 @@ WITH checks AS (
         ) AS violation_count
 
     UNION ALL
-    SELECT 'T04.1', 'is_valid_for_kpi rows obey positive money/distance/duration & <=80 mph', COUNT(*)
+    -- Kiểm hai chiều: cờ phải bằng đúng kết quả tính lại (bắt cả trường hợp cờ bị gán FALSE hàng loạt)
+    SELECT 'T04.1', 'is_valid_for_kpi equals recomputed rule (money, distance, duration, A01, F04)', COUNT(*)
     FROM {{ ref('fact_taxi_trip') }}
-    WHERE is_valid_for_kpi
-      AND (
-          total_amount_usd IS NULL OR total_amount_usd <= 0
-          OR trip_distance_miles IS NULL OR trip_distance_miles <= 0
-          OR duration_seconds IS NULL OR duration_seconds <= 0
-          OR speed_mph IS NULL OR speed_mph > 80.0
-      )
+    WHERE is_valid_for_kpi IS DISTINCT FROM COALESCE(
+        total_amount_usd > 0 AND trip_distance_miles > 0 AND duration_seconds > 0
+        AND speed_mph <= (SELECT COALESCE(MAX(threshold_value) FILTER (WHERE is_enabled), 'infinity'::DOUBLE) FROM {{ source('etl', 'dq_rules') }} WHERE rule_code = 'A01_SPEED_OVER_80_MPH')
+        AND total_amount_usd <= (SELECT COALESCE(MAX(threshold_value) FILTER (WHERE is_enabled), 'infinity'::DOUBLE) FROM {{ source('etl', 'dq_rules') }} WHERE rule_code = 'F04_EXTREME_TOTAL'), FALSE)
 
     UNION ALL
-    SELECT 'T04.2', 'is_tip_eligible rows are Credit Card with fare>0 & tip>=0', COUNT(*)
+    SELECT 'T04.2', 'is_tip_eligible equals recomputed rule (Credit Card, fare > 0, tip >= 0)', COUNT(*)
     FROM {{ ref('fact_taxi_trip') }} f
     JOIN {{ ref('dim_payment_type') }} p ON f.PaymentTypeKey = p.PaymentTypeKey
-    WHERE f.is_tip_eligible
-      AND (p.PaymentTypeID <> 1 OR f.fare_amount_usd IS NULL OR f.fare_amount_usd <= 0 OR f.tip_amount_usd IS NULL OR f.tip_amount_usd < 0)
+    WHERE f.is_tip_eligible IS DISTINCT FROM COALESCE(
+        p.PaymentTypeID = 1 AND f.fare_amount_usd > 0 AND f.tip_amount_usd >= 0, FALSE)
 
     UNION ALL
-    SELECT 'T04.3', 'is_speed_eligible rows have distance>0, duration>0 & speed<=80 mph', COUNT(*)
+    SELECT 'T04.3', 'is_speed_eligible equals recomputed rule (distance, duration, A01)', COUNT(*)
     FROM {{ ref('fact_taxi_trip') }}
-    WHERE is_speed_eligible
-      AND (
-          trip_distance_miles IS NULL OR trip_distance_miles <= 0
-          OR duration_seconds IS NULL OR duration_seconds <= 0
-          OR speed_mph IS NULL OR speed_mph > 80.0
-      )
+    WHERE is_speed_eligible IS DISTINCT FROM COALESCE(
+        trip_distance_miles > 0 AND duration_seconds > 0
+        AND speed_mph <= (SELECT COALESCE(MAX(threshold_value) FILTER (WHERE is_enabled), 'infinity'::DOUBLE) FROM {{ source('etl', 'dq_rules') }} WHERE rule_code = 'A01_SPEED_OVER_80_MPH'), FALSE)
 
     UNION ALL
     SELECT 'T05', 'Dim_Location HasPolygonGeometry matches GeometryGeoJSON IS NOT NULL', COUNT(*)

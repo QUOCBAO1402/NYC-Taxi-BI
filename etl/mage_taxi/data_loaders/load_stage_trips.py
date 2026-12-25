@@ -13,10 +13,15 @@
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
@@ -72,60 +77,59 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
         current = current_trips(con)
         dq_rules = _load_active_dq_rules(con)
 
-        r01_on = dq_rules.get("R01_OUTSIDE_SCOPE", {}).get("is_enabled", True)
-        r02_on = dq_rules.get("R02_DROPOFF_BEFORE_PICKUP", {}).get("is_enabled", True)
-        r03_on = dq_rules.get("R03_EXACT_DUPLICATE", {}).get("is_enabled", True)
-        a01_on = dq_rules.get("A01_SPEED_OVER_80_MPH", {}).get("is_enabled", True)
-        a01_thr = dq_rules.get("A01_SPEED_OVER_80_MPH", {}).get("threshold_value")
-        a02_on = dq_rules.get("A02_EXTREME_DISTANCE", {}).get("is_enabled", True)
-        a02_thr = dq_rules.get("A02_EXTREME_DISTANCE", {}).get("threshold_value")
-        a01_thr = 80.0 if a01_thr is None else a01_thr
-        a02_thr = 100.0 if a02_thr is None else a02_thr
-        a03_on = dq_rules.get("A03_NON_POSITIVE_DISTANCE", {}).get("is_enabled", True)
-        f01_on = dq_rules.get("F01_NON_POSITIVE_TOTAL", {}).get("is_enabled", True)
-        f02_on = dq_rules.get("F02_ZERO_PASSENGER", {}).get("is_enabled", True)
-        f03_on = dq_rules.get("F03_MISSING_PASSENGER", {}).get("is_enabled", True)
+        def threshold(code: str, default: float) -> float:
+            value = dq_rules.get(code, {}).get("threshold_value")
+            return default if value is None else value
 
-        quarantine_clauses: list[str] = []
-        if r01_on:
-            quarantine_clauses.append(
-                f"WHEN pickup_datetime IS NULL "
-                f"OR pickup_datetime < TIMESTAMP {sql_quote_str(scope_start)} "
-                f"OR pickup_datetime >= TIMESTAMP {sql_quote_str(scope_end)} "
-                f"THEN 'pickup_outside_2024_2025_scope'"
-            )
-        if r02_on:
-            quarantine_clauses.append(
-                "WHEN dropoff_datetime IS NULL OR dropoff_datetime < pickup_datetime "
-                "THEN 'dropoff_before_pickup'"
-            )
-        if r03_on:
-            quarantine_clauses.append("WHEN dup_rn > 1 THEN 'exact_duplicate_surplus'")
+        a01_thr = threshold("A01_SPEED_OVER_80_MPH", 80.0)
+        # rule_code -> (label stored in quarantine_reason / quality_flags, SQL condition).
+        # etl.dq_rules decides whether the rule runs, its threshold and its branch (REJECT / SUSPECT).
+        conditions = {
+            "R01_OUTSIDE_SCOPE": (
+                "pickup_outside_2024_2025_scope",
+                f"(pickup_datetime IS NULL OR pickup_datetime < TIMESTAMP {sql_quote_str(scope_start)} "
+                f"OR pickup_datetime >= TIMESTAMP {sql_quote_str(scope_end)})",
+            ),
+            "R02_DROPOFF_BEFORE_PICKUP": (
+                "dropoff_before_pickup",
+                "(dropoff_datetime IS NULL OR dropoff_datetime < pickup_datetime)",
+            ),
+            "R03_EXACT_DUPLICATE": ("exact_duplicate_surplus", "dup_rn > 1"),
+            "A01_SPEED_OVER_80_MPH": (f"speed_over_{a01_thr:g}_mph", f"calc_speed_mph > {a01_thr}"),
+            "A02_EXTREME_DISTANCE": (
+                "extreme_distance", f"trip_distance_miles > {threshold('A02_EXTREME_DISTANCE', 100.0)}"
+            ),
+            "A03_NON_POSITIVE_DISTANCE": ("non_positive_distance", "trip_distance_miles <= 0"),
+            "F01_NON_POSITIVE_TOTAL": ("non_positive_total", "total_amount_usd <= 0"),
+            "F02_ZERO_PASSENGER": ("zero_passenger", "passenger_count = 0"),
+            "F03_MISSING_PASSENGER": ("missing_passenger", "passenger_count IS NULL"),
+            "F04_EXTREME_TOTAL": ("extreme_total", f"total_amount_usd > {threshold('F04_EXTREME_TOTAL', 10000.0)}"),
+        }
+        unknown = sorted(code for code, r in dq_rules.items() if r["is_enabled"] and code not in conditions)
+        if unknown:
+            raise ValueError(f"etl.dq_rules has enabled rules without an implementation: {unknown}")
+        active = {code: conditions[code] for code in conditions if dq_rules.get(code, {}).get("is_enabled")}
+        rejects = {code: v for code, v in active.items() if dq_rules[code]["action"] == "REJECT"}
+        suspects = {code: v for code, v in active.items() if code not in rejects}
+
         quarantine_case_sql = (
-            "CASE " + " ".join(quarantine_clauses) + " ELSE NULL END"
-            if quarantine_clauses
+            "CASE " + " ".join(f"WHEN {cond} THEN '{label}'" for label, cond in rejects.values()) + " ELSE NULL END"
+            if rejects
             else "CAST(NULL AS VARCHAR)"
         )
-
-        flag_exprs: list[str] = []
-        if a01_on:
-            flag_exprs.append(f"CASE WHEN calc_speed_mph > {a01_thr} THEN 'speed_over_{a01_thr:g}_mph' END")
-        if a02_on:
-            flag_exprs.append(f"CASE WHEN trip_distance_miles > {a02_thr} THEN 'extreme_distance' END")
-        if a03_on:
-            flag_exprs.append("CASE WHEN trip_distance_miles <= 0 THEN 'non_positive_distance' END")
-        if f01_on:
-            flag_exprs.append("CASE WHEN total_amount_usd <= 0 THEN 'non_positive_total' END")
-        if f02_on:
-            flag_exprs.append("CASE WHEN passenger_count = 0 THEN 'zero_passenger' END")
-        if f03_on:
-            flag_exprs.append("CASE WHEN passenger_count IS NULL THEN 'missing_passenger' END")
-
         flags_sql = (
-            f"NULLIF(CONCAT_WS('|', {', '.join(flag_exprs)}), '')"
-            if flag_exprs
+            "NULLIF(CONCAT_WS('|', "
+            + ", ".join(f"CASE WHEN {cond} THEN '{label}' END" for label, cond in suspects.values())
+            + "), '')"
+            if suspects
             else "CAST(NULL AS VARCHAR)"
         )
+        audit_counts_sql = " UNION ALL ".join(
+            [f"SELECT '{code}' AS rule_code, COUNT(*) FILTER (WHERE quarantine_reason = '{label}') AS affected_rows FROM _tmp_classified"
+             for code, (label, _) in rejects.items()]
+            + [f"SELECT '{code}' AS rule_code, COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND {cond}) AS affected_rows FROM _tmp_classified"
+               for code, (_, cond) in suspects.items()]
+        ) or "SELECT NULL AS rule_code, 0 AS affected_rows WHERE FALSE"
 
         limit_sql = f"WHERE file_row_number < {int(sample_limit)}" if sample_limit else ""
 
@@ -320,45 +324,7 @@ def load_stage_trips(manifest_payload, *args, **kwargs):
                     # Populate etl.dq_audit_log for BOTH Reject (Sev 4-5) and Suspect (Sev 1-3)
                     con.execute(
                         f"""
-                        WITH batch_counts AS (
-                            -- Branch 1: Reject (Severity 4-5) from quarantine_reason
-                            SELECT 'R01_OUTSIDE_SCOPE' AS rule_code,
-                                   COUNT(*) FILTER (WHERE quarantine_reason = 'pickup_outside_2024_2025_scope') AS affected_rows
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'R02_DROPOFF_BEFORE_PICKUP',
-                                   COUNT(*) FILTER (WHERE quarantine_reason = 'dropoff_before_pickup')
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'R03_EXACT_DUPLICATE',
-                                   COUNT(*) FILTER (WHERE quarantine_reason = 'exact_duplicate_surplus')
-                            FROM _tmp_classified
-                            -- Branch 2: Suspect (Severity 1-3) on valid rows loaded into DW
-                            UNION ALL
-                            SELECT 'A01_SPEED_OVER_80_MPH',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND calc_speed_mph > {a01_thr})
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'A02_EXTREME_DISTANCE',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND trip_distance_miles > {a02_thr})
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'A03_NON_POSITIVE_DISTANCE',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND trip_distance_miles <= 0)
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'F01_NON_POSITIVE_TOTAL',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND total_amount_usd <= 0)
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'F02_ZERO_PASSENGER',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND passenger_count = 0)
-                            FROM _tmp_classified
-                            UNION ALL
-                            SELECT 'F03_MISSING_PASSENGER',
-                                   COUNT(*) FILTER (WHERE quarantine_reason IS NULL AND passenger_count IS NULL)
-                            FROM _tmp_classified
-                        )
+                        WITH batch_counts AS ({audit_counts_sql})
                         INSERT INTO etl.dq_audit_log (
                             batch_id, source_file, source_file_year, source_file_month,
                             rule_code, rule_group, severity_level, action,

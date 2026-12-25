@@ -3,14 +3,19 @@ NYC Yellow Taxi Parquet source files with SHA-256 verification (supports increme
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-_MAGE_ROOT = Path(__file__).resolve().parents[1]
+# Mage runs block source through exec(), where __file__ does not exist.
+if "__file__" in globals():
+    _MAGE_ROOT = Path(__file__).resolve().parents[1]
+else:
+    _MAGE_ROOT = Path(os.environ.get("PROJECT_ROOT") or Path.cwd()).resolve() / "etl" / "mage_taxi"
 if str(_MAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_MAGE_ROOT))
 
-from utils.etl_helpers import current_trips, trip_config, compute_sha256, discover_trip_parquet_files, open_duckdb
+from utils.etl_helpers import current_trips, trip_config, compute_sha256, discover_trip_parquet_files, open_duckdb, reject_out_of_scope_files
 
 if "data_loader" not in globals():
     from mage_ai.data_preparation.decorators import data_loader
@@ -21,6 +26,7 @@ if "test" not in globals():
 @data_loader
 def get_lset_cet(init_result=None, *args, **kwargs):
     files = discover_trip_parquet_files()
+    reject_out_of_scope_files(files)
     con = open_duckdb(read_only=False)
     try:
         # Ensure etl.metadata has rows for any newly discovered year (e.g., yellow_tripdata_2026)

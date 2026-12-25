@@ -20,7 +20,10 @@ WITH staged AS (
             WHEN s.passenger_count BETWEEN 2 AND 4 THEN 'group_2_4'
             WHEN s.passenger_count BETWEEN 5 AND 6 THEN 'group_5_plus'
             ELSE 'out_of_range'
-        END AS calc_passenger_group_code
+        END AS calc_passenger_group_code,
+        -- Ngưỡng A01/F04 lấy từ etl.dq_rules qua cờ đã gắn ở Staging, không viết cứng tại DDS
+        contains(COALESCE(s.quality_flags, ''), 'speed_over_')   AS has_speed_flag,
+        contains(COALESCE(s.quality_flags, ''), 'extreme_total') AS has_extreme_total_flag
     FROM {{ source('stage', 'yellow_tripdata') }} s
 )
 SELECT
@@ -71,8 +74,8 @@ SELECT
     CAST(LEFT(TRIM(s.store_and_forward_flag), 1) AS VARCHAR(1)) AS store_and_forward_flag,
     COALESCE(s.source_has_cbd_column, FALSE)                    AS source_has_cbd_column,
     COALESCE(s.payment_type = 1 AND s.fare_amount_usd > 0 AND s.tip_amount_usd >= 0, FALSE) AS is_tip_eligible,
-    COALESCE(s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND s.calc_speed_mph <= 80.0, FALSE) AS is_speed_eligible,
-    COALESCE(s.total_amount_usd > 0 AND s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND s.calc_speed_mph <= 80.0, FALSE) AS is_valid_for_kpi,
+    COALESCE(s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND NOT s.has_speed_flag, FALSE) AS is_speed_eligible,
+    COALESCE(s.total_amount_usd > 0 AND s.trip_distance_miles > 0 AND s.calc_duration_seconds > 0 AND NOT s.has_speed_flag AND NOT s.has_extreme_total_flag, FALSE) AS is_valid_for_kpi,
     s.quality_flags,
     s.source_file,
     s.source_row_number,
