@@ -6,15 +6,15 @@ Tài liệu được sinh tự động trực tiếp từ `warehouse.duckdb` (`r
 
 | Truy vấn | Số dòng trả về | Thời gian (ms) | Tệp CSV minh chứng |
 |---|---:|---:|---|
-| 1a. ROLL-UP: Tháng -> Quý | 8 | 7.41 | `docs/reports/phase-03-final/evidence/olap_csv/q01_rollup_quarter.csv` |
-| 1b. ROLL-UP: Quý -> Năm | 2 | 2.33 | `docs/reports/phase-03-final/evidence/olap_csv/q02_rollup_year.csv` |
-| 2a. DRILL-DOWN: Tháng 05/2025 -> Từng Ngày | 31 | 2.57 | `docs/reports/phase-03-final/evidence/olap_csv/q03_drilldown_may2025_daily.csv` |
-| 2b. DRILL-DOWN: Thứ trong tuần x Khung giờ (BR-04) | 70 | 1.72 | `docs/reports/phase-03-final/evidence/olap_csv/q04_drilldown_dow_timeofday.csv` |
-| 3. SLICE: Cố định Quận Manhattan theo 24 tháng | 24 | 1.95 | `docs/reports/phase-03-final/evidence/olap_csv/q05_slice_manhattan_monthly.csv` |
-| 4a. DICE: 4 chiều (2025, Manhattan/Queens, CMT/VTS, Credit/Cash) | 96 | 2.53 | `docs/reports/phase-03-final/evidence/olap_csv/q06_dice_4dim_2025.csv` |
-| 4b. DICE / BR-02: Doanh thu Manhattan x Vendor lúc 08h sáng (2025) | 10 | 5.88 | `docs/reports/phase-03-final/evidence/olap_csv/q07_dice_br02_hourly_8am.csv` |
-| 5a. PIVOT (DuckDB native): Borough x 12 Tháng (2025) | 8 | 7.37 | `docs/reports/phase-03-final/evidence/olap_csv/q08_pivot_duckdb_borough_month.csv` |
-| 5b. PIVOT (SQL CASE WHEN): Borough x 4 Quý (2025) | 8 | 3.16 | `docs/reports/phase-03-final/evidence/olap_csv/q09_pivot_casewhen_borough_quarter.csv` |
+| 1a. ROLL-UP: Tháng -> Quý | 8 | 7.79 | `docs/reports/phase-03-final/evidence/olap_csv/q01_rollup_quarter.csv` |
+| 1b. ROLL-UP: Quý -> Năm | 2 | 2.26 | `docs/reports/phase-03-final/evidence/olap_csv/q02_rollup_year.csv` |
+| 2a. DRILL-DOWN: Tháng 05/2025 -> Từng Ngày | 31 | 2.55 | `docs/reports/phase-03-final/evidence/olap_csv/q03_drilldown_may2025_daily.csv` |
+| 2b. DRILL-DOWN: Thứ trong tuần x Khung giờ (BR-04) | 70 | 1.79 | `docs/reports/phase-03-final/evidence/olap_csv/q04_drilldown_dow_timeofday.csv` |
+| 3. SLICE: Cố định Quận Manhattan theo 24 tháng | 24 | 1.70 | `docs/reports/phase-03-final/evidence/olap_csv/q05_slice_manhattan_monthly.csv` |
+| 4a. DICE: 4 chiều (2025, Manhattan/Queens, CMT/VTS, Credit/Cash) | 96 | 2.29 | `docs/reports/phase-03-final/evidence/olap_csv/q06_dice_4dim_2025.csv` |
+| 4b. DICE / BR-02: Doanh thu Manhattan x Vendor lúc 08h sáng (2025) | 10 | 6.54 | `docs/reports/phase-03-final/evidence/olap_csv/q07_dice_br02_hourly_8am.csv` |
+| 5a. PIVOT (DuckDB native): Borough x 12 Tháng (2025) | 8 | 8.70 | `docs/reports/phase-03-final/evidence/olap_csv/q08_pivot_duckdb_borough_month.csv` |
+| 5b. PIVOT (SQL CASE WHEN): Borough x 4 Quý (2025) | 8 | 2.87 | `docs/reports/phase-03-final/evidence/olap_csv/q09_pivot_casewhen_borough_quarter.csv` |
 
 ## 2. Tổng quan Năm 2024 vs 2025 (BR-01 & AR-04)
 

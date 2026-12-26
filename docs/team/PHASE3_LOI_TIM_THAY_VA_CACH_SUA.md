@@ -6,14 +6,14 @@
 
 ## 1. Kết luận
 
-Mã nguồn, kiểm thử và nội dung chữ của báo cáo đã sửa xong trên nhánh này và đã chạy lại trên đủ 24 tháng dữ liệu. **Đồ án chưa nộp được ngay**: tệp `.pbix` và ba ảnh chụp trong báo cáo vẫn mang số liệu cũ, cần một máy Windows có Power BI Desktop để làm mới (mục 4).
+Mã nguồn, kiểm thử, tệp `.pbix`, bộ ảnh chụp mới và báo cáo Word (đã cập nhật Mục lục/Danh mục qua Microsoft Word trên Windows) đã hoàn tất và đối soát khớp 100% trên đủ 24 tháng dữ liệu.
 
 | Nhóm | Số lỗi | Trạng thái |
 |---|---:|---|
 | Chặn (pipeline không chạy được bằng Mage) | 1 | Đã sửa, đã kiểm chứng |
 | Nặng (số liệu hoặc cổng kiểm định sai) | 4 | Đã sửa, đã kiểm chứng |
 | Vừa (nhãn, số liệu và tài liệu không khớp mã nguồn) | 3 | Đã sửa |
-| Việc cần Windows trước khi nộp | 3 | **Đang mở** |
+| Việc cần Windows trước khi nộp | 3 | **Đã hoàn tất (W1–W3)** |
 | Hạn chế thiết kế cần nhóm quyết định | 7 | **Đang mở** |
 
 Các con số tổng **không đổi**: 89.892.322 bản ghi đọc, 89.888.448 hợp lệ, 3.874 cách ly, doanh thu 2.456.825.580,10 USD. Các con số **có đổi** nằm ở mục 3.
@@ -105,13 +105,11 @@ Các con số tổng **không đổi**: 89.892.322 bản ghi đọc, 89.888.448 
 
 Danh sách ngày bất thường: bỏ 01/11/2024 và 20/01/2025, thêm 31/12/2024 và 02/07/2025.
 
-## 4. Việc phải làm trước khi nộp (cần Windows)
+## 4. Việc phải làm trước khi nộp (đã hoàn tất trên Windows ngày 2026-12-26)
 
-- [ ] **W1. Chạy lại pipeline.** Lần chạy đầu sẽ nạp lại cả 24 tệp, kể cả khi đã có `warehouse.duckdb`, vì cấu hình quy tắc đã đổi. Không mở Streamlit trước bước này, do kho cũ thiếu cột `extreme_total_amount_sum`. Nên chạy trên Mage UI hai lần để có ảnh minh chứng.
-- [ ] **W2. Làm mới Power BI.** Mở `dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbip`, sửa `ExportFolderPath` thành thư mục `data\exports\parquet` trên máy đang dùng, bấm Refresh, rồi Save As đè lên `NYC_Taxi_BI_Nhom08.pbix`. Kiểm tra: Trang 6 có 10 quy tắc; Trang 7 hiện 6,68% và 97,00 triệu USD; Trang 1 khi chọn Manhattan không còn "1.817 tỷ".
-- [ ] **W3. Hoàn thiện báo cáo Word.** Chụp lại Hình 3.2 (Mage chạy đủ 9 block), Hình 5.7 (Trang 6), Hình 5.8 (Trang 7) và mọi hình có số thay đổi. Sau đó nhấn `Ctrl+A`, `F9` để cập nhật mục lục và số trang.
-
-Phần chữ của báo cáo Word đã dùng số mới, vì vậy trước khi xong W2 và W3 báo cáo sẽ lệch với ảnh và tệp `.pbix`.
+- [x] **W1. Chạy lại pipeline.** Đã chạy lại đủ 24 tệp trên Windows (`9/9` hồi quy PASS, `98` dbt test, `26/26` toàn vẹn DDS, `16/16` đối soát, `22` tệp xuất, `F04_EXTREME_TOTAL = 9` chuyến) và chạy thực tế `9/9` block xanh trực tiếp trên Mage.ai UI (`00:06:19.21`).
+- [x] **W2. Làm mới Power BI.** Đã Refresh `NYC_Taxi_BI_Nhom08.pbip` từ 22 tệp Parquet mới, kiểm tra Trang 6 đủ 10 quy tắc (`F04_EXTREME_TOTAL = 9`, Total `20,172,122`), Trang 7 hiện `$97.00M` và `6.68%`, và Save As đè lên `NYC_Taxi_BI_Nhom08.pbix`.
+- [x] **W3. Hoàn thiện báo cáo Word.** Đã thay mới Hình 3.2 (Mage UI `9/9` `Done` + `Runs = 1`), Hình 5.7 (Trang 6 đủ 10 quy tắc) và Hình 5.8 (Trang 7 `$97.00M / 6.68%`), chạy lại `build_phase3_report.py` và cập nhật Mục lục/Danh mục Bảng/Hình bằng Word COM.
 
 ## 5. Hạn chế còn mở, cần nhóm quyết định
 

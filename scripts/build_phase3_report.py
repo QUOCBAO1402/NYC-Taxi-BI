@@ -1300,20 +1300,20 @@ def build():
     add_figure(
         doc,
         FIG_P3_DIR / "fig_02_mage_triggers.png",
-        "Hình 3.2. Cấu hình 2 Trigger trên Mage.ai UI (monthly_tlc_incremental_refresh CRON 0 2 5 * * Active và manual_full_load_once)",
+        "Hình 3.2. Cấu hình 2 Trigger và kết quả thực thi thành công 9/9 khối trên giao diện Mage.ai UI (manual_full_load_once completed trong 06:19,21 và monthly_tlc_incremental_refresh CRON 0 2 5 * * Active)",
         max_width_cm=15.5,
-        max_height_cm=5.0,
+        max_height_cm=6.2,
     )
     add_body(
         doc,
         "Hai trigger này được đồng bộ với tệp cấu hình triggers.yaml trong mã nguồn: trigger thủ công "
-        "manual_full_load_once (@once) dùng khi cần chạy nạp lại theo yêu cầu, còn trigger định kỳ "
+        "manual_full_load_once (@once) đã chạy thực tế trên Mage.ai UI đạt 9/9 khối hoàn tất (Done trong 00:06:19,21, "
+        "cột Runs hiển thị 1 và trạng thái completed màu xanh), còn trigger định kỳ "
         "monthly_tlc_incremental_refresh (lịch CRON 0 2 5 * *, trạng thái Active) tự động chạy vào 02:00 sáng ngày "
-        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC. Toàn bộ 9 khối đã được kiểm chứng bằng "
-        "lệnh mage run trên đủ 24 tệp tháng và xuất đủ 22 tệp; tệp bằng chứng JSON được sinh từ "
-        "etl/python/run_phase3_etl.py gọi cùng 9 hàm block. Hình 3.2 chụp cấu hình trước lượt chạy theo lịch đầu tiên "
-        "nên cột Runs hiển thị 0. Khi nạp dữ liệu từ năm 2026, cần tăng SCOPE_END_DATE (bảng Dim_Date tự kéo dài "
-        "theo) và mở rộng bộ lọc năm ở tầng Power BI."
+        "mùng 5 hàng tháng bám sát lịch công bố tệp mới của NYC TLC. Song song với việc chạy trên Mage UI và lệnh "
+        "mage run, tệp bằng chứng JSON kiểm định được sinh từ etl/python/run_phase3_etl.py gọi trực tiếp cùng 9 hàm "
+        "block. Khi nạp dữ liệu từ năm 2026, cần tăng SCOPE_END_DATE (bảng Dim_Date tự kéo dài theo) và mở rộng bộ "
+        "lọc năm ở tầng Power BI."
     )
 
     add_h(doc, "3.2. Hệ thống Quy tắc Động etl.dq_rules và Kiểm toán Theo Mức độ Nghiêm trọng từ 1 đến 5", 2)
