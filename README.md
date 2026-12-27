@@ -6,27 +6,27 @@
 
 | STT | MSSV | Họ và tên |
 |---|---|---|
-| 1 | 22127107 | Nguyễn Thế Hiển |
+| 1 | 23127328 | Nguyễn Quốc Bảo |
 | 2 | 23127182 | Nguyễn Trường Duy |
 | 3 | 23127192 | Nguyễn Văn Hộp |
-| 4 | 23127328 | Nguyễn Quốc Bảo |
+| 4 | 22127107 | Nguyễn Thế Hiển |
 
 ---
 
 ## Tổng quan kết quả 3 giai đoạn
 
 ### Giai đoạn 1 — Khảo sát & Đánh giá chất lượng dữ liệu nguồn
-- [Báo cáo Word giai đoạn 1](docs/reports/phase-01-profiling/BaoCao_GiaiDoan1_Nhom08.docx)
-- [Bằng chứng thống kê & kiểm tra](docs/reports/phase-01-profiling/evidence/) | [Hướng dẫn chạy lại khảo sát](docs/reports/phase-01-profiling/REPRODUCING.md)
+- [Báo cáo PDF giai đoạn 1](docs/reports/phase-01-profiling/Nhom08_22127107_23127182_23127192_23127328.pdf)
+- [Bằng chứng thống kê & kiểm tra](docs/reports/phase-01-profiling/evidence/)
 - [Từ điển dữ liệu](metadata/data-dictionary/) | [Quy tắc đánh giá chất lượng](metadata/data-quality/PHASE1_RULES.md)
 
 Khảo sát toàn bộ **89.892.322 bản ghi** trên 30 tệp nguồn gốc (`44/44` kiểm tra đối soát PASS, giữ nguyên SHA-256). Các phát hiện trọng tâm: 2025 bổ sung cột `cbd_congestion_fee`; tỷ lệ thiếu số hành khách tăng từ `9,94%` lên `23,83%` gắn với `payment_type = 0` (`Flex Fare`); phát hiện `3.874` bản ghi lỗi thời gian/phạm vi/trùng lặp để cách ly ở ETL; mã vùng `264–265` không có hình học đa giác.
 
 ### Giai đoạn 2 — Phân tích yêu cầu & Thiết kế DDS + OLAP
-- [Báo cáo Word giai đoạn 2](docs/reports/phase-02-dds-design/Nhom08_22127107_23127182_23127192_22127328.docx)
+- [Báo cáo PDF giai đoạn 2](docs/reports/phase-02-dds-design/Nhom08_22127107_23127182_23127192_23127328.pdf)
 - [Kiến trúc 3 tầng DuckDB + dbt + Mage.ai + OLAP](docs/architecture/THREE_TIER_ARCHITECTURE.md)
 - [Phân tích 13 yêu cầu nghiệp vụ](docs/design/BUSINESS_REQUIREMENTS.md) | [Đặc tả DDS Star Schema & OLAP Cube](docs/design/DDS_STAR_SCHEMA_DESIGN.md)
-- [Thiết kế luồng ETL](docs/design/ETL_WORKFLOW_DESIGN.md) | [Thiết kế giao diện Dashboard](dashboards/design/DASHBOARD_UI_DESIGN.md)
+- [Thiết kế luồng ETL](docs/design/ETL_WORKFLOW_DESIGN.md) | [Hướng dẫn Dashboard Power BI](dashboards/powerbi/POWERBI_BUILD_GUIDE.md)
 - [DDL DuckDB](sql/) | [Truy vấn 5 phép toán OLAP](olap/) | [Kịch bản kiểm chứng Giai đoạn 2](tests/data-quality/verify_phase2_duckdb.py)
 
 ### Giai đoạn 3 — Triển khai ETL, Kho dữ liệu, OLAP & Power BI Dashboard
@@ -34,7 +34,7 @@ Khảo sát toàn bộ **89.892.322 bản ghi** trên 30 tệp nguồn gốc (`4
   - Dự án dbt ([etl/dbt_taxi/](etl/dbt_taxi/)): `7` bảng Dimension (`Dim_Date`, `Dim_Time`, `Dim_Location`, `Dim_Vendor`, `Dim_PaymentType`, `Dim_RateCode`, `Dim_PassengerGroup`), `1` bảng Fact (`Fact_Taxi_Trip` — **89.888.448 dòng hợp lệ**, khóa `TripKey` xác định qua `file_row_number=true`, cách ly **3.874 dòng lỗi** vào `stage.quarantine_tripdata`), `1` snapshot SCD Type 2 (`dds.snap_dim_location`) và `7` mô hình OLAP Cube / Aggregate (`olap.*` với công thức **Weighted Tip %**, **Weighted Speed**, **Clean Distance** không nhiễu GPS).
   - Hệ thống kiểm toán DQ động & đa mức (`etl` schema): `etl.metadata` (`LSET/CET`), `etl.batch_run` (`stage_name`, `lset`, `cet`, `SHA-256`), `etl.dq_rules` (`10` quy tắc động nhóm `R/A/F`, mức độ `Severity 1–5`) và `etl.dq_audit_log` (tách 2 nhánh **Reject Sev 4–5** và **Suspect Sev 1–3**).
   - Pipeline Mage.ai 9 bước tuần tự ([etl/mage_taxi/](etl/mage_taxi/)): tránh xung đột Single-Writer Lock, nạp tăng dần idempotent theo SHA-256 & `LSET/CET`, xử lý hình học GIS bằng `pyshp + pyproj + shapely` (tâm hình học chính xác + xuất cả `GeoJSON` & `TopoJSON`), cổng kiểm định chất lượng và xuất `22` tệp cho Power BI (gồm 2 tệp AI cô lập).
-  - **Báo cáo Tổng kết Đồ án (Word chính thức):** [Nhom08_22127107_23127182_23127192_23127328.docx](docs/reports/phase-03-final/Nhom08_22127107_23127182_23127192_23127328.docx)
+  - **Báo cáo Tổng kết Đồ án (PDF chính thức):** [Nhom08_22127107_23127182_23127192_23127328.pdf](docs/reports/phase-03-final/Nhom08_22127107_23127182_23127192_23127328.pdf)
   - Kiểm định toàn phần: **`98` `dbt test` PASS** (bao phủ cả 7 bảng OLAP), **`26/26` kiểm tra toàn vẹn DDS (`0` vi phạm)**, **`16/16` đối soát Stage ↔ DDS ↔ OLAP (`R01–R16`, gồm riêng `R15` Pickup và `R16` Dropoff lệch `0`) khớp trong ngưỡng `<= 0,01 USD`** (lệch tiền tối đa `0,0040 USD` ở lần chạy gần nhất, thay đổi nhẹ theo thứ tự cộng số thực, trên tổng **`$2.456.825.580,10`**, trong đó `cbd_congestion_fee = $25.795.767,25`), **`9/9` kiểm thử hồi quy (`tests/phase3_regression.py`) PASS**, `dbt snapshot` SCD2 và `dbt docs generate` (Data Catalog + Lineage DAG).
 - **Grounded Generative & Predictive AI Layer ([ai/](ai/) — 3 gói mở rộng):**
   - **Gói 1 — In-Dashboard AI Executive Summary ([generate_executive_summaries.py](ai/generate_executive_summaries.py)):** Sinh 18/18 bản tóm tắt tiếng Việt có grounding theo `Năm × Quận` bằng Gemini (`gemini-3.5-flash-lite` + chế độ `--offline`), xuất `ai_executive_summary.parquet` đọc qua DAX `LOOKUPVALUE` trên Trang 1 & Trang 7 Power BI.
@@ -81,12 +81,12 @@ Dữ liệu công bố bởi [NYC Taxi and Limousine Commission (TLC)](https://w
 | `ai/` | 3 gói AI có grounding (`data_bridge.py`, `generate_executive_summaries.py`, `forecast_and_anomaly.py`, Streamlit `app.py`) & `ai/artifacts/` |
 | `dashboards/powerbi/` | Dashboard 7 trang hoàn chỉnh (`NYC_Taxi_BI_Nhom08.pbip` v4.2/v4.0 & `.pbix`), theme `NYC_Taxi_Executive_Theme.json` |
 | `dashboards/dax/` | Danh mục 96 công thức DAX chuẩn hóa (đồng bộ 1-1 với `_Measures.tmdl`) |
-| `dashboards/design/` | Đặc tả giao diện Dashboard và tệp ranh giới `taxi_zones_wgs84.topojson` (263 đa giác) |
+| `dashboards/design/` | Tệp ranh giới bản đồ `taxi_zones_wgs84.topojson` (263 đa giác WGS84) |
 | `sql/`, `olap/` | DDL kho dữ liệu DuckDB (gồm Audit DQ Severity 1–5) và kịch bản 5 phép toán OLAP |
 | `docs/` | Đề cương, tài liệu seminar, kiến trúc, thiết kế, báo cáo & bằng chứng kiểm chứng |
 | `metadata/` | Từ điển dữ liệu, bảng đối chiếu schema và quy tắc chất lượng |
 | `tests/` | Kiểm thử chất lượng (26 toàn vẹn DDS + 16 đối soát Stage ↔ DDS ↔ OLAP + 9 kiểm thử hồi quy) |
-| `scripts/` | Khởi chạy Mage.ai (`start_mage_local.ps1`), sinh `.pbip` (`build_powerbi_project.py`), demo SCD2 (`demo_scd2_snapshot.py`) |
+| `scripts/` | Khởi chạy Mage.ai (`start_mage_local.ps1`), demo SCD2 (`demo_scd2_snapshot.py`), chẩn đoán nguồn (`profile_amount_diagnostics.py`) |
 | `docker/`, `docker-compose.yml` | Đóng gói đồng bộ Python 3.11 + `duckdb==2.0.1` + `dbt-core==1.10.3` + `mage-ai==0.9.79` |
 
 ---
@@ -98,7 +98,7 @@ Dữ liệu công bố bởi [NYC Taxi and Limousine Commission (TLC)](https://w
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item config\.env.example .env
+Copy-Item .env.example .env
 ```
 *(Hoặc khởi chạy qua Docker bằng `docker compose up --build`.)*
 
@@ -107,7 +107,7 @@ Copy-Item config\.env.example .env
 .\.venv\Scripts\python.exe etl\python\run_phase3_etl.py
 ```
 
-### 3. Mở giao diện điều phối Mage.ai (bắt buộc chạy 2 lần `Run@once` + lập lịch CRON `0 2 5 * *` để lấy minh chứng UI)
+### 3. Mở giao diện điều phối Mage.ai (chạy `Run@once` hoặc lịch CRON `0 2 5 * *`)
 ```powershell
 .\scripts\start_mage_local.ps1
 # Truy cập http://localhost:6789 → Pipelines → nyc_taxi_dw_pipeline
@@ -131,6 +131,6 @@ Copy-Item config\.env.example .env
 ### 6. Mở Dashboard 7 trang trên Power BI Desktop
 - **Làm mới từ 22 tệp Parquet mới xuất & lưu lại `.pbix`:** Mở [dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbip](dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbip) → chỉnh tham số `ExportFolderPath` trỏ tới `data\exports\parquet` → bấm **Refresh** → **File → Save As** đè lên [dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbix](dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbix).
 - **Xem nhanh bản đã nhúng dữ liệu:** Mở trực tiếp [dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbix](dashboards/powerbi/NYC_Taxi_BI_Nhom08.pbix) bằng Power BI Desktop.
-- *(Xem chi tiết quy trình bàn giao Windows & danh mục ảnh chụp cần thu thập tại [POWERBI_BUILD_GUIDE.md](dashboards/powerbi/POWERBI_BUILD_GUIDE.md).)*
+- *(Xem chi tiết hướng dẫn sử dụng & làm mới Power BI tại [POWERBI_BUILD_GUIDE.md](dashboards/powerbi/POWERBI_BUILD_GUIDE.md).)*
 
 Dữ liệu nguồn dung lượng lớn, kho `warehouse.duckdb`, thư mục tạm `tmp/`, môi trường ảo `.venv/` và cấu hình cục bộ `.env` được loại trừ khỏi Git qua [.gitignore](.gitignore).
